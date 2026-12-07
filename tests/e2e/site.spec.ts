@@ -7,6 +7,7 @@ const pages = [
   { name: 'DataSentry case study', path: '/work/datasentry/' },
   { name: 'FlowCast case study', path: '/work/flowcast/' },
   { name: 'CampusSignal case study', path: '/work/campussignal/' },
+  { name: 'Scamuraii case study', path: '/work/scamuraii/' },
   { name: 'résumé', path: '/resume/' },
 ];
 
@@ -238,6 +239,7 @@ test.describe('home interactions', () => {
 
 test.describe('project screenshots', () => {
   const homeShots = (theme: 'dark' | 'light') => [
+    `/scamuraii/scamuraii-home-${theme}.png`,
     `/tnd/tnd-results-${theme}.png`,
     `/datasentry/datasentry-overview-${theme}.png`,
     `/flowcast/flowcast-network-${theme}.png`,
@@ -249,8 +251,9 @@ test.describe('project screenshots', () => {
   const shots = (page: Page) => page.locator('.project__shot img');
   const sources = (page: Page) => shots(page).evaluateAll((imgs) => imgs.map((i) => i.getAttribute('src')));
 
-  test('all four projects are listed with their case studies', async ({ page }) => {
+  test('all five projects are listed with their case studies', async ({ page }) => {
     const projectPages = [
+      ['Scamuraii', /\/work\/scamuraii\/$/, 'Scamuraii'],
       ['Trustworthy News Detector', /\/work\/tnd\/$/, 'TND'],
       ['DataSentry', /\/work\/datasentry\/$/, 'DataSentry'],
       ['FlowCast', /\/work\/flowcast\/$/, 'FlowCast'],
@@ -266,7 +269,7 @@ test.describe('project screenshots', () => {
   });
 
   test('each case study links back to its own project on the home page', async ({ page }) => {
-    for (const id of ['flowcast', 'campussignal']) {
+    for (const id of ['flowcast', 'campussignal', 'scamuraii']) {
       await page.goto(`/work/${id}/`);
       await page.getByRole('link', { name: 'Back to the portfolio' }).click();
       await expect(page).toHaveURL(new RegExp(`/#${id}$`));
@@ -320,6 +323,7 @@ test.describe('project screenshots', () => {
       ['datasentry', ['datasentry-overview', 'datasentry-findings', 'datasentry-ml-checks']],
       ['flowcast', ['flowcast-network', 'flowcast-forecast', 'flowcast-models']],
       ['campussignal', ['campussignal-home', 'campussignal-issue', 'campussignal-notices']],
+      ['scamuraii', ['scamuraii-home', 'scamuraii-call', 'scamuraii-coaching']],
       ['inkshift', ['inkshift-demo']],
     ].flatMap(([dir, names]) => (names as string[]).map((n) => `/${dir}/${n}`));
     // Mean luminance (0-255) of each file, measured in the browser.
@@ -347,7 +351,7 @@ test.describe('project screenshots', () => {
   });
 
   test('case study galleries follow the theme too', async ({ page }) => {
-    for (const path of ['/work/tnd/', '/work/datasentry/', '/work/flowcast/', '/work/campussignal/']) {
+    for (const path of ['/work/tnd/', '/work/datasentry/', '/work/flowcast/', '/work/campussignal/', '/work/scamuraii/']) {
       await page.emulateMedia({ colorScheme: 'dark' });
       await page.goto(path);
       const imgs = page.locator('.case__gallery img');
@@ -414,7 +418,7 @@ test('the home page stays short: compact project cards, depth in the case studie
   const words = await page.evaluate(() => document.querySelector('main')!.innerText.split(/\s+/).length);
   expect(words).toBeLessThan(900);
   // Every project still links to its full case study, and the TND principles moved there intact.
-  await expect(page.getByRole('link', { name: /Read the case study:/ })).toHaveCount(4);
+  await expect(page.getByRole('link', { name: /Read the case study:/ })).toHaveCount(5);
   await page.goto('/work/tnd/#principles');
   await expect(page.locator('table.principles tbody tr')).toHaveCount(5);
 });
@@ -581,7 +585,7 @@ test('reduced motion leaves all content visible', async ({ page }) => {
 });
 
 test('background grid sits behind content and ignores the pointer', async ({ page }) => {
-  for (const path of ['/', '/work/tnd/', '/work/datasentry/', '/work/flowcast/', '/work/campussignal/']) {
+  for (const path of ['/', '/work/tnd/', '/work/datasentry/', '/work/flowcast/', '/work/campussignal/', '/work/scamuraii/']) {
     await page.goto(path);
     const grid = page.locator('canvas.kinetic-grid');
     await expect(grid).toHaveAttribute('aria-hidden', 'true');
@@ -638,7 +642,8 @@ test.describe('project summaries, next project and image weight', () => {
       ['/work/tnd/', 'DataSentry', /\/work\/datasentry\/$/],
       ['/work/datasentry/', 'FlowCast', /\/work\/flowcast\/$/],
       ['/work/flowcast/', 'CampusSignal', /\/work\/campussignal\/$/],
-      ['/work/campussignal/', 'Trustworthy News Detector', /\/work\/tnd\/$/],
+      ['/work/campussignal/', 'Scamuraii', /\/work\/scamuraii\/$/],
+      ['/work/scamuraii/', 'Trustworthy News Detector', /\/work\/tnd\/$/],
     ] as const;
     for (const [from, name, to] of chain) {
       await page.goto(from);
@@ -665,7 +670,7 @@ test.describe('project summaries, next project and image weight', () => {
       await page.waitForTimeout(50);
     }
     await page.waitForLoadState('networkidle');
-    const shots = images.filter((i) => /\/(tnd|datasentry|flowcast|campussignal)\//.test(i.url));
+    const shots = images.filter((i) => /\/(scamuraii|tnd|datasentry|flowcast|campussignal)\//.test(i.url));
     expect(shots.length).toBeGreaterThanOrEqual(4);
     expect(shots.filter((i) => i.url.endsWith('.png')), 'no PNG screenshots').toEqual([]);
     expect(shots.every((i) => i.url.endsWith('.avif'))).toBe(true);

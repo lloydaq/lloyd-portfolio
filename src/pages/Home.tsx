@@ -12,6 +12,7 @@ import * as cs from '../content/campussignal';
 import * as ds from '../content/datasentry';
 import * as fc from '../content/flowcast';
 import * as ink from '../content/inkshift';
+import * as sc from '../content/scamuraii';
 import {
   campusSignalPath,
   campusSignalRepo,
@@ -22,6 +23,8 @@ import {
   flowCastRepo,
   homeSections,
   profile,
+  scamuraiiPath,
+  scamuraiiRepo,
   skills,
   tndRepo,
   type Screenshot,
@@ -35,6 +38,13 @@ const sectionIds = homeSections.map((s) => s.id);
 
 // The hero's at-a-glance list (desktop): what each project is, what it is built with, and how it can be seen.
 const projectIndex = [
+  {
+    id: 'scamuraii',
+    name: sc.scamuraii.name,
+    tagline: sc.scamuraii.tagline,
+    stack: 'Next.js · Supabase · Voice AI',
+    status: 'ForgeX 2026 · deployed',
+  },
   {
     id: 'tnd',
     name: `${tnd.name} (${tnd.short})`,
@@ -100,20 +110,46 @@ interface ProjectProps extends Summary {
   pitch: string;
   tags: readonly string[];
   shot: Screenshot;
+  /** Spans the grid: a screenshot (or video) beside the text on wide screens. */
+  wide?: boolean;
+  kicker?: string;
+  /** A short film shown in place of the screenshot, with the screenshot as its poster. */
+  video?: string;
+  demoLabel?: string;
 }
 
 // One project as a compact card: a real screenshot that follows the theme, one sentence,
 // three tags and its links. The depth (characteristics, decisions, limits) is in the case study.
-function Project({ id, pitch, tags, shot, ...summary }: ProjectProps) {
+function Project({ id, pitch, tags, shot, wide, kicker, video, demoLabel = 'Live demo', ...summary }: ProjectProps) {
   const { title, caseStudy, repo, demo } = summary;
   const titleId = `${id}-title`;
   const [state, copy] = useCopy();
   return (
-    <article className="pcard" id={id} aria-labelledby={titleId}>
+    <article className={wide ? 'pcard pcard--wide' : 'pcard'} id={id} aria-labelledby={titleId}>
       <div className="figure__frame project__shot">
-        <ThemedShot shot={shot} sizes="(min-width: 90rem) 660px, (min-width: 64rem) 46vw, 94vw" />
+        {video ? (
+          <video
+            src={video}
+            poster={shot.dark}
+            controls
+            preload="none"
+            playsInline
+            aria-label={`${title}: one-minute film`}
+            style={{ display: 'block', width: '100%', height: 'auto' }}
+          />
+        ) : (
+          <ThemedShot
+            shot={shot}
+            sizes={
+              wide
+                ? '(min-width: 90rem) 760px, (min-width: 64rem) 55vw, 94vw'
+                : '(min-width: 90rem) 660px, (min-width: 64rem) 46vw, 94vw'
+            }
+          />
+        )}
       </div>
       <div className="pcard__body">
+        {kicker && <p className="pcard__kicker">{kicker}</p>}
         <div className="pcard__head">
           {/* Morphs into the case study's headline when its case study is opened (titleMorph.ts). */}
           <h3 id={titleId} className="pcard__title" data-morph={`title-${id}`} data-morph-href={caseStudy}>
@@ -143,8 +179,8 @@ function Project({ id, pitch, tags, shot, ...summary }: ProjectProps) {
             <GitHub /> View code
           </a>
           {demo && (
-            <a className="button" href={demo} rel="noopener" aria-label={`Open the live demo: ${title}`}>
-              Live demo <ArrowUpRight />
+            <a className="button" href={demo} rel="noopener" aria-label={demoLabel === 'Live demo' ? `Open the live demo: ${title}` : `${demoLabel}: ${title}`}>
+              {demoLabel} <ArrowUpRight />
             </a>
           )}
         </div>
@@ -283,12 +319,28 @@ export function Home() {
                 Projects
               </h2>
               <p className="section__lede">
-                Four projects, each built end to end and tested, and one open-source library. Open a case
+                Five projects, each built end to end, the newest from a hackathon, and one open-source library. Open a case
                 study for the architecture, the decisions and the limits.
               </p>
             </div>
 
             <div className="pcard-grid">
+              <Project
+                id="scamuraii"
+                wide
+                kicker="Newest · ForgeX 2026 hackathon · team of two"
+                title={sc.scamuraii.name}
+                pitch="Practice scam calls for India’s elderly in Kannada, Hindi and English: an AI caller plays the scam, stops the moment the parent gives in, and coaches them, while the family sees every slip."
+                tags={['Next.js', 'Voice AI agent', 'Supabase']}
+                shot={sc.screenshots[0]!}
+                video={sc.scamuraii.video}
+                summary={sc.scamuraii.summary}
+                features={sc.features}
+                caseStudy={scamuraiiPath}
+                repo={scamuraiiRepo}
+                demo={sc.scamuraii.site}
+                demoLabel="Open the site"
+              />
               <Project
                 id="tnd"
                 title={tnd.name}
@@ -390,7 +442,7 @@ export function Home() {
                 the interface that explains what it found.
               </p>
               <p>
-                Across TND, DataSentry, FlowCast and CampusSignal the habit is the same: measure honestly, say
+                Across Scamuraii, TND, DataSentry, FlowCast and CampusSignal the habit is the same: measure honestly, say
                 where a result stops, and test it before claiming it.
               </p>
             </div>
@@ -405,7 +457,7 @@ export function Home() {
             </h2>
             <div>
               <p className="section__lede">
-                BE in AI &amp; ML at MITE · CGPA 8.43 · finalist in two team hackathons · organised AIvibeX (118
+                BE in AI &amp; ML at MITE · CGPA 8.43 · finalist in two team hackathons · built Scamuraii at ForgeX 2026 · organised AIvibeX (118
                 participants) · NPTEL Foundations of Virtual Reality (Elite)
               </p>
               <div className="actions resume__actions">
