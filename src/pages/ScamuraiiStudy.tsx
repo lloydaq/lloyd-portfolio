@@ -54,7 +54,7 @@ export function ScamuraiiStudy() {
             </div>
             <div className="kv__row">
               <dt>Event</dt>
-              <dd>ForgeX 2026 hackathon by Pace Wisdom, 5–6 December 2026</dd>
+              <dd>ForgeX 2026 hackathon by Pace Wisdom, 5–6 December 2026 · placed in the top 10</dd>
             </div>
             <div className="kv__row">
               <dt>Stack</dt>

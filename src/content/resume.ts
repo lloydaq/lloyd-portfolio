@@ -2,7 +2,7 @@
 // AIvibeX) were supplied by the owner on 2026-11-13, from his résumé and NPTEL
 // certificate. Hackathon finals (both reached the offline final
 // round) and the AIvibeX figures (40 teams, 118 participants; technical and media team)
-// were supplied on 2026-11-22. Project lines restate facts already verified in the project content
+// were supplied on 2026-11-22. The ForgeX 2026 top-10 placing (Scamuraii) was supplied on 2026-12-07. Project lines restate facts already verified in the project content
 // files; keep them in step. No phone number or street address: the site is public.
 
 export const RESUME_PDF = '/lloyd-dsouza-resume.pdf';
@@ -97,7 +97,7 @@ export const resumeProjects: ResumeProject[] = [
   {
     id: 'scamuraii',
     name: 'Scamuraii',
-    stack: 'Next.js, TypeScript, Supabase, Claude (OpenRouter), Hey Koala voice agent · ForgeX 2026 hackathon, team of 2',
+    stack: 'Next.js, TypeScript, Supabase, Claude (OpenRouter), Hey Koala voice agent · ForgeX 2026, top 10, team of 2',
     status: 'github.com/lloydaq/Scamuraii',
     points: [
       'Built AI practice scam calls for elderly users in Kannada, Hindi and English that stop and coach at the first slip.',

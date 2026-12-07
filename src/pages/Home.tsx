@@ -43,7 +43,7 @@ const projectIndex = [
     name: sc.scamuraii.name,
     tagline: sc.scamuraii.tagline,
     stack: 'Next.js · Supabase · Voice AI',
-    status: 'ForgeX 2026 · deployed',
+    status: 'ForgeX 2026 top 10 · deployed',
   },
   {
     id: 'tnd',
@@ -328,7 +328,7 @@ export function Home() {
               <Project
                 id="scamuraii"
                 wide
-                kicker="Newest · ForgeX 2026 hackathon · team of two"
+                kicker="Newest · ForgeX 2026 · top 10 · team of two"
                 title={sc.scamuraii.name}
                 pitch="Practice scam calls for India’s elderly in Kannada, Hindi and English: an AI caller plays the scam, stops the moment the parent gives in, and coaches them, while the family sees every slip."
                 tags={['Next.js', 'Voice AI agent', 'Supabase']}
@@ -457,7 +457,7 @@ export function Home() {
             </h2>
             <div>
               <p className="section__lede">
-                BE in AI &amp; ML at MITE · CGPA 8.43 · finalist in two team hackathons · built Scamuraii at ForgeX 2026 · organised AIvibeX (118
+                BE in AI &amp; ML at MITE · CGPA 8.43 · finalist in two team hackathons · top 10 at ForgeX 2026 with Scamuraii · organised AIvibeX (118
                 participants) · NPTEL Foundations of Virtual Reality (Elite)
               </p>
               <div className="actions resume__actions">

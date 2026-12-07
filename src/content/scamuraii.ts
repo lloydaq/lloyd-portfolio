@@ -3,17 +3,17 @@ import type { Screenshot } from './site';
 // Everything on this page was checked against the Scamuraii repository at commit
 // 4a96e0e on main (github.com/lloydaq/Scamuraii, 7 December 2026): its
 // README.md, phases.md, memory.md, docs/demo-script.md and code. File paths are relative
-// to that repository. The event's AI key expired on 6 December 2026, so what runs today
+// to that repository. The top-10 placing at ForgeX was supplied by the owner on 2026-12-07. The event's AI key expired on 6 December 2026, so what runs today
 // without keys is stated separately from what was built and tested during the event.
 
 export const scamuraii = {
   name: 'Scamuraii',
   tagline: 'Fire drills for scam calls',
   summary:
-    'Consented, realistic practice scam calls for India’s elderly, in Kannada, Hindi and English. A family member sends a practice call to a parent’s phone; an AI caller plays a scam script, stops the moment the parent gives in, and coaches them; the family sees each slip, the hang-up time and tips. Built in a team of two for the ForgeX 2026 hackathon.',
+    'Consented, realistic practice scam calls for India’s elderly, in Kannada, Hindi and English. A family member sends a practice call to a parent’s phone; an AI caller plays a scam script, stops the moment the parent gives in, and coaches them; the family sees each slip, the hang-up time and tips. Built in a team of two for the ForgeX 2026 hackathon, where it placed in the top 10.',
   stack:
     'Next.js 16, TypeScript, Tailwind CSS, shadcn/ui; Supabase (Postgres, Auth); Claude through OpenRouter; Hey Koala voice agent with Sarvam speech; Vercel',
-  event: 'ForgeX 2026 hackathon (5–6 December 2026), team Monolith with Om Patkar',
+  event: 'ForgeX 2026 hackathon (5–6 December 2026), top 10; team Monolith with Om Patkar',
   site: 'https://scamuraii.vercel.app',
   /**
    * The one-minute promotional video, served from public/scamuraii/. Not added yet: set
