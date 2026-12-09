@@ -1,6 +1,6 @@
 # Lloyd Dsouza — portfolio
 
-Personal portfolio of Lloyd Dsouza, AI/ML engineering student. It has seven
+Personal portfolio of Lloyd Dsouza, AI/ML engineering student. It has eight
 static pages:
 
 - `/` — home, kept short (about 5.5 screens on desktop, 7.5 on a phone): introduction with
@@ -15,6 +15,8 @@ static pages:
 - `/work/flowcast/` — case study of **FlowCast**, highway traffic forecasting.
 - `/work/campussignal/` — case study of **CampusSignal**, a multi-college
   campus platform.
+- `/resume/full/` — the detailed résumé, every project in full, as long as it needs
+  (`public/lloyd-dsouza-resume-detailed.pdf`, made by the same command).
 - `/resume/` — the résumé as one printable A4 sheet; `public/lloyd-dsouza-resume.pdf`
   is made from it with `npm run resume:pdf` (run after editing `src/content/resume.ts`).
 

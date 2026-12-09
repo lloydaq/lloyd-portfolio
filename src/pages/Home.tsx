@@ -30,6 +30,7 @@ import {
   type Screenshot,
 } from '../content/site';
 import { RESUME_PAGE, RESUME_PDF } from '../content/resume';
+import { RESUME_FULL_PDF } from '../content/resumeFull';
 import * as tndContent from '../content/tnd';
 
 const { tnd } = tndContent;
@@ -463,6 +464,9 @@ export function Home() {
               <div className="actions resume__actions">
                 <a className="button button--primary" href={RESUME_PDF} download="Lloyd-Dsouza-Resume.pdf">
                   <Download /> Download résumé (PDF)
+                </a>
+                <a className="button" href={RESUME_FULL_PDF} download="Lloyd-Dsouza-Resume-Detailed.pdf">
+                  <Download /> Detailed résumé (PDF)
                 </a>
                 <a className="button" href={RESUME_PAGE}>
                   View the full résumé <ArrowUpRight />

@@ -9,6 +9,7 @@ const pages = [
   { name: 'CampusSignal case study', path: '/work/campussignal/' },
   { name: 'Scamuraii case study', path: '/work/scamuraii/' },
   { name: 'résumé', path: '/resume/' },
+  { name: 'detailed résumé', path: '/resume/full/' },
 ];
 
 function collectErrors(page: Page) {
@@ -787,6 +788,10 @@ test.describe('résumé', () => {
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type']).toContain('application/pdf');
     expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-');
+    const detailed = section.getByRole('link', { name: /Detailed résumé/ });
+    const full = await request.get((await detailed.getAttribute('href'))!);
+    expect(full.status()).toBe(200);
+    expect((await full.body()).subarray(0, 5).toString()).toBe('%PDF-');
   });
 
   test('says what he is looking for, and shows no certificate score', async ({ page }) => {

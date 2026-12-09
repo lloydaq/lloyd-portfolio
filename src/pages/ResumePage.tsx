@@ -4,6 +4,7 @@ import { ArrowLeft, Download } from '../components/Icons';
 import { KineticGrid } from '../components/KineticGrid';
 import { CertificationList, EducationList, EntryList } from '../components/ResumeParts';
 import {
+  RESUME_PAGE,
   RESUME_PDF,
   certifications,
   education,
@@ -14,29 +15,42 @@ import {
   resumeSkills,
   spokenLanguages,
 } from '../content/resume';
+import {
+  RESUME_FULL_PAGE,
+  RESUME_FULL_PDF,
+  fullHackathons,
+  fullProjects,
+  fullSkills,
+  fullSummary,
+} from '../content/resumeFull';
 import { profile } from '../content/site';
 
 const strip = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
 
 /** Turns the bare addresses in a project's status line into links, keeping the visible text. */
 function linkify(text: string) {
-  return text.split(/((?:github\.com|lloydaq\.github\.io)\/\S+)/).map((part, i) =>
-    i % 2 ? (
-      <a key={part} href={`https://${part}`}>
-        {part}
-      </a>
-    ) : (
-      part
-    ),
-  );
+  return text
+    .split(/((?:github\.com|lloydaq\.github\.io|npmjs\.com)\/\S+|(?:scamuraii|lloyd-portfolio-sand)\.vercel\.app)/)
+    .map((part, i) =>
+      i % 2 ? (
+        <a key={part} href={`https://${part}`}>
+          {part}
+        </a>
+      ) : (
+        part
+      ),
+    );
 }
 
 /**
- * The résumé as one printable sheet. On screen it sits on the site like any page; in
- * print (and in the PDF made from it by scripts/make-resume-pdf.mjs) only the sheet
- * remains, on light paper, sized for one A4 page.
+ * The résumé, in two versions. `short` is one printable sheet sized for one A4 page;
+ * `full` keeps every detail and runs to as many pages as it needs. On screen each sits on
+ * the site like any page; in print (and in the PDFs made by scripts/make-resume-pdf.mjs)
+ * only the sheet remains, on light paper.
  */
-export function ResumePage() {
+export function ResumePage({ variant = 'short' }: { variant?: 'short' | 'full' }) {
+  const full = variant === 'full';
+  const pdf = full ? RESUME_FULL_PDF : RESUME_PDF;
   return (
     <>
       <KineticGrid />
@@ -47,8 +61,15 @@ export function ResumePage() {
             <ArrowLeft /> Back to the portfolio
           </a>
           <div className="actions">
-            <a className="button button--primary" href={RESUME_PDF} download="Lloyd-Dsouza-Resume.pdf">
+            <a
+              className="button button--primary"
+              href={pdf}
+              download={full ? 'Lloyd-Dsouza-Resume-Detailed.pdf' : 'Lloyd-Dsouza-Resume.pdf'}
+            >
               <Download /> Download PDF
+            </a>
+            <a className="button" href={full ? RESUME_PAGE : RESUME_FULL_PAGE}>
+              {full ? 'One-page version' : 'Detailed version'}
             </a>
             <button type="button" className="button" onClick={() => window.print()}>
               Print
@@ -56,7 +77,7 @@ export function ResumePage() {
           </div>
         </div>
 
-        <article className="cv-sheet" aria-labelledby="cv-name">
+        <article className={full ? 'cv-sheet cv-sheet--full' : 'cv-sheet'} aria-labelledby="cv-name">
           <header className="cv-sheet__head">
             <h1 id="cv-name" className="cv-sheet__name">
               {profile.name}
@@ -74,6 +95,15 @@ export function ResumePage() {
             </p>
           </header>
 
+          {full && (
+            <section className="cv-section" aria-labelledby="cv-summary">
+              <h2 id="cv-summary" className="cv-section__title">
+                Summary
+              </h2>
+              <p className="cv-summary">{fullSummary}</p>
+            </section>
+          )}
+
           <section className="cv-section" aria-labelledby="cv-education">
             <h2 id="cv-education" className="cv-section__title">
               Education
@@ -85,28 +115,49 @@ export function ResumePage() {
             <h2 id="cv-projects" className="cv-section__title">
               Projects
             </h2>
-            <ul className="cv-list">
-              {resumeProjects.map((p) => (
-                <li key={p.id} className="cv-item">
-                  <p className="cv-item__title">
-                    {p.name} <span className="cv-item__context">· {linkify(p.status)}</span>
-                  </p>
-                  <p className="cv-item__meta">{p.stack}</p>
-                  <ul className="cv-points">
-                    {p.points.map((point) => (
-                      <li key={point}>{point}</li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
+            {full ? (
+              <ul className="cv-list">
+                {fullProjects.map((p) => (
+                  <li key={p.id} className="cv-item">
+                    <p className="cv-item__title">
+                      {p.name} <span className="cv-item__context">· {linkify(p.links)}</span>
+                    </p>
+                    <p className="cv-item__meta">{p.context}</p>
+                    <p className="cv-item__meta">
+                      <strong>Stack:</strong> {p.stack}
+                    </p>
+                    <ul className="cv-points">
+                      {p.points.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ul className="cv-list">
+                {resumeProjects.map((p) => (
+                  <li key={p.id} className="cv-item">
+                    <p className="cv-item__title">
+                      {p.name} <span className="cv-item__context">· {linkify(p.status)}</span>
+                    </p>
+                    <p className="cv-item__meta">{p.stack}</p>
+                    <ul className="cv-points">
+                      {p.points.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
 
           <section className="cv-section" aria-labelledby="cv-hackathons">
             <h2 id="cv-hackathons" className="cv-section__title">
               Hackathons
             </h2>
-            <EntryList items={hackathons} />
+            <EntryList items={full ? fullHackathons : hackathons} />
           </section>
 
           <section className="cv-section" aria-labelledby="cv-skills">
@@ -116,7 +167,7 @@ export function ResumePage() {
             {/* One line per group, label and values in the same element, so the PDF's text
                 layer reads "Languages: Python, ..." in order for applicant tracking systems. */}
             <ul className="cv-skills">
-              {[...resumeSkills, { name: 'Spoken', items: spokenLanguages }].map((g) => (
+              {[...(full ? fullSkills : resumeSkills), { name: 'Spoken', items: spokenLanguages }].map((g) => (
                 <li key={g.name}>
                   <strong>{g.name}:</strong> {g.items.join(', ')}
                 </li>

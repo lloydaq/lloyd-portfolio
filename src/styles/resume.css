@@ -226,4 +226,23 @@
   .cv-skills {
     gap: 0;
   }
+
+  /* The detailed version runs to several pages: a long project may break between its
+     points, but never inside one, and its title stays with its first lines. */
+  .cv-sheet--full .cv-item {
+    break-inside: auto;
+  }
+
+  .cv-sheet--full .cv-item + .cv-item {
+    margin-top: 5pt;
+  }
+
+  .cv-sheet--full .cv-item__title,
+  .cv-sheet--full .cv-item__meta {
+    break-after: avoid;
+  }
+
+  .cv-sheet--full .cv-points li {
+    break-inside: avoid;
+  }
 }
