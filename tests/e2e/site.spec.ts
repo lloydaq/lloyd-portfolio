@@ -407,9 +407,10 @@ test('full-size screenshot links stay hidden on wider screens', async ({ page })
 });
 
 test('the home page stays readable: one chapter per project, depth in the case studies', async ({ page }) => {
-  // Each project has a chapter with its screenshots; the words stay few.
+  // Each project has a chapter with its screenshots; the words stay few. On wide screens the
+  // pinned "How I work" adds two screens of scrolling (not content) while its rules slide by.
   for (const [width, height, maxScreens] of [
-    [1440, 900, 15],
+    [1440, 900, 19],
     [390, 844, 20],
   ] as const) {
     await page.setViewportSize({ width, height });

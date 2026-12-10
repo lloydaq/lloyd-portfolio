@@ -144,3 +144,54 @@ export function useFollower(area: RefObject<HTMLElement | null>) {
   }, [area]);
   return follower;
 }
+
+/**
+ * The hero name breathes with the pointer: letters near it thin out along Archivo's weight
+ * axis (ink spreading thin), and thicken back as it moves away. Eased per frame; stops
+ * when settled. Fine pointers only, never with reduced motion.
+ */
+export function useWeightWave(root: RefObject<HTMLElement | null>, selector: string): void {
+  useEffect(() => {
+    const host = root.current;
+    if (!host || prefersReducedMotion() || !finePointer()) return;
+    const chars = Array.from(host.querySelectorAll<HTMLElement>(selector));
+    const HEAVY = 760;
+    const LIGHT = 260;
+    const weights = chars.map(() => HEAVY);
+    let px = -1e4;
+    let py = -1e4;
+    let raf = 0;
+    const tick = () => {
+      let moving = false;
+      const reach = Math.max(180, window.innerWidth * 0.16);
+      chars.forEach((ch, i) => {
+        const r = ch.getBoundingClientRect();
+        const d = Math.hypot(px - (r.left + r.width / 2), py - (r.top + r.height / 2));
+        const near = Math.exp(-((d / reach) ** 2));
+        const goal = HEAVY - (HEAVY - LIGHT) * near;
+        const w = weights[i]! + (goal - weights[i]!) * 0.14;
+        if (Math.abs(w - weights[i]!) > 0.5) moving = true;
+        weights[i] = w;
+        ch.style.fontWeight = String(Math.round(w));
+      });
+      raf = moving ? requestAnimationFrame(tick) : 0;
+    };
+    const move = (event: PointerEvent) => {
+      px = event.clientX;
+      py = event.clientY;
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    const leave = () => {
+      px = py = -1e4;
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    host.addEventListener('pointermove', move, { passive: true });
+    host.addEventListener('pointerleave', leave);
+    return () => {
+      cancelAnimationFrame(raf);
+      host.removeEventListener('pointermove', move);
+      host.removeEventListener('pointerleave', leave);
+      chars.forEach((ch) => ch.style.removeProperty('font-weight'));
+    };
+  }, [root, selector]);
+}

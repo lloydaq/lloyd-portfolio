@@ -1,9 +1,15 @@
 import { profile } from '../content/site';
 import { OPEN_SHORTCUTS_EVENT } from './keyShortcuts';
 
-export function Footer() {
+export function Footer({ signature = false }: { signature?: boolean }) {
   return (
-    <footer className="site-footer">
+    <footer className={signature ? 'site-footer site-footer--signature' : 'site-footer'}>
+      {/* Home only: the page lifts away to show the name, set as large as the screen allows. */}
+      {signature && (
+        <p className="site-footer__sign" aria-hidden="true">
+          Lloyd <em>Dsouza</em>
+        </p>
+      )}
       <div className="container site-footer__inner">
         <p>
           © {new Date().getFullYear()} {profile.name}
