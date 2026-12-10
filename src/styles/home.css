@@ -63,7 +63,7 @@
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--moss);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -72,7 +72,7 @@
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: var(--accent);
+    background: var(--moss);
     animation: ping 2.4s var(--ease-smooth-out) infinite;
   }
 }
@@ -434,7 +434,7 @@
     padding 520ms var(--ease-expo);
 }
 
-/* A line of ember draws itself under the row the pointer is on. */
+/* A line of clay draws itself under the row the pointer is on. */
 .pindex__link::after {
   content: '';
   position: absolute;
@@ -1040,7 +1040,7 @@
 }
 
 /* Phones and tablets: the rules become cards to swipe through, snapping one at a time,
-   with an ember line that fills as you go. Layout only, so it holds with reduced motion. */
+   with a clay line that fills as you go. Layout only, so it holds with reduced motion. */
 @media (max-width: 63.99rem) {
   .hs__sticky {
     timeline-scope: --rules-x;
@@ -1300,7 +1300,7 @@
   line-height: 1.05;
   overflow-wrap: anywhere;
   text-decoration: none;
-  /* An ember underline that draws itself on hover. */
+  /* A clay underline that draws itself on hover. */
   background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 100% / 0% 0.06em;
   transition:
     background-size 700ms var(--ease-expo),
@@ -1412,5 +1412,169 @@
   .site-footer__sign {
     white-space: normal;
     line-height: 0.88;
+  }
+}
+
+/* ---------- More scroll choreography ----------
+   Each of these uses the individual transform properties (translate, scale) or clip-path,
+   so they compose with the scroll reveal's transform instead of fighting it. All are
+   scroll-linked (no timers), only where the browser supports it, and never with reduced
+   motion. Anything that fades starts fully transparent, never half-faded: text is either
+   absent or at full contrast. */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The name arrived letter by letter; as the hero leaves, the letters sink back into
+       their masks one after another. */
+    :where(:root:not([data-motion='reduce'])) .rise__ch {
+      animation:
+        rise 1.25s var(--ease-expo) var(--d) forwards,
+        name-sink linear both;
+      animation-timeline: auto, view();
+      animation-range:
+        normal,
+        exit calc(4% + var(--i) * 3%) exit calc(55% + var(--i) * 3%);
+    }
+
+    /* Chapter numbers grow out of their baseline as the chapter arrives. */
+    :where(:root:not([data-motion='reduce'])) .chapter__num {
+      transform-origin: 0 100%;
+      animation: num-grow linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+
+    /* The proof figure is written in from left to right, like a hand at the margin. */
+    :where(:root:not([data-motion='reduce'])) .proof__figure {
+      animation: hand-write linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 40%;
+    }
+
+    /* Each section head draws a rule beneath itself as it settles. */
+    :where(:root:not([data-motion='reduce'])) .home .section__head::after {
+      animation: rule-across linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 45%;
+    }
+
+    /* Project index rows and record rows slide in from the margin. */
+    :where(:root:not([data-motion='reduce'])) .pindex__row,
+    :where(:root:not([data-motion='reduce'])) .record__row {
+      animation: from-margin linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+
+    /* Toolchain entries drop in one after another down each column. */
+    :where(:root:not([data-motion='reduce'])) .toolchain__group dd {
+      animation: drop-in linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--n, 0) * 8%) entry calc(60% + var(--n, 0) * 8%);
+    }
+
+    /* The address at the end grows to full size as it comes up. */
+    :where(:root:not([data-motion='reduce'])) .contact__big {
+      transform-origin: 0 100%;
+      animation: address-grow linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+
+    /* The about statement leans in from a little below. */
+    :where(:root:not([data-motion='reduce'])) .about__big {
+      animation: lean-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+  }
+}
+
+.home .section__head {
+  position: relative;
+}
+
+.home .section__head::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--space-5) * -1);
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent), var(--rule-strong) 30%, transparent);
+  transform-origin: 0 0;
+}
+
+.toolchain__group dd:nth-of-type(2) {
+  --n: 1;
+}
+.toolchain__group dd:nth-of-type(3) {
+  --n: 2;
+}
+.toolchain__group dd:nth-of-type(4) {
+  --n: 3;
+}
+.toolchain__group dd:nth-of-type(n + 5) {
+  --n: 4;
+}
+
+@keyframes name-sink {
+  to {
+    translate: 0 115%;
+  }
+}
+
+@keyframes num-grow {
+  from {
+    scale: 0.55;
+    opacity: 0;
+  }
+}
+
+@keyframes hand-write {
+  from {
+    clip-path: inset(-0.2em 100% -0.3em -0.1em);
+  }
+  to {
+    clip-path: inset(-0.2em -0.3em -0.3em -0.1em);
+  }
+}
+
+@keyframes rule-across {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+
+@keyframes from-margin {
+  from {
+    translate: -2.5rem 0;
+    opacity: 0;
+  }
+}
+
+@keyframes drop-in {
+  from {
+    translate: 0 -0.8rem;
+    opacity: 0;
+  }
+}
+
+@keyframes address-grow {
+  from {
+    scale: 0.82;
+    translate: 0 1.5rem;
+    opacity: 0;
+  }
+}
+
+@keyframes lean-in {
+  from {
+    translate: 0 2.5rem;
+    rotate: 1.5deg;
+    opacity: 0;
   }
 }

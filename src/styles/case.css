@@ -520,7 +520,7 @@
 @keyframes next-slide {
   from {
     transform: translateX(14%);
-    opacity: 0.15;
+    opacity: 0;
   }
 }
 
@@ -578,7 +578,7 @@
   letter-spacing: 0;
 }
 
-/* The contents rail fills with ember as the page is read. */
+/* The contents rail fills with clay as the page is read. */
 .case__toc ol {
   position: relative;
 }

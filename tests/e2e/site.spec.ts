@@ -167,7 +167,7 @@ test.describe('home interactions', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await page.goto('/work/tnd/');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f1ede4');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#ece7dc');
   });
 
   test('the theme switch bleeds ink across the whole page', async ({ page }) => {

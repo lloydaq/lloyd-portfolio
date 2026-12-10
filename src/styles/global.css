@@ -5,44 +5,46 @@
 /* ---------- Tokens ---------- */
 
 :root {
-  /* Colour: "Ink". Night is ink: a warm near-black ground, paper-white type, one ember for
-     signal, focus and the primary action. Day is the same page printed: warm paper,
-     ink-black type and a deeper ember. Neither is the inverse of the other; both are
-     ink and paper, read at a different hour. */
-  --ground: #0a0b0d;
-  --ground-top: #0a0b0d;
-  --ground-bottom: #0a0b0d;
-  --sheet: #131418;
-  --sheet-2: #1b1d22;
-  --ink: #ede7dc;
-  --ink-2: #a29d95;
-  --ink-3: #8a857c;
-  --rule: #24262c;
-  --rule-strong: #3a3d45;
-  --accent: #ff5a1f;
-  --accent-rgb: 255 90 31;
-  --accent-ink: #ff7a45;
-  --on-accent: #140803;
-  /* The hero's ink plume (InkField): warm smoke at night. */
-  --ink-field: #3a332b;
-  --selection: rgb(var(--accent-rgb) / 0.3);
-  --shadow: 0 1px 0 rgb(0 0 0 / 0.45), 0 30px 60px -30px rgb(0 0 0 / 0.9);
+  /* Colour: "Linen & clay". Night is a warm olive-black with bone type; day is unbleached
+     linen with ink-brown type. One accent, fired clay, for the primary action, focus and
+     signal; one quiet moss for status. Nothing glows: emphasis comes from tone and weight,
+     not saturation. Every text pair meets WCAG AA (see DESIGN.md). */
+  --ground: #121311;
+  --ground-top: #121311;
+  --ground-bottom: #121311;
+  --sheet: #1a1b18;
+  --sheet-2: #23241f;
+  --ink: #ebe4d6;
+  --ink-2: #aaa395;
+  --ink-3: #8e887c;
+  --rule: #2a2b26;
+  --rule-strong: #43443c;
+  --accent: #c9896a;
+  --accent-rgb: 201 137 106;
+  --accent-ink: #d79b7d;
+  --on-accent: #15110d;
+  --moss: #a2ab88;
+  /* The hero's ink plume (InkField): olive smoke with dusty clay at its edges. */
+  --ink-field: #3a3a31;
+  --field-accent: #8f6b52;
+  --selection: rgb(var(--accent-rgb) / 0.28);
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.4), 0 30px 60px -30px rgb(0 0 0 / 0.85);
 
-  /* Hover glow (ember) and glass surfaces for buttons. */
-  --glow: 0 0 0 1px rgb(var(--accent-rgb) / 0.55), 0 24px 60px -30px rgb(var(--accent-rgb) / 0.35);
-  --glass-bg: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
-  --glass-bg-hover: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.04));
-  --glass-border: rgb(255 255 255 / 0.12);
-  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 6px 18px -10px rgb(0 0 0 / 0.65);
-  --header-bg: rgb(10 11 13 / 0.86);
-  --menu-bg: radial-gradient(120% 55% at 100% 0%, rgb(var(--accent-rgb) / 0.2), transparent 60%),
-    linear-gradient(160deg, rgb(30 36 52 / 0.62), rgb(11 13 18 / 0.5));
-  --scrim: rgb(4 5 8 / 0.55);
+  /* Hover edge (a clay hairline over a soft, neutral shadow) and glass surfaces. */
+  --glow: 0 0 0 1px rgb(var(--accent-rgb) / 0.55), 0 22px 44px -28px rgb(0 0 0 / 0.7);
+  --glass-bg: linear-gradient(180deg, rgb(255 250 240 / 0.06), rgb(255 250 240 / 0.02));
+  --glass-bg-hover: linear-gradient(180deg, rgb(255 250 240 / 0.1), rgb(255 250 240 / 0.04));
+  --glass-border: rgb(255 250 240 / 0.11);
+  --glass-highlight: inset 0 1px 0 rgb(255 250 240 / 0.08), 0 6px 18px -10px rgb(0 0 0 / 0.6);
+  --header-bg: rgb(18 19 17 / 0.86);
+  --menu-bg: radial-gradient(120% 55% at 100% 0%, rgb(var(--accent-rgb) / 0.12), transparent 60%),
+    linear-gradient(160deg, rgb(38 38 33 / 0.7), rgb(18 19 17 / 0.6));
+  --scrim: rgb(8 8 6 / 0.55);
   /* Background grid (KineticGrid): resting line and node strength, and the fraction it
      calms to once the reader has scrolled past the hero. The lit part near the pointer
      always draws at full strength. */
-  --grid-line: 0.07;
-  --grid-node: 0.12;
+  --grid-line: 0.06;
+  --grid-node: 0.1;
   --grid-calm: 0.4;
 
   /* Type */
@@ -102,37 +104,39 @@
 }
 
 :root[data-theme='light'] {
-  /* Paper: warm off-white stock, ink-black type, a deeper ember used as text only through
-     --accent-ink (5.6:1 on the paper). */
-  --ground: #f1ede4;
-  --ground-top: #f1ede4;
-  --ground-bottom: #f1ede4;
-  --sheet: #f8f6f0;
-  --sheet-2: #e7e2d7;
-  --ink: #16140f;
-  --ink-2: #5a554c;
-  --ink-3: #6b665c;
-  --rule: #d8d2c5;
-  --rule-strong: #ada596;
-  --accent: #c2410c;
-  --accent-rgb: 194 65 12;
-  --accent-ink: #a3360a;
-  --on-accent: #ffffff;
-  --ink-field: #574a3e;
-  --selection: rgb(var(--accent-rgb) / 0.18);
-  --shadow: 0 1px 0 rgb(40 30 10 / 0.06), 0 30px 60px -34px rgb(40 30 10 / 0.45);
-  --glow: 0 0 0 1px rgb(var(--accent-rgb) / 0.45), 0 24px 60px -32px rgb(var(--accent-rgb) / 0.3);
-  --glass-bg: linear-gradient(180deg, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.45));
-  --glass-bg-hover: linear-gradient(180deg, rgb(255 255 255 / 0.96), rgb(255 255 255 / 0.65));
-  --glass-border: rgb(40 30 10 / 0.14);
-  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.95), 0 6px 18px -12px rgb(40 30 10 / 0.3);
-  --header-bg: rgb(241 237 228 / 0.88);
-  --menu-bg: radial-gradient(120% 55% at 100% 0%, rgb(var(--accent-rgb) / 0.1), transparent 60%),
-    linear-gradient(160deg, rgb(255 253 248 / 0.82), rgb(236 230 218 / 0.66));
+  /* Linen: unbleached stock, ink-brown type, clay deepened to burnt sienna so it holds as
+     text (6.1:1 on the linen through --accent-ink). */
+  --ground: #ece7dc;
+  --ground-top: #ece7dc;
+  --ground-bottom: #ece7dc;
+  --sheet: #f6f2e9;
+  --sheet-2: #e2dccf;
+  --ink: #1e1c18;
+  --ink-2: #56514a;
+  --ink-3: #68625a;
+  --rule: #d6cfc1;
+  --rule-strong: #aaa292;
+  --accent: #94452c;
+  --accent-rgb: 148 69 44;
+  --accent-ink: #86402a;
+  --on-accent: #fbf7f0;
+  --moss: #56633f;
+  --ink-field: #6c604f;
+  --field-accent: #b08a6c;
+  --selection: rgb(var(--accent-rgb) / 0.16);
+  --shadow: 0 1px 0 rgb(40 30 15 / 0.06), 0 30px 60px -34px rgb(40 30 15 / 0.4);
+  --glow: 0 0 0 1px rgb(var(--accent-rgb) / 0.45), 0 22px 44px -30px rgb(40 30 15 / 0.35);
+  --glass-bg: linear-gradient(180deg, rgb(255 253 248 / 0.8), rgb(255 253 248 / 0.45));
+  --glass-bg-hover: linear-gradient(180deg, rgb(255 253 248 / 0.96), rgb(255 253 248 / 0.65));
+  --glass-border: rgb(40 30 15 / 0.13);
+  --glass-highlight: inset 0 1px 0 rgb(255 253 248 / 0.95), 0 6px 18px -12px rgb(40 30 15 / 0.28);
+  --header-bg: rgb(236 231 220 / 0.88);
+  --menu-bg: radial-gradient(120% 55% at 100% 0%, rgb(var(--accent-rgb) / 0.08), transparent 60%),
+    linear-gradient(160deg, rgb(250 247 240 / 0.84), rgb(232 226 214 / 0.68));
   --scrim: rgb(30 24 12 / 0.16);
-  /* The sky shows a grid more than ink does: softer here. */
-  --grid-line: 0.055;
-  --grid-node: 0.1;
+  /* Linen shows a grid more than night does: softer here. */
+  --grid-line: 0.05;
+  --grid-node: 0.09;
   --grid-calm: 0.35;
   color-scheme: light;
 }
@@ -468,7 +472,7 @@ code,
   transform: none;
 }
 
-/* Pressed: motion is reduced, and the button says so in ember. */
+/* Pressed: motion is reduced, and the button says so in clay. */
 .motion-toggle[aria-pressed='true'] {
   color: var(--accent-ink);
 }
@@ -486,7 +490,7 @@ code,
   display: none;
 }
 
-/* The angle of the ember light that runs round the menu's edge as it opens. */
+/* The angle of the clay light that runs round the menu's edge as it opens. */
 @property --trace {
   syntax: '<angle>';
   inherits: false;
@@ -658,7 +662,7 @@ code,
     backdrop-filter: none;
   }
 
-  /* Glass light: a sheen across the top, plus a soft ember spotlight that follows the finger
+  /* Glass light: a sheen across the top, plus a soft clay spotlight that follows the finger
      or pointer (--mx/--my are set from Header.tsx; it rests in the button's corner). */
   .site-nav::before {
     content: '';
@@ -671,7 +675,7 @@ code,
     pointer-events: none;
   }
 
-  /* The ember trace: a streak of light runs once round the card's edge as it opens, then
+  /* The clay trace: a streak of light runs once round the card's edge as it opens, then
      settles into a faint glowing rim. Drawn only on the 1.5px border ring (mask). */
   .site-nav::after {
     content: '';
@@ -758,7 +762,7 @@ code,
       transform 0.2s cubic-bezier(0.34, 1.5, 0.5, 1);
   }
 
-  /* Ink fill: pressing (or hovering) floods the pill with ember from the left. */
+  /* Ink fill: pressing (or hovering) floods the pill with clay from the left. */
   .site-nav__link::before {
     content: '';
     position: absolute;
@@ -805,7 +809,7 @@ code,
     color: var(--accent-ink);
   }
 
-  /* The section you are in carries a live ember dot. */
+  /* The section you are in carries a live clay dot. */
   .site-nav__link[aria-current='true'] .site-nav__num::after {
     content: '';
     width: 0.4rem;
@@ -878,7 +882,7 @@ code,
     height: 1.1rem;
   }
 
-  /* Dark | Light, with an ember thumb that slides to the current theme. */
+  /* Dark | Light, with a clay thumb that slides to the current theme. */
   .site-nav__theme {
     position: relative;
     display: grid;
@@ -964,7 +968,7 @@ code,
     height: 1.05rem;
   }
 
-  /* A small track and knob; ember when on (motion reduced). */
+  /* A small track and knob; clay when on (motion reduced). */
   .site-nav__switch {
     position: relative;
     width: 2.4rem;
@@ -1012,7 +1016,7 @@ code,
     }
   }
 
-  /* The X turns ember while the menu is open. */
+  /* The X turns clay while the menu is open. */
   .menu-button[aria-expanded='true'] .burger > span {
     background: var(--accent);
   }
@@ -1075,7 +1079,7 @@ code,
 
 /* Buttons are pills of ink. On hover, ink rises from the bottom edge and floods the pill
    (a background-size transition, so nothing but paint changes); the primary action is the
-   one ember fill in a group, and ink floods it the same way. */
+   one clay fill in a group, and ink floods it the same way. */
 .button {
   --flood: var(--ink);
   --flood-text: var(--ground);
@@ -1583,7 +1587,7 @@ kbd {
 }
 
 .shortcuts::backdrop {
-  background: rgb(10 10 12 / 0.45);
+  background: var(--scrim);
 }
 
 .shortcuts__panel {

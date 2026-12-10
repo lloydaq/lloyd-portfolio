@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useReducedMotion } from './motionPref';
 
 /**
- * A round ember label that follows the pointer over anything marked `data-cursor="Label"`
+ * A round clay label that follows the pointer over anything marked `data-cursor="Label"`
  * (the project screenshots, which open their case study). The system cursor is never
  * hidden; the label rides beside it. Mouse and pen with hover only, and not with reduced
  * motion. Only `transform` and `opacity` change.

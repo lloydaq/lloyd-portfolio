@@ -166,7 +166,7 @@
     }
   }
 
-  /* Section rules draw in ember from the left as each section arrives. */
+  /* Section rules draw in clay from the left as each section arrives. */
   .cv-section__title {
     position: relative;
   }
@@ -183,7 +183,7 @@
     transform-origin: 0 0;
   }
 
-  /* A finger of ember marks the entry under the pointer. */
+  /* A finger of clay marks the entry under the pointer. */
   .cv-item {
     position: relative;
   }
@@ -266,8 +266,8 @@
     --ink-2: #4a463f;
     --rule: #d9d3c7;
     --rule-strong: #b3ac9f;
-    --accent: #bf3a0a;
-    --accent-ink: #a8350a;
+    --accent: #94452c;
+    --accent-ink: #86402a;
     color-scheme: light;
   }
 

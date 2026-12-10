@@ -162,7 +162,7 @@ function Rise({ text, delay = 0 }: { text: string; delay?: number }) {
     <span className="rise" aria-hidden="true">
       {[...text].map((ch, i) => (
         <span key={i} className="rise__mask">
-          <span className="rise__ch" style={{ '--d': `${delay + i * 45}ms` } as CSSProperties}>
+          <span className="rise__ch" style={{ '--d': `${delay + i * 45}ms`, '--i': i } as CSSProperties}>
             {ch}
           </span>
         </span>

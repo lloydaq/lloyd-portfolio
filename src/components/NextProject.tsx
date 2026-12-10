@@ -4,7 +4,7 @@ import { InkCursor } from './InkCursor';
 
 /**
  * The end of a case study: the next project, set large. Its name carries the next case
- * study's title-morph name (titleMorph.ts), so it grows into that page's headline. An ember
+ * study's title-morph name (titleMorph.ts), so it grows into that page's headline. A clay
  * "Next" label follows the pointer over it, and ink floods the card on hover.
  */
 export function NextProject({ current }: { current: ProjectId }) {
