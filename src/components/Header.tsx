@@ -8,7 +8,8 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { homeSections, profile } from '../content/site';
-import { ArrowRight, GitHub, LinkedIn, Mail, Moon, Sun } from './Icons';
+import { ArrowRight, GitHub, LinkedIn, Mail, Moon, Still, Sun, Waves } from './Icons';
+import { prefersReducedMotion, setSiteMotionReduced, useSiteMotionReduced } from './motionPref';
 import { applyTheme, readStoredTheme, systemTheme, useTheme } from './theme';
 import { initReveal } from './reveal';
 import { Shortcuts } from './Shortcuts';
@@ -29,6 +30,8 @@ interface HeaderProps {
 export function Header({ base, activeId }: HeaderProps) {
   const [open, setOpen] = useState(false);
   const theme = useTheme();
+  const still = useSiteMotionReduced();
+  const toggleMotion = () => setSiteMotionReduced(!still);
   const navRef = useRef<HTMLElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [time, setTime] = useState('');
@@ -44,7 +47,7 @@ export function Header({ base, activeId }: HeaderProps) {
   const toggleMenu = () => {
     setOpen((value) => {
       // A tiny tick as the menu opens, on phones that support it.
-      if (!value && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) navigator.vibrate?.(8);
+      if (!value && !prefersReducedMotion()) navigator.vibrate?.(8);
       return !value;
     });
   };
@@ -180,8 +183,26 @@ export function Header({ base, activeId }: HeaderProps) {
                 <Sun /> Light
               </button>
             </div>
+            <button type="button" className="site-nav__motion" aria-pressed={still} onClick={toggleMotion}>
+              <span className="site-nav__motion-icon" aria-hidden="true">
+                {still ? <Still /> : <Waves />}
+              </span>
+              Reduce motion
+              <span className="site-nav__switch" aria-hidden="true" />
+            </button>
           </div>
         </nav>
+        <button
+          type="button"
+          className="icon-button motion-toggle"
+          onClick={toggleMotion}
+          aria-pressed={still}
+          aria-label="Reduce motion"
+          title={still ? 'Motion reduced: press to allow it again' : 'Reduce motion'}
+        >
+          <Waves />
+          <Still />
+        </button>
         <button
           type="button"
           className="icon-button theme-toggle"

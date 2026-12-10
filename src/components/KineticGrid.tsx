@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { onMotionChange, prefersReducedMotion } from './motionPref';
 import { INK_SPLASH_EVENT, InkLayer } from './inkTrail';
 
 interface Point {
@@ -122,7 +123,7 @@ export function KineticGrid() {
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
 
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const reduce = { get matches() { return prefersReducedMotion(); } };
     const mouse: Point = { x: OFFSCREEN, y: OFFSCREEN };
     const target: Point = { x: OFFSCREEN, y: OFFSCREEN };
     const ripples: Ripple[] = [];
@@ -381,7 +382,7 @@ export function KineticGrid() {
       wake();
     };
 
-    const onMotionChange = () => {
+    const onReduceChange = () => {
       if (reduce.matches) {
         ripples.length = 0;
         onPointerUp();
@@ -405,7 +406,7 @@ export function KineticGrid() {
     window.addEventListener('pointercancel', onPointerUp);
     window.addEventListener('blur', onPointerUp);
     window.addEventListener(INK_SPLASH_EVENT, onSplash);
-    reduce.addEventListener('change', onMotionChange);
+    const offMotion = onMotionChange(onReduceChange);
 
     return () => {
       themeObserver.disconnect();
@@ -420,7 +421,7 @@ export function KineticGrid() {
       window.removeEventListener('blur', onPointerUp);
       window.removeEventListener(INK_SPLASH_EVENT, onSplash);
       root.classList.remove('inking');
-      reduce.removeEventListener('change', onMotionChange);
+      offMotion();
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);

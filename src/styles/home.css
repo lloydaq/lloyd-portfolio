@@ -67,7 +67,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero__open-dot::after {
+  :where(:root:not([data-motion='reduce'])) .hero__open-dot::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -125,7 +125,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .rise__ch {
+  :where(:root:not([data-motion='reduce'])) .rise__ch {
     transform: translate3d(0, 130%, 0) rotate(6deg);
     animation: rise 1.25s var(--ease-expo) var(--d) forwards;
   }
@@ -205,6 +205,17 @@
   }
 }
 
+/* With motion reduced the ink holds still, so there is nothing to stir. */
+:root[data-motion='reduce'] .hero__hint {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__hint {
+    display: none;
+  }
+}
+
 @media (max-width: 55.99rem) {
   .hero__foot {
     grid-template-columns: 1fr;
@@ -241,14 +252,14 @@
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .hero {
+    :where(:root:not([data-motion='reduce'])) .hero {
       transform-origin: 50% 0;
       animation: hero-sink linear both;
       animation-timeline: view();
       animation-range: exit 0% exit 100%;
     }
 
-    .hero::after {
+    :where(:root:not([data-motion='reduce'])) .hero::after {
       animation: hero-dim linear both;
       animation-timeline: view();
       animation-range: exit 0% exit 90%;
@@ -332,13 +343,13 @@
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .marquee__row {
+    :where(:root:not([data-motion='reduce'])) .marquee__row {
       animation: marquee-left linear both;
       animation-timeline: view();
       animation-range: cover;
     }
 
-    .marquee__row--outline {
+    :where(:root:not([data-motion='reduce'])) .marquee__row--outline {
       animation-name: marquee-right;
     }
   }
@@ -375,7 +386,7 @@
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .split__w > span {
+    :where(:root:not([data-motion='reduce'])) .split__w > span {
       animation: word-rise linear both;
       animation-timeline: view();
       animation-range: entry calc(5% + var(--i) * 9%) cover calc(28% + var(--i) * 5%);
@@ -777,13 +788,13 @@
    scroll-linked where the browser supports it (compositor-only: clip-path and transform). */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .plate__frame {
+    :where(:root:not([data-motion='reduce'])) .plate__frame {
       animation: plate-open linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 38%;
     }
 
-    .plate__frame img {
+    :where(:root:not([data-motion='reduce'])) .plate__frame img {
       animation: plate-settle linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 50%;
@@ -794,7 +805,7 @@
 /* The second plate drifts against the scroll, so the pair reads in depth. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) and (min-width: 64rem) {
-    .plate--second {
+    :where(:root:not([data-motion='reduce'])) .plate--second {
       animation: plate-drift linear both;
       animation-timeline: view();
       animation-range: cover;
@@ -913,12 +924,12 @@
 
 @supports (view-timeline: --hs) {
   @media (prefers-reduced-motion: no-preference) and (min-width: 64rem) {
-    .hs {
+    :where(:root:not([data-motion='reduce'])) .hs {
       height: 300vh;
       view-timeline: --hs block;
     }
 
-    .hs__sticky {
+    :where(:root:not([data-motion='reduce'])) .hs__sticky {
       position: sticky;
       top: 0;
       display: flex;
@@ -928,7 +939,7 @@
       overflow: hidden;
     }
 
-    .hs .rules {
+    :where(:root:not([data-motion='reduce'])) .hs .rules {
       display: flex;
       width: max-content;
       max-width: none;
@@ -938,7 +949,7 @@
       animation-range: contain 0% contain 100%;
     }
 
-    .hs .rule {
+    :where(:root:not([data-motion='reduce'])) .hs .rule {
       flex: none;
       display: flex;
       flex-direction: column;
@@ -951,28 +962,28 @@
       border-left: 1px solid var(--rule);
     }
 
-    .hs .rule:last-child {
+    :where(:root:not([data-motion='reduce'])) .hs .rule:last-child {
       border-bottom: 0;
       border-right: 1px solid var(--rule);
     }
 
-    .hs .rule__num {
+    :where(:root:not([data-motion='reduce'])) .hs .rule__num {
       font-family: var(--font-serif);
       font-size: clamp(4rem, 2rem + 5vw, 8rem);
       font-style: italic;
       line-height: 1;
     }
 
-    .hs .rule__name {
+    :where(:root:not([data-motion='reduce'])) .hs .rule__name {
       font-size: clamp(3rem, 1rem + 5vw, 7rem);
     }
 
-    .hs .rule__line {
+    :where(:root:not([data-motion='reduce'])) .hs .rule__line {
       max-width: 34ch;
       font-size: var(--step-1);
     }
 
-    .hs__bar {
+    :where(:root:not([data-motion='reduce'])) .hs__bar {
       display: block;
       width: calc(100% - 2 * var(--gutter));
       max-width: calc(var(--max) - 2 * var(--gutter));
@@ -1000,7 +1011,7 @@
 
 /* Words fill with ink as the line scrolls into reading position (--p from useInkRead). */
 .inkw {
-  opacity: calc(0.4 + 0.6 * clamp(0, (var(--p, 1) * 1.35 - var(--i, 0)) * 3.2, 1));
+  opacity: calc(0.55 + 0.45 * clamp(0, (var(--p, 1) * 1.35 - var(--i, 0)) * 3.2, 1));
 }
 
 @media (max-width: 55.99rem) {
@@ -1025,6 +1036,104 @@
   .rule__name {
     font-size: clamp(1.6rem, 0.6rem + 6vw, 2.25rem);
     hyphens: auto;
+  }
+}
+
+/* Phones and tablets: the rules become cards to swipe through, snapping one at a time,
+   with an ember line that fills as you go. Layout only, so it holds with reduced motion. */
+@media (max-width: 63.99rem) {
+  .hs__sticky {
+    timeline-scope: --rules-x;
+  }
+
+  .hs .rules {
+    display: flex;
+    gap: var(--space-3);
+    max-width: none;
+    padding-block: var(--space-2) var(--space-4);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+    scroll-timeline: --rules-x inline;
+  }
+
+  .hs .rules::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hs .rule {
+    flex: 0 0 min(84%, 26rem);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-height: 21rem;
+    padding: var(--space-6) var(--space-5);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    background: var(--sheet);
+    scroll-snap-align: start;
+  }
+
+  .hs .rule:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .hs .rule__num {
+    font-family: var(--font-serif);
+    font-size: 3.5rem;
+    font-style: italic;
+    line-height: 1;
+  }
+
+  .hs .rule__name {
+    margin-top: auto;
+    font-size: clamp(1.6rem, 0.9rem + 4vw, 2.5rem);
+    hyphens: auto;
+  }
+
+  .hs .rule__line {
+    font-size: 0.9375rem;
+  }
+
+  @supports (scroll-timeline: --x) {
+    .hs__bar {
+      display: block;
+      height: 2px;
+      margin: var(--space-2) var(--gutter) 0;
+      border-radius: 2px;
+      background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 0 / 34% 100%, var(--rule);
+      animation: rules-bar linear both;
+      animation-timeline: --rules-x;
+    }
+
+    /* Cards lean back and dim as they leave the edge of the screen. */
+    @media (prefers-reduced-motion: no-preference) {
+      :where(:root:not([data-motion='reduce'])) .hs .rule {
+        animation: card-edge linear both;
+        animation-timeline: view(inline);
+      }
+    }
+  }
+}
+
+@keyframes rules-bar {
+  to {
+    background-size: 100% 100%, auto;
+  }
+}
+
+@keyframes card-edge {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+  30%,
+  70% {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -1249,47 +1358,6 @@
   font-weight: 560;
 }
 
-/* ---------- Cursor label (InkCursor.tsx) ---------- */
-
-.ink-cursor {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 70;
-  pointer-events: none;
-}
-
-.ink-cursor__dot {
-  display: grid;
-  place-items: center;
-  width: 5.5rem;
-  height: 5.5rem;
-  margin: -2.75rem 0 0 -2.75rem;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  opacity: 0;
-  scale: 0.2;
-  transition:
-    opacity 240ms var(--ease-smooth-out),
-    scale 520ms var(--ease-expo);
-}
-
-.ink-cursor[data-on='true'] .ink-cursor__dot {
-  opacity: 1;
-  scale: 1;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .plate__frame[data-cursor] {
-    cursor: none;
-  }
-}
-
 /* ---------- Footer signature (home) ---------- */
 
 .site-footer--signature {
@@ -1325,7 +1393,7 @@
    focused footer link is never hidden behind the page. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .site-footer--signature > * {
+    :where(:root:not([data-motion='reduce'])) .site-footer--signature > * {
       animation: footer-rise linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 100%;

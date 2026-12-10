@@ -59,6 +59,20 @@ export const Sun = (p: IconProps) => (
   </Base>
 );
 
+/** Motion on: three ripples. */
+export const Waves = (p: IconProps) => (
+  <Base data-icon="waves" {...p}>
+    <path d="M3 8c2.2-2 3.8-2 6 0s3.8 2 6 0 3.8-2 6 0M3 13c2.2-2 3.8-2 6 0s3.8 2 6 0 3.8-2 6 0M3 18c2.2-2 3.8-2 6 0s3.8 2 6 0 3.8-2 6 0" />
+  </Base>
+);
+
+/** Motion reduced: the ripples, struck through. */
+export const Still = (p: IconProps) => (
+  <Base data-icon="still" {...p}>
+    <path d="M3 8c2.2-2 3.8-2 6 0s3.8 2 6 0 3.8-2 6 0M3 13c2.2-2 3.8-2 6 0s3.8 2 6 0 3.8-2 6 0M3 18c2.2-2 3.8-2 6 0s3.8 2 6 0 3.8-2 6 0M4 3l16 18" />
+  </Base>
+);
+
 export const Moon = (p: IconProps) => (
   <Base data-icon="moon" {...p}>
     <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />

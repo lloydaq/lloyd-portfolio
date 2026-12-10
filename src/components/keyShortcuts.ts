@@ -1,4 +1,5 @@
 import { INK_SPLASH_EVENT } from './inkTrail';
+import { setSiteMotionReduced, siteMotionReduced } from './motionPref';
 import { switchTheme } from './themeSwitch';
 
 /**
@@ -25,6 +26,7 @@ const GO_TO: Record<string, { id: string; label: string }> = {
 export const SHORTCUTS: Shortcut[] = [
   { keys: ['?'], label: 'Show or hide these shortcuts' },
   { keys: ['t'], label: 'Switch between light and dark' },
+  { keys: ['m'], label: 'Reduce motion, or allow it again' },
   ...Object.entries(GO_TO).map(([key, { label }]) => ({ keys: ['g', key], label })),
   { keys: ['g', 'n'], label: 'Next project (on a case study)' },
 ];
@@ -43,6 +45,7 @@ export function isTyping(target: EventTarget | null): boolean {
 export type Action =
   | { type: 'help' }
   | { type: 'theme' }
+  | { type: 'motion' }
   | { type: 'go'; id: string }
   | { type: 'next' }
   | { type: 'ink' };
@@ -77,6 +80,7 @@ export function createKeyReader() {
     }
     if (k === '?') return { type: 'help' };
     if (k === 't') return { type: 'theme' };
+    if (k === 'm') return { type: 'motion' };
     return null;
   };
 }
@@ -92,6 +96,9 @@ export function run(action: Action, toggleHelp: () => void): void {
       if (toggle) switchTheme(toggle);
       return;
     }
+    case 'motion':
+      setSiteMotionReduced(!siteMotionReduced());
+      return;
     case 'go': {
       // Same page: let the browser jump (smoothly, unless reduced motion). Elsewhere: go home.
       if (document.getElementById(action.id)) window.location.hash = action.id;

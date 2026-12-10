@@ -1,3 +1,4 @@
+import { prefersReducedMotion } from './motionPref';
 import { inkSplat, rasterSplat, splatKeyframes, type Point, type Splat } from './inkSplat';
 import { applyTheme, currentTheme, type Theme } from './theme';
 
@@ -22,7 +23,7 @@ const CSS_FADE_S = 0.45;
 
 export const otherTheme = (theme: Theme): Theme => (theme === 'dark' ? 'light' : 'dark');
 
-const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+const reducedMotion = prefersReducedMotion;
 
 let fadeTimer = 0;
 

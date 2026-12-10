@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useReducedMotion } from './motionPref';
 
 /**
  * The hero's ink: a plume of ink spreading through still water, drawn by one fragment
@@ -115,11 +116,11 @@ const FRAME_MS = 1000 / 45;
 
 export function InkField() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const reduce = useReducedMotion();
 
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     let disposed = false;
     let cleanup = () => undefined as void;
 
@@ -289,7 +290,7 @@ export function InkField() {
       else clearTimeout(idle);
       cleanup();
     };
-  }, []);
+  }, [reduce]);
 
   return <canvas ref={ref} className="ink-field" aria-hidden="true" />;
 }

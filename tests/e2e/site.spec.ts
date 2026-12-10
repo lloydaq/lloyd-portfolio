@@ -892,3 +892,79 @@ test.describe('Inkshift', () => {
     await expect(card.locator('img')).toHaveAttribute('src', '/inkshift/inkshift-demo-light.png');
   });
 });
+
+test.describe('site motion switch', () => {
+  test('the header switch stills the page, is remembered, and turns back on', async ({ page, isMobile }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+    const html = page.locator('html');
+    if (isMobile) {
+      await page.getByRole('button', { name: 'Open menu' }).click();
+      await page.locator('.site-nav__motion').click();
+    } else {
+      await page.getByRole('button', { name: 'Reduce motion' }).click();
+    }
+    await expect(html).toHaveAttribute('data-motion', 'reduce');
+    expect(await page.evaluate(() => localStorage.getItem('motion'))).toBe('reduce');
+
+    // Set before first paint on the next page: no reveal, the rules are a plain list or cards.
+    await page.goto('/work/tnd/');
+    await expect(html).toHaveAttribute('data-motion', 'reduce');
+    await expect(html).not.toHaveClass(/reveal-on/);
+    await expect(page.locator('[data-reveal]')).toHaveCount(0);
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+
+    // The theme still switches, at once.
+    const toggle = page.locator('.theme-toggle');
+    if (await toggle.isVisible()) {
+      await toggle.click();
+      await expect(html).not.toHaveClass(/ink-transition|theme-fade/);
+    }
+
+    await page.keyboard.press('m');
+    await expect(html).not.toHaveAttribute('data-motion', 'reduce');
+    expect(await page.evaluate(() => localStorage.getItem('motion'))).toBeNull();
+  });
+
+  test('with the switch on, the home page shows everything without pinning', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.addInitScript(() => localStorage.setItem('motion', 'reduce'));
+    await page.goto('/');
+    await expect(page.locator('html')).not.toHaveClass(/reveal-on/);
+    const hs = await page.locator('.hs').evaluate((e) => e.getBoundingClientRect().height);
+    expect(hs).toBeLessThan(1200);
+    const chars = await page.locator('.rise__ch').first().evaluate((e) => getComputedStyle(e).transform);
+    expect(chars).toBe('none');
+  });
+});
+
+test.describe('case study ending', () => {
+  test('the next project carries the next case study title name and keeps going', async ({ page }) => {
+    await page.goto('/work/datasentry/');
+    const name = page.locator('.next-project__name');
+    await expect(name).toHaveAttribute('data-morph', 'title-flowcast');
+    await expect(name).toHaveAttribute('data-morph-href', '/work/flowcast/');
+    await page.locator('.next-project__card').click();
+    await expect(page).toHaveURL(/\/work\/flowcast\/$/);
+    await expect(page.locator('h1')).toHaveCSS('view-transition-name', 'title-flowcast');
+  });
+
+  test('case study sections carry a section number', async ({ page }) => {
+    await page.goto('/work/tnd/');
+    const marks = await page
+      .locator('.case__section > h2')
+      .evaluateAll((hs) => hs.map((h) => getComputedStyle(h, '::before').content));
+    expect(marks.length).toBeGreaterThan(5);
+    for (const mark of marks) expect(mark).toContain('case-section');
+  });
+});
+
+test('on narrow screens the rules swipe sideways and keyboards can reach them', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const list = page.locator('.hs .rules');
+  await expect(list).toHaveAttribute('tabindex', '0');
+  const scrolls = await list.evaluate((e) => e.scrollWidth > e.clientWidth + 100);
+  expect(scrolls).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});

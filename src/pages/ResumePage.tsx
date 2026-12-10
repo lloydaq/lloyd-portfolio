@@ -77,118 +77,120 @@ export function ResumePage({ variant = 'short' }: { variant?: 'short' | 'full' }
           </div>
         </div>
 
-        <article className={full ? 'cv-sheet cv-sheet--full' : 'cv-sheet'} aria-labelledby="cv-name">
-          <header className="cv-sheet__head">
-            <h1 id="cv-name" className="cv-sheet__name">
-              {profile.name}
-            </h1>
-            <p className="cv-sheet__headline">{resume.headline}</p>
-            <p className="cv-sheet__open">
-              {profile.lookingFor} · {profile.workWhere}
-            </p>
-            <p className="cv-sheet__contact">
-              <span>{resume.location}</span>
-              <a href={`mailto:${profile.email}`}>{profile.email}</a>
-              <a href={profile.linkedin}>{strip(profile.linkedin)}</a>
-              <a href={profile.github}>{strip(profile.github)}</a>
-              <a href="https://lloyd-portfolio-sand.vercel.app">lloyd-portfolio-sand.vercel.app</a>
-            </p>
-          </header>
+        <div className="cv-stack">
+          <article className={full ? 'cv-sheet cv-sheet--full' : 'cv-sheet'} aria-labelledby="cv-name">
+            <header className="cv-sheet__head">
+              <h1 id="cv-name" className="cv-sheet__name">
+                {profile.name}
+              </h1>
+              <p className="cv-sheet__headline">{resume.headline}</p>
+              <p className="cv-sheet__open">
+                {profile.lookingFor} · {profile.workWhere}
+              </p>
+              <p className="cv-sheet__contact">
+                <span>{resume.location}</span>
+                <a href={`mailto:${profile.email}`}>{profile.email}</a>
+                <a href={profile.linkedin}>{strip(profile.linkedin)}</a>
+                <a href={profile.github}>{strip(profile.github)}</a>
+                <a href="https://lloyd-portfolio-sand.vercel.app">lloyd-portfolio-sand.vercel.app</a>
+              </p>
+            </header>
 
-          {full && (
-            <section className="cv-section" aria-labelledby="cv-summary">
-              <h2 id="cv-summary" className="cv-section__title">
-                Summary
-              </h2>
-              <p className="cv-summary">{fullSummary}</p>
-            </section>
-          )}
-
-          <section className="cv-section" aria-labelledby="cv-education">
-            <h2 id="cv-education" className="cv-section__title">
-              Education
-            </h2>
-            <EducationList items={education} />
-          </section>
-
-          <section className="cv-section" aria-labelledby="cv-projects">
-            <h2 id="cv-projects" className="cv-section__title">
-              Projects
-            </h2>
-            {full ? (
-              <ul className="cv-list">
-                {fullProjects.map((p) => (
-                  <li key={p.id} className="cv-item">
-                    <p className="cv-item__title">
-                      {p.name} <span className="cv-item__context">· {linkify(p.links)}</span>
-                    </p>
-                    <p className="cv-item__meta">{p.context}</p>
-                    <p className="cv-item__meta">
-                      <strong>Stack:</strong> {p.stack}
-                    </p>
-                    <ul className="cv-points">
-                      {p.points.map((point) => (
-                        <li key={point}>{point}</li>
-                      ))}
-                    </ul>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <ul className="cv-list">
-                {resumeProjects.map((p) => (
-                  <li key={p.id} className="cv-item">
-                    <p className="cv-item__title">
-                      {p.name} <span className="cv-item__context">· {linkify(p.status)}</span>
-                    </p>
-                    <p className="cv-item__meta">{p.stack}</p>
-                    <ul className="cv-points">
-                      {p.points.map((point) => (
-                        <li key={point}>{point}</li>
-                      ))}
-                    </ul>
-                  </li>
-                ))}
-              </ul>
+            {full && (
+              <section className="cv-section" aria-labelledby="cv-summary">
+                <h2 id="cv-summary" className="cv-section__title">
+                  Summary
+                </h2>
+                <p className="cv-summary">{fullSummary}</p>
+              </section>
             )}
-          </section>
 
-          <section className="cv-section" aria-labelledby="cv-hackathons">
-            <h2 id="cv-hackathons" className="cv-section__title">
-              Hackathons
-            </h2>
-            <EntryList items={full ? fullHackathons : hackathons} />
-          </section>
+            <section className="cv-section" aria-labelledby="cv-education">
+              <h2 id="cv-education" className="cv-section__title">
+                Education
+              </h2>
+              <EducationList items={education} />
+            </section>
 
-          <section className="cv-section" aria-labelledby="cv-skills">
-            <h2 id="cv-skills" className="cv-section__title">
-              Skills
-            </h2>
-            {/* One line per group, label and values in the same element, so the PDF's text
-                layer reads "Languages: Python, ..." in order for applicant tracking systems. */}
-            <ul className="cv-skills">
-              {[...(full ? fullSkills : resumeSkills), { name: 'Spoken', items: spokenLanguages }].map((g) => (
-                <li key={g.name}>
-                  <strong>{g.name}:</strong> {g.items.join(', ')}
-                </li>
-              ))}
-            </ul>
-          </section>
+            <section className="cv-section" aria-labelledby="cv-projects">
+              <h2 id="cv-projects" className="cv-section__title">
+                Projects
+              </h2>
+              {full ? (
+                <ul className="cv-list">
+                  {fullProjects.map((p) => (
+                    <li key={p.id} className="cv-item">
+                      <p className="cv-item__title">
+                        {p.name} <span className="cv-item__context">· {linkify(p.links)}</span>
+                      </p>
+                      <p className="cv-item__meta">{p.context}</p>
+                      <p className="cv-item__meta">
+                        <strong>Stack:</strong> {p.stack}
+                      </p>
+                      <ul className="cv-points">
+                        {p.points.map((point) => (
+                          <li key={point}>{point}</li>
+                        ))}
+                      </ul>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <ul className="cv-list">
+                  {resumeProjects.map((p) => (
+                    <li key={p.id} className="cv-item">
+                      <p className="cv-item__title">
+                        {p.name} <span className="cv-item__context">· {linkify(p.status)}</span>
+                      </p>
+                      <p className="cv-item__meta">{p.stack}</p>
+                      <ul className="cv-points">
+                        {p.points.map((point) => (
+                          <li key={point}>{point}</li>
+                        ))}
+                      </ul>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
 
-          <section className="cv-section" aria-labelledby="cv-cert">
-            <h2 id="cv-cert" className="cv-section__title">
-              Certification
-            </h2>
-            <CertificationList items={certifications} />
-          </section>
+            <section className="cv-section" aria-labelledby="cv-hackathons">
+              <h2 id="cv-hackathons" className="cv-section__title">
+                Hackathons
+              </h2>
+              <EntryList items={full ? fullHackathons : hackathons} />
+            </section>
 
-          <section className="cv-section" aria-labelledby="cv-leadership">
-            <h2 id="cv-leadership" className="cv-section__title">
-              Leadership
-            </h2>
-            <EntryList items={leadership} />
-          </section>
-        </article>
+            <section className="cv-section" aria-labelledby="cv-skills">
+              <h2 id="cv-skills" className="cv-section__title">
+                Skills
+              </h2>
+              {/* One line per group, label and values in the same element, so the PDF's text
+                  layer reads "Languages: Python, ..." in order for applicant tracking systems. */}
+              <ul className="cv-skills">
+                {[...(full ? fullSkills : resumeSkills), { name: 'Spoken', items: spokenLanguages }].map((g) => (
+                  <li key={g.name}>
+                    <strong>{g.name}:</strong> {g.items.join(', ')}
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="cv-section" aria-labelledby="cv-cert">
+              <h2 id="cv-cert" className="cv-section__title">
+                Certification
+              </h2>
+              <CertificationList items={certifications} />
+            </section>
+
+            <section className="cv-section" aria-labelledby="cv-leadership">
+              <h2 id="cv-leadership" className="cv-section__title">
+                Leadership
+              </h2>
+              <EntryList items={leadership} />
+            </section>
+          </article>
+        </div>
       </main>
       <Footer />
     </>

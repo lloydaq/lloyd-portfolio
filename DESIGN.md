@@ -132,7 +132,7 @@ Rejected by brief: neon, purple/blue AI gradients, glass content panels, decorat
 
 ## Motion
 
-One language: things rise out of masks, open from slits, and ink floods. Easing is expo-out (`--ease-expo`, cubic-bezier(0.16, 1, 0.3, 1)). Every motion is gated by `prefers-reduced-motion: no-preference`; with reduced motion it is removed, not shortened.
+One language: things rise out of masks, open from slits, and ink floods. Easing is expo-out (`--ease-expo`, cubic-bezier(0.16, 1, 0.3, 1)). Every motion is gated twice: by `prefers-reduced-motion: no-preference`, and by the site's own **Reduce motion** switch (header button on wide screens, a labelled switch in the phone menu, key `m`). The switch sets `data-motion="reduce"` on `<html>` before first paint (saved in localStorage); motion-only CSS is scoped to `:where(:root:not([data-motion='reduce']))` so specificity is unchanged, and scripts read `prefersReducedMotion()` / `useReducedMotion()` from `motionPref.ts` and re-run live when either preference changes. With reduced motion, motion is removed, not shortened.
 
 - **Hero name**: each letter rises from below a clip mask with a slight rotation, 45ms apart (CSS only).
 - **Ink plume** (`InkField.tsx`): one fragment shader (domain-warped fbm) on a single canvas at half resolution, ≤45 fps, paused off-screen and in hidden tabs, started on idle so it never delays the largest paint. Pointer pushes and swirls it; a click drops a ring of ink. Reduced motion draws one still frame; no WebGL leaves the plain ground. Repaints synchronously on a theme change so the ink switch's snapshot is correct.
@@ -145,14 +145,17 @@ One language: things rise out of masks, open from slits, and ink floods. Easing 
 - **Weight wave**: letters of the hero name near the pointer thin from 760 to 260 along Archivo's weight axis, eased per frame (fine pointers only).
 - **Marquee**: two rows of project names, filled and outlined, slide in opposite directions with scroll position (not on a timer).
 - **Split titles**: home section titles rise word by word out of masks as they enter (scroll-driven, staggered by range).
-- **Pinned story**: on wide screens "How I work" pins for three screens while its rules slide sideways, with an ember progress line; elsewhere it is a vertical list.
+- **Pinned story**: on wide screens "How I work" pins for three screens while its rules slide sideways, with an ember progress line. Below 64rem the rules are swipe cards (scroll-snap, keyboard-focusable row) with an ember line driven by the row's own scroll timeline; cards dim and lean back at the screen edge.
 - **Plate parallax**: the second screenshot of each chapter drifts against the scroll.
 - **Cursor label** (`InkCursor.tsx`): an ember "Open" disc follows the pointer over screenshots, which link to their case study (pointer shortcut only; keyboard uses the Case study button).
 - **Footer**: the page is an opaque sheet with rounded lower corners; the footer's giant "Lloyd *Dsouza*" slides out from under it. The footer stays in normal flow so focused links are never hidden.
 - **Reading progress**: an ember hairline at the top, on every page.
-- **Rules / about line**: words fill from 40% to full opacity as the line reaches the reading line (one passive scroll listener writing `--p`).
+- **Rules / about line**: words fill from 55% (still 3:1 for large text) to full opacity as the line reaches the reading line (one passive scroll listener writing `--p`).
 - **Scroll reveal** (`reveal.ts`): blocks rise and fade once, staggered.
-- **Page transitions**: cross-document view transition with the project title morphing between its chapter and its case study.
+- **Page transitions**: cross-document view transition with the project title morphing between its chapter and its case study, and between a case study's next-project name and the next case study's headline.
+- **Case studies**: sections are numbered in the serif voice (CSS counters); headings wipe up out of their line and screenshots open from a smaller window as they scroll in; the headline block eases back as reading starts; the contents rail fills with ember with page progress.
+- **Next project**: the next project's name set large on a sheet, with a project count; it slides in as the card arrives, ink floods the card from the corner on hover or focus (hover only on real hover devices), and an ember "Next" label follows the pointer.
+- **Résumé (screen only; print and PDF unchanged)**: the sheet is laid down on a short paper stack when the page opens; section rules draw in ember; an ember tick marks the entry under the pointer; on wide screens the PDF / version / print actions stay under the header on frosted glass.
 
 ## Layout
 

@@ -153,7 +153,7 @@ html {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  html:where(:not([data-motion='reduce'])) {
     scroll-behavior: smooth;
   }
 }
@@ -442,6 +442,35 @@ code,
   opacity: 1;
   filter: none;
   transform: none;
+}
+
+.motion-toggle {
+  position: relative;
+}
+
+.motion-toggle svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  transition:
+    opacity var(--duration-fast) var(--ease-in-out),
+    transform var(--duration-fast) var(--ease-in-out);
+}
+
+.motion-toggle [data-icon='still'],
+.motion-toggle[aria-pressed='true'] [data-icon='waves'] {
+  opacity: 0;
+  transform: scaleY(0.4);
+}
+
+.motion-toggle[aria-pressed='true'] [data-icon='still'] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Pressed: motion is reduced, and the button says so in ember. */
+.motion-toggle[aria-pressed='true'] {
+  color: var(--accent-ink);
 }
 
 .menu-button {
@@ -904,6 +933,76 @@ code,
   .site-nav__theme svg {
     width: 0.95rem;
     height: 0.95rem;
+  }
+
+  /* The desktop bar's motion button lives in the menu on phones, as a labelled switch. */
+  .motion-toggle {
+    display: none;
+  }
+
+  .site-nav__motion {
+    display: flex;
+    flex: 1 0 100%;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    padding: 0 0.25rem;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .site-nav__motion-icon svg {
+    display: block;
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+
+  /* A small track and knob; ember when on (motion reduced). */
+  .site-nav__switch {
+    position: relative;
+    width: 2.4rem;
+    height: 1.4rem;
+    margin-left: auto;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    background: var(--glass-bg);
+    transition: background-color 0.25s ease;
+  }
+
+  .site-nav__switch::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0.2rem;
+    width: 0.95rem;
+    height: 0.95rem;
+    border-radius: 50%;
+    background: var(--ink-2);
+    transform: translateY(-50%);
+    transition:
+      transform 0.35s cubic-bezier(0.34, 1.4, 0.5, 1),
+      background-color 0.25s ease;
+  }
+
+  .site-nav__motion[aria-pressed='true'] {
+    color: var(--ink);
+  }
+
+  .site-nav__motion[aria-pressed='true'] .site-nav__switch {
+    border-color: transparent;
+    background: var(--accent);
+  }
+
+  .site-nav__motion[aria-pressed='true'] .site-nav__switch::after {
+    background: var(--on-accent);
+    transform: translate(1rem, -50%);
   }
 
   /* Very narrow phones: bubbles and the theme pill each get their own centred line. */
@@ -1543,11 +1642,11 @@ kbd {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .shortcuts[open] {
+  :where(:root:not([data-motion='reduce'])) .shortcuts[open] {
     animation: shortcuts-in var(--duration-fast) var(--ease-smooth-out);
   }
 
-  .shortcuts[open]::backdrop {
+  :where(:root:not([data-motion='reduce'])) .shortcuts[open]::backdrop {
     animation: backdrop-in var(--duration-fast) ease;
   }
 }
@@ -1597,13 +1696,13 @@ kbd {
 
 /* Screenshots fade in once decoded instead of popping in line by line. */
 @media (prefers-reduced-motion: no-preference) {
-  .figure__frame img {
+  :where(:root:not([data-motion='reduce'])) .figure__frame img {
     transition:
       opacity 0.6s ease,
       transform var(--duration-very-slow) var(--ease-smooth-out);
   }
 
-  .figure__frame img[data-loaded='false'] {
+  :where(:root:not([data-motion='reduce'])) .figure__frame img[data-loaded='false'] {
     opacity: 0;
   }
 }
@@ -1615,7 +1714,7 @@ kbd {
 
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
-    .read-progress {
+    :where(:root:not([data-motion='reduce'])) .read-progress {
       display: block;
       position: fixed;
       top: 0;
@@ -1635,6 +1734,47 @@ kbd {
 @keyframes read-progress {
   to {
     transform: scaleX(1);
+  }
+}
+
+/* ---------- Cursor label (src/components/InkCursor.tsx) ---------- */
+
+.ink-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 70;
+  pointer-events: none;
+}
+
+.ink-cursor__dot {
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  margin: -2.75rem 0 0 -2.75rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0;
+  scale: 0.2;
+  transition:
+    opacity 240ms var(--ease-smooth-out),
+    scale 520ms var(--ease-expo);
+}
+
+.ink-cursor[data-on='true'] .ink-cursor__dot {
+  opacity: 1;
+  scale: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-cursor] {
+    cursor: none;
   }
 }
 
@@ -1744,10 +1884,10 @@ html.theme-switching *::after {
 /* Fallback without View Transitions: a colour cross-fade,
    applied only for the length of the switch. Reduced motion keeps the instant switch. */
 @media (prefers-reduced-motion: no-preference) {
-  html.theme-fade,
-  html.theme-fade *:not(.theme-toggle svg),
-  html.theme-fade *::before,
-  html.theme-fade *::after {
+  html:where(:not([data-motion='reduce'])).theme-fade,
+  html:where(:not([data-motion='reduce'])).theme-fade *:not(.theme-toggle svg),
+  html:where(:not([data-motion='reduce'])).theme-fade *::before,
+  html:where(:not([data-motion='reduce'])).theme-fade *::after {
     transition:
       background-color var(--theme-fade, 0.45s) ease,
       border-color var(--theme-fade, 0.45s) ease,
@@ -1769,4 +1909,17 @@ html.theme-switching *::after {
     animation: none !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* The site's own "Reduce motion" switch (src/components/motionPref.ts) does the same as the
+   system setting: every motion-only rule above is scoped to :root:not([data-motion='reduce']),
+   and anything left still is stopped here, page transitions included. */
+:root[data-motion='reduce'] *,
+:root[data-motion='reduce'] *::before,
+:root[data-motion='reduce'] *::after,
+:root[data-motion='reduce']::view-transition-group(*),
+:root[data-motion='reduce']::view-transition-old(*),
+:root[data-motion='reduce']::view-transition-new(*) {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
 }
