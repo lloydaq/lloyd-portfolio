@@ -149,7 +149,7 @@ One language: things rise out of masks, open from slits, and ink floods. Easing 
 - **Curtain**: as the hero leaves, it sinks at half speed, shrinks to 92% and dims under a ground-coloured veil, while the work section (rounded shoulders, upward shadow) rides over it. Scroll-driven, CSS only.
 - **Opening drop**: on load one drop of ink falls into the plume and blooms.
 - **Weight wave**: letters of the hero name near the pointer thin from 760 to 260 along Archivo's weight axis, eased per frame (fine pointers only).
-- **Marquee**: two rows of project names, filled and outlined, slide in opposite directions with scroll position (not on a timer).
+- **Marquee**: two rows of project names, filled and outlined, run continuously in opposite directions (48s and 56s per loop, seamless across three identical runs) and are nudged further by scroll position; paused under the pointer, still with reduced motion or the site switch.
 - **Split titles**: home section titles rise word by word out of masks as they enter (scroll-driven, staggered by range).
 - **Pinned story**: on wide screens "How I work" pins for three screens while its rules slide sideways, with an clay progress line. Below 64rem the rules are swipe cards (scroll-snap, keyboard-focusable row) with an clay line driven by the row's own scroll timeline; cards dim and lean back at the screen edge.
 - **Plate parallax**: the second screenshot of each chapter drifts against the scroll.

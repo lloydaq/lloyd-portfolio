@@ -355,6 +355,37 @@
   }
 }
 
+/* The names also run on their own, all the time: the top row leftwards, the outlined row
+   rightwards, so every project passes through. Each row holds three identical runs that
+   each slide by exactly their own width, so the loop has no seam. Compositor-only
+   (transform), paused under the pointer, and still with reduced motion or the site's
+   switch, which is also how to stop it (WCAG 2.2.2). */
+@media (prefers-reduced-motion: no-preference) {
+  :where(:root:not([data-motion='reduce'])) .marquee__run {
+    animation: marquee-run 48s linear infinite;
+  }
+
+  :where(:root:not([data-motion='reduce'])) .marquee__row--outline .marquee__run {
+    animation-direction: reverse;
+    animation-duration: 56s;
+  }
+
+  .marquee:hover .marquee__run {
+    animation-play-state: paused;
+  }
+}
+
+.marquee__run {
+  display: flex;
+  flex: none;
+}
+
+@keyframes marquee-run {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
 @keyframes marquee-left {
   from {
     transform: translateX(0);
