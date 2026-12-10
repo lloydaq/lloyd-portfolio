@@ -1,13 +1,14 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
+import { InkCursor } from '../components/InkCursor';
 import { InkField } from '../components/InkField';
 import { ArrowDown, ArrowRight, ArrowUpRight, Check, Copy, Download, GitHub, LinkedIn } from '../components/Icons';
 import { ThemedShot } from '../components/ThemedShot';
 import { switchTheme } from '../components/themeSwitch';
 import { useActiveSection } from '../components/useActiveSection';
 import { useCopy } from '../components/useCopy';
-import { useFollower, useInkRead, useLocalTime, useMagnetic } from '../components/motion';
+import { useFollower, useInkRead, useLocalTime, useMagnetic, useWeightWave } from '../components/motion';
 import { projectSummaryText, type Summary } from '../content/summary';
 import * as cs from '../content/campussignal';
 import * as ds from '../content/datasentry';
@@ -170,6 +171,46 @@ function Rise({ text, delay = 0 }: { text: string; delay?: number }) {
   );
 }
 
+/** A heading's words rise out of masks as the heading scrolls into view (CSS, home.css). */
+function Split({ text }: { text: string }) {
+  const words = text.split(' ');
+  return (
+    <span className="split">
+      {words.map((w, i) => (
+        <span key={i} className="split__w" style={{ '--i': i } as CSSProperties}>
+          <span>{w}</span>
+          {i < words.length - 1 ? ' ' : ''}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** Two rows of project names that slide in opposite directions as the page scrolls. */
+function Marquee() {
+  const names = indexRows.map((r) => r.name.replace('Trustworthy News Detector', 'TND'));
+  const row = (outline: boolean) => (
+    <div className={outline ? 'marquee__row marquee__row--outline' : 'marquee__row'}>
+      {[0, 1, 2].map((copy) => (
+        <span key={copy} className="marquee__run">
+          {names.map((n) => (
+            <span key={n} className="marquee__item">
+              {n}
+              <i className="marquee__drop" />
+            </span>
+          ))}
+        </span>
+      ))}
+    </div>
+  );
+  return (
+    <div className="marquee" aria-hidden="true">
+      {row(false)}
+      {row(true)}
+    </div>
+  );
+}
+
 /** Words that fill with ink as the statement scrolls into reading position (useInkRead). */
 function InkWords({ text }: { text: string }) {
   const words = text.split(' ');
@@ -300,9 +341,10 @@ function ChapterView({ chapter, index }: { chapter: Chapter; index: number }) {
       <div className="chapter__media">
         {shots.map((shot, i) => (
           <figure key={shot.dark} className={i === 0 ? 'plate' : 'plate plate--second'}>
-            <div className="plate__frame project__shot">
+            {/* A shortcut for the pointer; keyboard and screen readers use "Case study" above. */}
+            <a className="plate__frame project__shot" href={caseStudy} tabIndex={-1} aria-hidden="true" data-cursor="Open">
               <ThemedShot shot={shot} sizes="(min-width: 64rem) 56vw, 94vw" />
-            </div>
+            </a>
             <figcaption>
               <span aria-hidden="true">
                 Fig. {index + 1}.{i + 1}
@@ -384,7 +426,9 @@ export function Home() {
   const active = useActiveSection(sectionIds);
   const page = useRef<HTMLElement>(null);
   const time = useLocalTime();
+  const nameRef = useRef<HTMLHeadingElement>(null);
   useMagnetic(page);
+  useWeightWave(nameRef, '.rise__ch');
   useInkRead(page);
 
   // The page is rendered by script, after the browser's own jump to a #fragment, so a link
@@ -409,7 +453,9 @@ export function Home() {
   return (
     <>
       <Header base="" activeId={active} />
-      <main id="main" ref={page}>
+      <div className="read-progress" aria-hidden="true" />
+      <InkCursor />
+      <main id="main" className="home" ref={page}>
         {/* ---------- Hero ---------- */}
         <section className="hero" id="top" aria-labelledby="hero-name">
           <InkField />
@@ -423,7 +469,7 @@ export function Home() {
               </span>
             </div>
 
-            <h1 id="hero-name" className="hero__name" aria-label={profile.name}>
+            <h1 id="hero-name" className="hero__name" aria-label={profile.name} ref={nameRef}>
               <Rise text="Lloyd" delay={80} />{' '}
               <span className="hero__line2">
                 <Rise text="Dsouza" delay={300} />
@@ -463,10 +509,11 @@ export function Home() {
 
         {/* ---------- Work ---------- */}
         <section className="section work" id="projects" aria-labelledby="projects-title">
+          <Marquee />
           <div className="container">
             <div className="section__head">
               <h2 id="projects-title" className="section__title">
-                Projects
+                <Split text="Projects" />
               </h2>
               <p className="section__lede">
                 Five systems built end to end, the newest from a hackathon, and one open-source library. Each opens into a case
@@ -489,13 +536,17 @@ export function Home() {
           <div className="container">
             <div className="section__head">
               <h2 id="engineering-title" className="section__title">
-                How I work
+                <Split text="How I work" />
               </h2>
               <p className="section__lede">
                 Three rules I hold myself to. <a href={`${caseStudyPath}#principles`}>See where to check them in TND</a>.
               </p>
             </div>
-            <ol className="rules">
+          </div>
+          {/* Pinned on wide screens: scrolling down slides the three rules sideways. */}
+          <div className="hs">
+            <div className="hs__sticky">
+            <ol className="rules hs__track">
               {principles.map(([name, line], i) => (
                 <li key={name} className="rule" data-ink-read>
                   <span className="rule__num" aria-hidden="true">
@@ -508,7 +559,10 @@ export function Home() {
                 </li>
               ))}
             </ol>
-
+              <div className="hs__bar" aria-hidden="true" />
+            </div>
+          </div>
+          <div className="container">
             <div className="toolchain">
               <h3 className="sub-title">Toolchain</h3>
               <p className="toolchain__note">Only tools with code to point at, in the projects above.</p>
@@ -531,7 +585,7 @@ export function Home() {
           <div className="container about">
             <div className="about__lead">
               <h2 id="about-title" className="section__title">
-                About
+                <Split text="About" />
               </h2>
               <p className="about__big" data-ink-read>
                 <InkWords text="Not just a model: the input handling, the checks around it, and the interface that explains what it found." />
@@ -555,7 +609,7 @@ export function Home() {
           <div className="container">
             <div className="section__head">
               <h2 id="resume-title" className="section__title">
-                Résumé
+                <Split text="Résumé" />
               </h2>
               <p className="section__lede">The record so far. The résumé has the rest, on one page or in full.</p>
             </div>
@@ -616,7 +670,7 @@ export function Home() {
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer signature />
     </>
   );
 }

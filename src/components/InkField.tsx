@@ -180,9 +180,11 @@ export function InkField() {
       // Pointer, eased so the water lags behind the hand.
       const target = { x: 0.7, y: 0.5, stir: 0 };
       const mouse = { x: 0.7, y: 0.5, stir: 0 };
-      const drop = { x: 0.5, y: 0.5, t: -100 };
       const t0 = performance.now() - 40_000 * Math.random();
       const now = () => (performance.now() - t0) / 1000;
+      // The page opens with one drop falling into the plume (none with reduced motion).
+      const narrow = canvas.clientWidth < 768;
+      const drop = reduce ? { x: 0.5, y: 0.5, t: -100 } : { x: narrow ? 0.78 : 0.72, y: narrow ? 0.66 : 0.52, t: now() + 0.25 };
 
       const draw = () => {
         mouse.x += (target.x - mouse.x) * 0.06;

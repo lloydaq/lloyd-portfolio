@@ -226,21 +226,169 @@
   }
 }
 
-/* The hero eases back as it scrolls away; driven by the scroll position, not script. */
+/* Curtain: as the hero scrolls away it sinks at half speed, shrinks a little and dims,
+   while the work section, with rounded shoulders, rides up over it. Scroll-driven, so it
+   costs no script; without support the hero simply scrolls away. */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--ground);
+  opacity: 0;
+  pointer-events: none;
+}
+
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .hero__inner {
-      animation: hero-away linear both;
+    .hero {
+      transform-origin: 50% 0;
+      animation: hero-sink linear both;
       animation-timeline: view();
       animation-range: exit 0% exit 100%;
+    }
+
+    .hero::after {
+      animation: hero-dim linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 90%;
     }
   }
 }
 
-@keyframes hero-away {
+@keyframes hero-sink {
   to {
-    opacity: 0.15;
-    transform: translateY(-12vh) scale(0.97);
+    transform: translateY(48%) scale(0.92);
+  }
+}
+
+@keyframes hero-dim {
+  to {
+    opacity: 0.85;
+  }
+}
+
+/* ---------- Page sheet and footer reveal ---------- */
+
+/* The page is an opaque sheet over the footer; at the end it lifts away to show the name. */
+.home {
+  position: relative;
+  z-index: 1;
+  background: var(--ground);
+  border-radius: 0 0 clamp(1.25rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 2.5rem);
+  box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.6);
+}
+
+.work {
+  position: relative;
+  z-index: 3;
+  border-top: 0;
+  background: var(--ground);
+  border-radius: clamp(1.25rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 2.5rem) 0 0;
+  box-shadow:
+    0 -1px 0 var(--rule),
+    0 -40px 80px -40px rgb(0 0 0 / 0.55);
+  padding-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+/* ---------- Kinetic marquee ---------- */
+
+.marquee {
+  margin-bottom: var(--space-9);
+  overflow: hidden;
+  font-size: clamp(3rem, 1.5rem + 7.5vw, 9.5rem);
+  font-weight: 760;
+  font-stretch: 125%;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.marquee__row {
+  display: flex;
+  width: max-content;
+}
+
+.marquee__row--outline {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--ink-3);
+  translate: -33.333% 0;
+}
+
+.marquee__item {
+  display: inline-flex;
+  align-items: center;
+}
+
+.marquee__drop {
+  display: inline-block;
+  width: 0.16em;
+  height: 0.16em;
+  margin-inline: 0.4em;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .marquee__row {
+      animation: marquee-left linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+
+    .marquee__row--outline {
+      animation-name: marquee-right;
+    }
+  }
+}
+
+@keyframes marquee-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-18%);
+  }
+}
+
+@keyframes marquee-right {
+  from {
+    transform: translateX(-18%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* ---------- Titles: words rise out of masks ---------- */
+
+.split__w {
+  display: inline-block;
+  clip-path: inset(-0.2em -0.2em -0.12em -0.2em);
+}
+
+.split__w > span {
+  display: inline-block;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .split__w > span {
+      animation: word-rise linear both;
+      animation-timeline: view();
+      animation-range: entry calc(5% + var(--i) * 9%) cover calc(28% + var(--i) * 5%);
+    }
+  }
+}
+
+@keyframes word-rise {
+  from {
+    transform: translateY(110%) rotate(5deg);
+  }
+  to {
+    transform: none;
   }
 }
 
@@ -594,6 +742,7 @@
 }
 
 .plate__frame {
+  display: block;
   overflow: hidden;
   border: 1px solid var(--rule);
   border-radius: var(--radius-lg);
@@ -639,6 +788,26 @@
       animation-timeline: view();
       animation-range: entry 0% cover 50%;
     }
+  }
+}
+
+/* The second plate drifts against the scroll, so the pair reads in depth. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 64rem) {
+    .plate--second {
+      animation: plate-drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+
+@keyframes plate-drift {
+  from {
+    translate: 0 18%;
+  }
+  to {
+    translate: 0 -14%;
   }
 }
 
@@ -726,6 +895,107 @@
   color: var(--ink-2);
   font-size: 0.9375rem;
   line-height: 1.5;
+}
+
+/* Pinned horizontal story (wide screens with scroll-driven animations): the section stays
+   on screen while scrolling down moves the rules sideways, one panel per rule. Everywhere
+   else the rules are the plain vertical list above. */
+.hs__bar {
+  display: none;
+}
+
+.hs .rules {
+  width: 100%;
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@supports (view-timeline: --hs) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 64rem) {
+    .hs {
+      height: 300vh;
+      view-timeline: --hs block;
+    }
+
+    .hs__sticky {
+      position: sticky;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .hs .rules {
+      display: flex;
+      width: max-content;
+      max-width: none;
+      margin: 0;
+      animation: hs-move linear both;
+      animation-timeline: --hs;
+      animation-range: contain 0% contain 100%;
+    }
+
+    .hs .rule {
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--space-5);
+      width: min(68vw, 62rem);
+      min-height: 62vh;
+      padding: 0 5vw;
+      border: 0;
+      border-left: 1px solid var(--rule);
+    }
+
+    .hs .rule:last-child {
+      border-bottom: 0;
+      border-right: 1px solid var(--rule);
+    }
+
+    .hs .rule__num {
+      font-family: var(--font-serif);
+      font-size: clamp(4rem, 2rem + 5vw, 8rem);
+      font-style: italic;
+      line-height: 1;
+    }
+
+    .hs .rule__name {
+      font-size: clamp(3rem, 1rem + 5vw, 7rem);
+    }
+
+    .hs .rule__line {
+      max-width: 34ch;
+      font-size: var(--step-1);
+    }
+
+    .hs__bar {
+      display: block;
+      width: calc(100% - 2 * var(--gutter));
+      max-width: calc(var(--max) - 2 * var(--gutter));
+      height: 1px;
+      margin: var(--space-7) auto 0;
+      background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 0 / 0% 100%, var(--rule);
+      animation: hs-bar linear both;
+      animation-timeline: --hs;
+      animation-range: contain 0% contain 100%;
+    }
+  }
+}
+
+@keyframes hs-move {
+  to {
+    transform: translateX(calc(-100% + 100vw));
+  }
+}
+
+@keyframes hs-bar {
+  to {
+    background-size: 100% 100%, auto;
+  }
 }
 
 /* Words fill with ink as the line scrolls into reading position (--p from useInkRead). */
@@ -977,4 +1247,102 @@
 
 .contact__link {
   font-weight: 560;
+}
+
+/* ---------- Cursor label (InkCursor.tsx) ---------- */
+
+.ink-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 70;
+  pointer-events: none;
+}
+
+.ink-cursor__dot {
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  margin: -2.75rem 0 0 -2.75rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0;
+  scale: 0.2;
+  transition:
+    opacity 240ms var(--ease-smooth-out),
+    scale 520ms var(--ease-expo);
+}
+
+.ink-cursor[data-on='true'] .ink-cursor__dot {
+  opacity: 1;
+  scale: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .plate__frame[data-cursor] {
+    cursor: none;
+  }
+}
+
+/* ---------- Footer signature (home) ---------- */
+
+.site-footer--signature {
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
+  padding-top: clamp(4rem, 12vh, 9rem);
+  border-top: 0;
+}
+
+.site-footer__sign {
+  margin: 0 0 var(--space-6);
+  padding-inline: var(--gutter);
+  color: var(--ink);
+  font-size: clamp(3.25rem, 0.5rem + 14.6vw, 17rem);
+  font-weight: 760;
+  font-stretch: 125%;
+  letter-spacing: -0.055em;
+  line-height: 0.8;
+  white-space: nowrap;
+}
+
+.site-footer__sign em {
+  color: var(--accent-ink);
+  font-family: var(--font-serif);
+  font-stretch: 100%;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+/* The name slides out from under the lifting page. It is always in normal flow, so a
+   focused footer link is never hidden behind the page. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .site-footer--signature > * {
+      animation: footer-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+@keyframes footer-rise {
+  from {
+    transform: translateY(-55%);
+    opacity: 0.3;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .site-footer__sign {
+    white-space: normal;
+    line-height: 0.88;
+  }
 }
