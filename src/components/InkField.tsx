@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useReducedMotion } from './motionPref';
 
 /**
  * The hero's ink: a plume of ink spreading through still water, drawn by one fragment
@@ -8,7 +9,7 @@ import { useEffect, useRef } from 'react';
  * - The pointer stirs it (the field is pushed away from the pointer and swirls round it);
  *   a click drops a ring of fresh ink.
  * - Colours are read from the theme's CSS custom properties, so it is ink on paper by day
- *   and an ember-edged smoke at night.
+ *   and a clay-edged smoke at night.
  * - Rendered at a reduced resolution (the plume is soft, so nobody sees the pixels), only
  *   while the hero is on screen and the tab is visible, and capped near 45 fps.
  * - Starts after the page is idle, so the name (the largest paint) never waits for it.
@@ -80,7 +81,7 @@ void main(){
   float dens=smoothstep(.38,.92,f*(.35+body*1.25)+near*.12*uStir)+ring*.85;
   dens=clamp(dens,0.,1.);
 
-  // Ember lives on the edges of the ink, where it thins into the water.
+  // Clay lives on the edges of the ink, where it thins into the water.
   float edge=smoothstep(.0,.35,dens)*(1.-smoothstep(.35,.85,dens));
   float filament=smoothstep(.55,.62,fbm(p*3.4+r*2.))*dens;
 
@@ -115,11 +116,11 @@ const FRAME_MS = 1000 / 45;
 
 export function InkField() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const reduce = useReducedMotion();
 
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     let disposed = false;
     let cleanup = () => undefined as void;
 
@@ -159,7 +160,7 @@ export function InkField() {
       const palette = () => {
         gl.uniform3fv(uGround, cssColor('--ground'));
         gl.uniform3fv(uInk, cssColor('--ink-field'));
-        gl.uniform3fv(uAccent, cssColor('--accent'));
+        gl.uniform3fv(uAccent, cssColor('--field-accent'));
         gl.uniform1f(uLight, document.documentElement.dataset.theme === 'light' ? 1 : 0);
       };
       palette();
@@ -289,7 +290,7 @@ export function InkField() {
       else clearTimeout(idle);
       cleanup();
     };
-  }, []);
+  }, [reduce]);
 
   return <canvas ref={ref} className="ink-field" aria-hidden="true" />;
 }

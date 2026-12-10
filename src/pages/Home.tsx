@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { InkCursor } from '../components/InkCursor';
@@ -162,7 +162,7 @@ function Rise({ text, delay = 0 }: { text: string; delay?: number }) {
     <span className="rise" aria-hidden="true">
       {[...text].map((ch, i) => (
         <span key={i} className="rise__mask">
-          <span className="rise__ch" style={{ '--d': `${delay + i * 45}ms` } as CSSProperties}>
+          <span className="rise__ch" style={{ '--d': `${delay + i * 45}ms`, '--i': i } as CSSProperties}>
             {ch}
           </span>
         </span>
@@ -427,6 +427,18 @@ export function Home() {
   const page = useRef<HTMLElement>(null);
   const time = useLocalTime();
   const nameRef = useRef<HTMLHeadingElement>(null);
+  const rulesRef = useRef<HTMLOListElement>(null);
+
+  // On narrower screens the rules scroll sideways, so keyboards need to be able to reach them.
+  useEffect(() => {
+    const list = rulesRef.current;
+    const query = window.matchMedia?.('(max-width: 63.99rem)');
+    if (!list || !query) return;
+    const sync = () => (query.matches ? list.setAttribute('tabindex', '0') : list.removeAttribute('tabindex'));
+    sync();
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, []);
   useMagnetic(page);
   useWeightWave(nameRef, '.rise__ch');
   useInkRead(page);
@@ -546,7 +558,7 @@ export function Home() {
           {/* Pinned on wide screens: scrolling down slides the three rules sideways. */}
           <div className="hs">
             <div className="hs__sticky">
-            <ol className="rules hs__track">
+            <ol className="rules hs__track" ref={rulesRef} aria-label="Three rules">
               {principles.map(([name, line], i) => (
                 <li key={name} className="rule" data-ink-read>
                   <span className="rule__num" aria-hidden="true">

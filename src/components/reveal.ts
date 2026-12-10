@@ -9,6 +9,8 @@
  * with reduced motion, or in print, everything is simply there.
  */
 
+import { onMotionChange, prefersReducedMotion } from './motionPref';
+
 /** Blocks that reveal, on every page. Interactive elements are revealed through a wrapper,
     never directly, so their own transform and shadow transitions are untouched. */
 const SELECTOR = [
@@ -30,7 +32,7 @@ const SELECTOR = [
   '.contact__row',
   // Case studies
   '.case__head > *',
-  '.case__section > *',
+  '.case__section > :not(h2)',
   '.case__end',
   '.next-project',
 ].join(',');
@@ -41,8 +43,7 @@ const MAX_DELAY_MS = 420;
 /** Longest a reveal can take, after which the attribute is cleared even without transitionend. */
 const SETTLE_MS = 1100;
 
-const motionAllowed = () =>
-  'IntersectionObserver' in window && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const motionAllowed = () => 'IntersectionObserver' in window && !prefersReducedMotion();
 
 function settle(el: HTMLElement, delay: number): void {
   let done = false;
@@ -65,7 +66,12 @@ export function initReveal(): () => void {
   const root = document.documentElement;
   if (!motionAllowed()) return () => undefined;
 
-  const blocks = Array.from(document.querySelectorAll<HTMLElement>(SELECTOR));
+  // Cards in a sideways-scrolling row (the rules on narrower screens) are skipped: one
+  // that is off to the side would wait for a swipe that may never come.
+  const sideways = window.matchMedia?.('(max-width: 63.99rem)').matches ?? false;
+  const blocks = Array.from(document.querySelectorAll<HTMLElement>(SELECTOR)).filter(
+    (el) => !(sideways && el.closest('.hs .rules')),
+  );
   if (blocks.length === 0) return () => undefined;
   for (const el of blocks) el.setAttribute('data-reveal', '');
   root.classList.add('reveal-on');
@@ -95,18 +101,17 @@ export function initReveal(): () => void {
   for (const el of blocks) observer.observe(el);
 
   // If the visitor turns reduced motion on mid-visit, show everything at once.
-  const query = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const onMotion = () => {
-    if (!query?.matches) return;
+    if (!prefersReducedMotion()) return;
     observer.disconnect();
     for (const el of blocks) el.removeAttribute('data-reveal');
     root.classList.remove('reveal-on');
   };
-  query?.addEventListener('change', onMotion);
+  const offMotion = onMotionChange(onMotion);
 
   return () => {
     observer.disconnect();
-    query?.removeEventListener('change', onMotion);
+    offMotion();
     for (const el of blocks) el.removeAttribute('data-reveal');
     root.classList.remove('reveal-on');
   };

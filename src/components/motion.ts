@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import { prefersReducedMotion, useReducedMotion } from './motionPref';
 
 /**
  * Small motion helpers for the home page. All of them do nothing with reduced motion or
  * without a fine pointer, so touch screens and keyboards get the plain, still page.
  */
 
-export const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+export { prefersReducedMotion };
 const finePointer = () => window.matchMedia?.('(hover: hover) and (pointer: fine)').matches ?? false;
 
 /**
@@ -13,9 +14,10 @@ const finePointer = () => window.matchMedia?.('(hover: hover) and (pointer: fine
  * while it is near, and spring back when it leaves. Only `transform` changes.
  */
 export function useMagnetic(root: RefObject<HTMLElement | null>): void {
+  const reduced = useReducedMotion();
   useEffect(() => {
     const host = root.current;
-    if (!host || prefersReducedMotion() || !finePointer()) return;
+    if (!host || reduced || !finePointer()) return;
     const items = Array.from(host.querySelectorAll<HTMLElement>('[data-magnetic]'));
     const offs = items.map((el) => {
       const strength = Number(el.dataset.magnetic) || 0.3;
@@ -35,8 +37,11 @@ export function useMagnetic(root: RefObject<HTMLElement | null>): void {
         el.removeEventListener('pointerleave', leave);
       };
     });
-    return () => offs.forEach((off) => off());
-  }, [root]);
+    return () => {
+      offs.forEach((off) => off());
+      items.forEach((el) => (el.style.transform = ''));
+    };
+  }, [root, reduced]);
 }
 
 /**
@@ -46,11 +51,12 @@ export function useMagnetic(root: RefObject<HTMLElement | null>): void {
  * read per frame.
  */
 export function useInkRead(root: RefObject<HTMLElement | null>): void {
+  const reduced = useReducedMotion();
   useEffect(() => {
     const host = root.current;
     if (!host) return;
     const items = Array.from(host.querySelectorAll<HTMLElement>('[data-ink-read]'));
-    if (prefersReducedMotion()) {
+    if (reduced) {
       items.forEach((el) => el.style.setProperty('--p', '1'));
       return;
     }
@@ -58,15 +64,16 @@ export function useInkRead(root: RefObject<HTMLElement | null>): void {
     const update = () => {
       raf = 0;
       const h = window.innerHeight;
-      for (const el of items) {
-        const box = el.getBoundingClientRect();
-        // Starts as the top passes 92% of the screen, done when the bottom reaches 55%.
-        const start = h * 0.92;
-        const end = h * 0.55;
-        const span = start - end + box.height;
-        const p = Math.min(1, Math.max(0, (start - box.top) / span));
+      // Starts as the top passes 92% of the screen, done when the bottom reaches 55%.
+      const start = h * 0.92;
+      const end = h * 0.55;
+      // All reads first, then all writes, so the browser lays the page out once, not per item.
+      const boxes = items.map((el) => el.getBoundingClientRect());
+      items.forEach((el, i) => {
+        const box = boxes[i]!;
+        const p = Math.min(1, Math.max(0, (start - box.top) / (start - end + box.height)));
         el.style.setProperty('--p', p.toFixed(3));
-      }
+      });
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -79,7 +86,7 @@ export function useInkRead(root: RefObject<HTMLElement | null>): void {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, [root]);
+  }, [root, reduced]);
 }
 
 /** Local time in Karkala (IST), refreshed each minute. Empty until mounted. */
@@ -104,11 +111,11 @@ export function useLocalTime(): string {
  */
 export function useFollower(area: RefObject<HTMLElement | null>) {
   const follower = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
   useEffect(() => {
     const host = area.current;
     const el = follower.current;
     if (!host || !el || !finePointer()) return;
-    const reduce = prefersReducedMotion();
     const target = { x: 0, y: 0 };
     const pos = { x: 0, y: 0 };
     let raf = 0;
@@ -141,7 +148,7 @@ export function useFollower(area: RefObject<HTMLElement | null>) {
       host.removeEventListener('pointermove', move);
       host.removeEventListener('pointerleave', leave);
     };
-  }, [area]);
+  }, [area, reduce]);
   return follower;
 }
 
@@ -151,9 +158,10 @@ export function useFollower(area: RefObject<HTMLElement | null>) {
  * when settled. Fine pointers only, never with reduced motion.
  */
 export function useWeightWave(root: RefObject<HTMLElement | null>, selector: string): void {
+  const reduced = useReducedMotion();
   useEffect(() => {
     const host = root.current;
-    if (!host || prefersReducedMotion() || !finePointer()) return;
+    if (!host || reduced || !finePointer()) return;
     const chars = Array.from(host.querySelectorAll<HTMLElement>(selector));
     const HEAVY = 760;
     const LIGHT = 260;
@@ -193,5 +201,5 @@ export function useWeightWave(root: RefObject<HTMLElement | null>, selector: str
       host.removeEventListener('pointerleave', leave);
       chars.forEach((ch) => ch.style.removeProperty('font-weight'));
     };
-  }, [root, selector]);
+  }, [root, selector, reduced]);
 }

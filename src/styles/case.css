@@ -374,91 +374,169 @@
 
 /* ---------- Next project (src/components/NextProject.tsx) ---------- */
 
+/* The end of a case study: the next project's name, set large. Ink floods in from the
+   corner on hover, and the name grows into the next page's headline. */
 .next-project {
-  padding-block: var(--space-8) var(--space-9);
+  padding: var(--space-9) var(--gutter) var(--space-8);
 }
 
 .next-project__card {
   position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
+  align-items: end;
   column-gap: var(--space-5);
-  padding: clamp(1.25rem, 0.75rem + 2vw, 2.5rem);
+  min-height: min(70vh, 40rem);
+  padding: clamp(1.5rem, 0.75rem + 3vw, 4rem);
+  overflow: hidden;
   border: var(--hair-strong);
-  border-radius: var(--radius-lg);
+  border-radius: calc(var(--radius-lg) * 2);
   background: var(--sheet);
+  color: var(--ink);
   text-decoration: none;
-  transition:
-    border-color var(--duration-fast) var(--ease-smooth-out),
-    transform var(--duration-fast) var(--ease-smooth-out);
 }
 
-/* Same glow as the hero's index cards: only the pseudo-element's opacity animates. */
-.next-project__card::after {
+/* The flood: a circle of ink from the bottom-left corner. Only clip-path animates. */
+.next-project__card::before {
   content: '';
   position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  box-shadow: var(--glow);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--duration-fast) var(--ease-smooth-out);
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
+  transition: clip-path 0.7s var(--ease-expo);
 }
 
 .next-project__label {
-  grid-column: 1;
+  grid-column: 1 / -1;
+  align-self: start;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
   color: var(--accent-ink);
+  font-family: var(--font-mono);
   font-size: 0.8125rem;
-  font-weight: 600;
-  font-stretch: var(--narrow);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.next-project__count {
+  color: var(--ink-2);
 }
 
 .next-project__name {
   grid-column: 1;
-  margin-top: var(--space-2);
-  font-size: var(--step-3);
-  font-weight: 680;
-  font-stretch: var(--wide);
-  letter-spacing: -0.025em;
-  line-height: 1.05;
-  overflow-wrap: break-word;
+  margin-top: clamp(3rem, 12vh, 8rem);
+  font-size: clamp(2.75rem, 0.75rem + 7.5vw, 9rem);
+  font-weight: 720;
+  font-stretch: 125%;
+  letter-spacing: -0.05em;
+  line-height: 0.88;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .next-project__tagline {
   grid-column: 1;
-  margin-top: var(--space-2);
+  max-width: 40ch;
+  margin-top: var(--space-4);
   color: var(--ink-2);
-  font-size: var(--step-1);
-  line-height: 1.4;
+  font-family: var(--font-serif);
+  font-size: var(--step-2);
+  font-style: italic;
+  line-height: 1.2;
+}
+
+.next-project__go {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  align-self: end;
+  display: grid;
+  place-items: center;
+  width: clamp(3.5rem, 2.5rem + 3vw, 6rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .next-project__arrow {
-  grid-column: 2;
-  grid-row: 1 / span 3;
-  width: clamp(1.75rem, 1.25rem + 1.5vw, 2.5rem);
+  width: 40%;
   height: auto;
-  color: var(--ink-2);
-  transition:
-    transform var(--duration-fast) var(--ease-smooth-out),
-    color var(--duration-fast) ease;
+  transition: transform 0.5s var(--ease-expo);
+}
+
+.next-project__name,
+.next-project__tagline,
+.next-project__count {
+  transition: color 0.35s ease 0.1s;
+}
+
+/* Hover only where hovering is real (a tap would leave a phone's card flooded), and focus. */
+.next-project__card:focus-visible {
+  --flood: 1;
 }
 
 @media (hover: hover) {
   .next-project__card:hover {
-    border-color: var(--accent);
-    transform: translateY(-2px);
+    --flood: 1;
+  }
+}
+
+.next-project__card::before {
+  clip-path: circle(calc(var(--flood, 0) * 150%) at 0% 100%);
+}
+
+.next-project__name {
+  color: color-mix(in srgb, var(--ground) calc(var(--flood, 0) * 100%), var(--ink));
+}
+
+.next-project__tagline,
+.next-project__count {
+  color: color-mix(in srgb, var(--ground) calc(var(--flood, 0) * 72%), var(--ink-2));
+}
+
+.next-project__arrow {
+  transform: translateX(calc(var(--flood, 0) * 12%)) rotate(calc(var(--flood, 0) * -45deg));
+}
+
+/* As the card comes up, the name slides in from the right and the arrow rolls in. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :where(:root:not([data-motion='reduce'])) .next-project__name {
+      animation: next-slide linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+
+    :where(:root:not([data-motion='reduce'])) .next-project__go {
+      animation: next-roll linear both;
+      animation-timeline: view();
+      animation-range: entry 30% entry 100%;
+    }
+  }
+}
+
+@keyframes next-slide {
+  from {
+    transform: translateX(14%);
+    opacity: 0;
+  }
+}
+
+@keyframes next-roll {
+  from {
+    transform: translateX(-120%) rotate(-180deg) scale(0.6);
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .next-project {
+    padding-inline: var(--space-3);
   }
 
-  .next-project__card:hover::after {
-    opacity: 1;
-  }
-
-  .next-project__card:hover .next-project__arrow {
-    color: var(--accent);
-    transform: translateX(6px);
+  .next-project__card {
+    min-height: 26rem;
   }
 }
 
@@ -474,4 +552,121 @@
 
 .case__section .principles {
   margin-top: var(--space-4);
+}
+
+/* ---------- Case study motion and numbering ---------- */
+
+/* Sections are numbered in the serif voice, like the home page's chapters. */
+.case__body {
+  counter-reset: case-section;
+}
+
+.case__section > h2 {
+  counter-increment: case-section;
+}
+
+.case__section > h2::before {
+  content: counter(case-section, decimal-leading-zero);
+  display: block;
+  margin-bottom: var(--space-3);
+  color: var(--accent-ink);
+  font-family: var(--font-serif);
+  font-size: var(--step-1);
+  font-stretch: normal;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* The contents rail fills with clay as the page is read. */
+.case__toc ol {
+  position: relative;
+}
+
+.case__toc ol::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 1px;
+  background: var(--accent);
+  transform: scaleY(var(--toc-fill, 0));
+  transform-origin: 0 0;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Headings wipe up out of their line as they arrive (the reveal script leaves them alone). */
+    :where(:root:not([data-motion='reduce'])) .case__section > h2 {
+      animation: heading-wipe linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+
+    /* Screenshots open from a smaller window as they scroll in, then settle. */
+    :where(:root:not([data-motion='reduce'])) .case .figure__frame {
+      animation: frame-open linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+
+    /* The headline block eases back as the reading column takes over. */
+    :where(:root:not([data-motion='reduce'])) .case__head {
+      transform-origin: 0 0;
+      animation: head-away linear both;
+      animation-timeline: view();
+      animation-range: exit 10% exit 100%;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .case__toc ol::before {
+      animation: toc-fill linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+@keyframes heading-wipe {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(0.4em);
+  }
+  to {
+    clip-path: inset(0 0 -0.2em 0);
+    transform: none;
+  }
+}
+
+@keyframes frame-open {
+  from {
+    clip-path: inset(10% 6% 10% 6% round var(--radius-lg));
+  }
+  to {
+    clip-path: inset(0 0 0 0 round var(--radius-lg));
+  }
+}
+
+@keyframes head-away {
+  to {
+    opacity: 0.2;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes toc-fill {
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media print {
+  .case__section > h2,
+  .case .figure__frame,
+  .case__head,
+  .next-project__name,
+  .next-project__go {
+    animation: none !important;
+  }
 }

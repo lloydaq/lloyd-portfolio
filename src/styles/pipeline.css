@@ -52,14 +52,14 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .pipeline--animate .pipeline__signal {
+  :where(:root:not([data-motion='reduce'])) .pipeline--animate .pipeline__signal {
     animation:
       signal-draw 420ms var(--ease-smooth-out) forwards,
       signal-fade var(--duration-very-slow) var(--ease-in-out) forwards;
     animation-delay: calc(var(--i) * 150ms + 350ms), calc(var(--i) * 150ms + 1700ms);
   }
 
-  .pipeline--animate .pipeline__graph .stage {
+  :where(:root:not([data-motion='reduce'])) .pipeline--animate .pipeline__graph .stage {
     animation: stage-arrive var(--duration-very-slow) var(--ease-smooth-out) both;
     animation-delay: calc(var(--i) * 150ms + 300ms);
   }
@@ -193,7 +193,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .stage-spec {
+  :where(:root:not([data-motion='reduce'])) .stage-spec {
     animation: spec-swap var(--duration-quick) var(--ease-in-out);
   }
 }

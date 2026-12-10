@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { prefersReducedMotion } from './motion';
+import { useReducedMotion } from './motionPref';
 
 /**
- * A round ember label that follows the pointer over anything marked `data-cursor="Label"`
+ * A round clay label that follows the pointer over anything marked `data-cursor="Label"`
  * (the project screenshots, which open their case study). The system cursor is never
  * hidden; the label rides beside it. Mouse and pen with hover only, and not with reduced
  * motion. Only `transform` and `opacity` change.
@@ -10,11 +10,12 @@ import { prefersReducedMotion } from './motion';
 export function InkCursor() {
   const ref = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLSpanElement>(null);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     const el = ref.current;
     const text = label.current;
-    if (!el || !text || prefersReducedMotion() || !window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return;
+    if (!el || !text || reduced || !window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return;
     const target = { x: -200, y: -200 };
     const pos = { x: -200, y: -200 };
     let raf = 0;
@@ -55,8 +56,9 @@ export function InkCursor() {
       cancelAnimationFrame(raf);
       window.removeEventListener('pointermove', onMove);
       document.documentElement.removeEventListener('pointerleave', onLeave);
+      el.dataset.on = 'false';
     };
-  }, []);
+  }, [reduced]);
 
   return (
     <div className="ink-cursor" ref={ref} aria-hidden="true" data-on="false">
