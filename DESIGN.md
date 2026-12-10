@@ -1,20 +1,21 @@
 ---
 name: Lloyd Dsouza — portfolio
-description: A component datasheet for an engineer — specs, block diagram, test conditions, limits.
+description: Ink. A printed engineering report at night and on paper; one ember, one ink that spreads.
 colors:
-  charcoal-ground: "#0b0d12"
-  charcoal-sheet: "#141821"
-  charcoal-sheet-raised: "#1c2130"
-  warm-ink: "#f1ece4"
-  warm-ink-muted: "#a7a3a0"
-  hairline: "#262b37"
-  hairline-strong: "#3b4252"
+  night-ground: "#0a0b0d"
+  night-sheet: "#131418"
+  night-sheet-raised: "#1b1d22"
+  paper-ink: "#ede7dc"
+  paper-ink-muted: "#a29d95"
+  paper-ink-faint: "#8a857c"
+  hairline: "#24262c"
+  hairline-strong: "#3a3d45"
   ember: "#ff5a1f"
-  sky-top: "#cfe6ff"
-  sky-bottom: "#f6faff"
-  cloud-sheet: "#fbfdff"
-  navy-ink: "#0f1b2d"
-  navy-ink-muted: "#475569"
+  paper-ground: "#f1ede4"
+  paper-sheet: "#f8f6f0"
+  ink-black: "#16140f"
+  ink-black-muted: "#5a554c"
+  ink-black-faint: "#6b665c"
   amber-red: "#c2410c"
 typography:
   display:
@@ -96,112 +97,70 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Component Datasheet"**
+**Creative North Star: "Ink"** (redesign, 2026-12-10)
 
-The site reads like the datasheet for a part: a general description, a block diagram, characteristic tables, test conditions, operating limits. The engineer is presented the way a careful manufacturer presents a component, by what it does, how it is wired, how it was tested and where it stops working. Credibility comes from specificity and stated limits, not adjectives.
+The site's one idea is ink: the theme switch bleeds it across the screen, the hero is a live plume of it, and the page reads like a printed engineering report. Night is ink: a warm near-black ground with paper-white type. Day is paper: warm off-white stock with ink-black type. Neither is the inverse of the other; both are ink and paper, read at a different hour. One ember orange marks signal, focus, the figures that carry a project, and the primary action.
 
-Night is a blue-black sheet with warm white ink and ember; day is a sky that fades from blue to white down the screen, with cloud-white surfaces, navy ink and amber-red. Structure is carried by 1px hairline rules, ruled tables with tabular numerals, and block-diagram linework, never by cards or shadows. There is vast quiet ground around each section's single figure. One ember orange marks live signal, focus and the primary action, nothing else.
+The home page is a sequence: a full-screen hero (the name set huge over a WebGL ink plume the pointer stirs), a typographic project index whose rows preview their screenshot under the pointer, one chapter per project (sticky text beside plates that open from a slit as they scroll in), three rules whose words fill with ink as they reach the reading line, the toolchain, about, a ruled record, and a contact block with the email set as display type. The case studies keep the datasheet structure (ruled tables, the block diagram, the background grid) in the same tokens.
 
-Rejected by brief: neon, purple/blue AI gradients, glass content panels, decorative blobs, stock photos, fake terminals, rounded card grids, emoji, skill percentages.
+Rejected by brief: neon, purple/blue AI gradients, glass content panels, decorative blobs, stock photos, fake terminals, rounded card grids, emoji, skill percentages, animation without a purpose.
 
 **Key Characteristics:**
-- Hairline-ruled tables and key/value rows instead of cards.
-- One explorable block diagram as the signature figure (in the TND case study).
-- The home page is a short index: compact project cards with one sentence and three tags each; depth is one click away in the case studies.
-- Archivo's width axis does the hierarchy: expanded display, condensed table heads.
-- State is drawn by stroke pattern plus text, never colour alone.
-- Ember is rare (about 5% of the page): signal path, selection, focus, glow, the primary action.
+- Huge expanded type (Archivo at 125% width) against vast quiet ground.
+- An italic serif (Instrument Serif) for the one phrase in a line that carries the voice ("shows its work") and for the proof figures.
+- Mono (JetBrains Mono) for small uppercase meta: indices, kickers, captions' figure numbers, statuses.
+- Hairline rules, not cards. Plates (screenshots) are the only framed objects.
+- Ember is rare: proof figures, kickers, the primary pill, focus, hover lines.
 
 ## Colors
 
-"Ink & Ember" (owner update, 2026-11-18): roughly 80% blue-black ground, 15% slate surfaces and 5% ember. Light theme ("daylight", owner update 2026-11-18): about 80% sky, a fixed gradient from #cfe6ff at the top of the screen to #f6faff at the bottom (painted on the background canvas so it holds still while scrolling, also on iOS); 15% cloud-white surfaces (#fbfdff, #edf3fa); 5% amber-red (#c2410c, used as text only through #a3360a, 5.3:1 or better everywhere on the sky); navy ink #0f1b2d. `--accent-rgb` carries the ember as an RGB triplet so glows and tints derive from one token.
+"Ink" (2026-12-10). Tokens in `src/styles/global.css`.
 
-### Primary
-- **Ember / amber-red** (#ff5a1f dark / #c2410c light; text tint #ff7a45 / #a3360a): the live signal. The diagram's load pass, the selected stage's border and marker, focus rings, the reading-progress bar, the active table-of-contents marker, hover glow, the ink trail, the current menu item, and the fill of the primary button (dark text on ember in dark, white on ember on paper). Never a large area.
+- **Night** — ground #0a0b0d; sheets #131418 / #1b1d22; ink #ede7dc; muted #a29d95; faint #8a857c (≥ 4.5:1 for small text); hairlines #24262c / #3a3d45; ember #ff5a1f (text tint #ff7a45); hero plume `--ink-field` #3a332b (warm smoke).
+- **Paper** — ground #f1ede4; sheets #f8f6f0 / #e7e2d7; ink #16140f; muted #5a554c; faint #6b665c; hairlines #d8d2c5 / #ada596; amber-red #c2410c (text #a3360a); plume #574a3e (sepia ink, kept light so black type stays legible over it).
+- `theme-color`: #0a0b0d / #f1ede4.
 
-### Neutral
-- **Ink Ground** (#0b0d12): page background, dark theme.
-- **Slate Sheet** (#141821) / **Raised Sheet** (#1c2130): figure panels, diagram blocks, code blocks, hover fills.
-- **Warm Ink** (#f1ece4): body text and headings.
-- **Muted Ink** (#a7a3a0): secondary text, table heads, captions, unselected markers. 7.8:1 on the ground.
-- **Hairline** (#262b37) / **Strong Hairline** (#3b4252): rules, table borders, diagram edges, block outlines.
-- **Sky** (#cfe6ff → #f6faff), **Cloud Sheet** (#fbfdff / #edf3fa), **Navy Ink** (#0f1b2d), **Navy Muted** (#475569), **Hairlines** (#cddae8 / #9db0c6): the light theme, same roles.
-
-### Named Rules
-**The 5% Ember Rule.** Ember marks where the signal is, where focus is, and the one primary action in a group. It never fills a section, a card or a panel.
-
-**The Stroke-Not-Colour Rule.** Solid means always runs or done; dashed means depends on input or still open; dotted frames the per-claim loop. Every such mark also carries a text label.
+**The 5% Ember Rule.** Ember marks signal, focus, the proof figure and the one primary action in a group. It never fills a section.
 
 ## Typography
 
-**Display, Body and Label Font:** Archivo Variable (self-hosted via @fontsource, width axis 62–125%)
-**Code Font:** JetBrains Mono Variable (self-hosted)
+- **Display** Archivo Variable, 700–760, width 125%, letter-spacing −0.045 to −0.055em, line-height 0.8–0.95: the hero name (clamp 4.25rem → 17.5rem), chapter titles, rule statements, section titles.
+- **Statement** Archivo 560, clamp 1.75–3.25rem, −0.03em: hero statement, contact invite, about line.
+- **Voice** Instrument Serif italic (self-hosted, latin italic only), ember text tint: one phrase per line, and proof figures.
+- **Body** Archivo 400, 1.0625rem / 1.6, max 66ch.
+- **Meta** JetBrains Mono 0.6875–0.75rem, uppercase, +0.04–0.06em: indices, kickers, statuses, figure numbers, record kinds.
 
-**Character:** one grotesque used at different widths, like a datasheet's part number versus its table legends. Mono appears only for literal identifiers.
+## Motion
 
-### Hierarchy
-- **Display** (700, clamp 2.5–5.75rem, 0.92, width 125%): the name on the home hero and the case-study title.
-- **Headline** (620, clamp 1.875–2.75rem, 1.1, width 118%): section titles.
-- **Statement** (560, clamp 1.5–2rem, 1.2): the hero statement and contact links.
-- **Title** (620, 1.25rem, width 118%): sub-sections and the diagram detail heading.
-- **Body** (400, 1.0625rem, 1.6): prose, max 66ch.
-- **Small** (0.875rem): table cells, specs, captions.
-- **Label** (600, 0.8125rem, width 78%): table heads, key/value keys, legend tags. Sentence case.
+One language: things rise out of masks, open from slits, and ink floods. Easing is expo-out (`--ease-expo`, cubic-bezier(0.16, 1, 0.3, 1)). Every motion is gated by `prefers-reduced-motion: no-preference`; with reduced motion it is removed, not shortened.
 
-### Named Rules
-**The Literal Mono Rule.** Monospace is for file names, function names and status codes only. Connecting words stay in Archivo. Paths may break only after "/".
-
-**The No-Eyebrow Rule.** No label above a heading. Headings stand alone; sentence case throughout.
+- **Hero name**: each letter rises from below a clip mask with a slight rotation, 45ms apart (CSS only).
+- **Ink plume** (`InkField.tsx`): one fragment shader (domain-warped fbm) on a single canvas at half resolution, ≤45 fps, paused off-screen and in hidden tabs, started on idle so it never delays the largest paint. Pointer pushes and swirls it; a click drops a ring of ink. Reduced motion draws one still frame; no WebGL leaves the plain ground. Repaints synchronously on a theme change so the ink switch's snapshot is correct.
+- **Theme switch**: unchanged ink bleed (View Transitions + rasterised splat mask, reversible mid-spread). See `themeSwitch.ts`.
+- **Buttons**: pills; ink rises from the bottom edge and floods them on hover (background-size), primary is the ember pill. Magnetic pull on a few primary actions (fine pointers only).
+- **Project index**: hovering a row dims the others, slides it in, draws an ember line under it; its screenshot follows the pointer (eased, slight tilt) and the next one wipes up over it (clip-path). Desktop with a mouse only; previews are fetched only once the pointer reaches the list.
+- **Plates**: scroll-linked (`animation-timeline: view()`) slit-open clip-path and a settle from 1.14× zoom; static where unsupported.
+- **Rules / about line**: words fill from 40% to full opacity as the line reaches the reading line (one passive scroll listener writing `--p`).
+- **Scroll reveal** (`reveal.ts`): blocks rise and fade once, staggered.
+- **Page transitions**: cross-document view transition with the project title morphing between its chapter and its case study.
 
 ## Layout
 
-A 90rem (1440px) container with a fluid gutter (`clamp(1rem, 0.5rem + 2.5vw, 3rem)`), so laptop screens are filled to the gutter and only wider displays show margin. Sections are separated by a full-width hairline and generous padding (`clamp(4.5rem, 3rem + 6vw, 8rem)`); each opens with a 5/7 split of title and lede. The home hero is a 5/7 split of introduction and Figure 1, stacking below 64rem. The case study runs a 12rem sticky contents rail beside a reading column, collapsing to an inline contents list below 64rem. Ruled tables stack into labelled rows below 40rem. The pipeline diagram switches to a vertical list through a container query when its own width falls below 480px.
-
-## Elevation & Depth
-
-Flat by default. Depth comes from tonal layering (ground, sheet, raised sheet) and hairlines. A single soft shadow (`0 1px 0 rgb(0 0 0 / 0.4), 0 18px 40px -24px rgb(0 0 0 / 0.7)`) sits under screenshot frames and the open mobile menu only.
-
-## Shapes
-
-Rounded corners (owner update, 2026-11-13): `--radius` 12px for controls, cards and stages; `--radius-lg` 18px for figures and the hero index panel. Borders are 1px; emphasis is a 2px rule (the disclaimer callout) or an inset 1px second stroke (selected stage). Hover on buttons, index cards and screenshots adds the ember `--glow`. Buttons and the sticky header are glass: a translucent gradient over `backdrop-filter: blur()`, with a 1px inner highlight.
+90rem container, fluid gutter. Hero is 100svh under the sticky header. Chapters are a 5/7 grid (alternating sides), text sticky beside the plates, stacking below 64rem. Index rows collapse to number / name / tagline below 56rem. Rules stack below 40rem. Phones get their own sizes, not a shrunk desktop.
 
 ## Components
 
-### Buttons
-- **Shape:** 2px corners, 2.875rem high, 0 1.25rem padding, 600 weight at 0.875rem.
-- **Primary:** warm-ink fill, ground-colour text; hover drops to muted ink.
-- **Secondary:** transparent with a strong hairline; hover fills with sheet.
-- **Text:** underlined, no padding; sits on the same left edge as the strip.
-- **Icons:** trailing arrows nudge 2px on hover in the direction they point.
-
-### Navigation
-Sticky top bar, frosted (translucent ground with a backdrop blur, drawn by a pseudo-element) with a hairline below. Links are muted ink at 0.875rem and go to ink on hover or when their section is in view. Below 48rem, the links fold into a menu button whose burger lines fold into an X; the menu is the button, grown: a rounded glass card anchored on the button's top and right edges and clipped to the button's exact square and radius, which unclips to the full card with a slight overshoot when opened and clips back into the 3-line button when closed (the button's own glass steps aside while open, so its X sits on the card's corner, under a small "Menu" label), numbered link pills pop in one after another, the current section filled with ember from the left and marked with a pulsing ember dot (pressing or hovering a pill floods it the same way), a soft ember spotlight follows the finger across the glass, a streak of ember light runs once round the card's edge as it opens and settles into a faint rim, the corner label reads the local time in Karkala, and the bottom row holds Email, GitHub and LinkedIn bubbles and a Dark/Light pill with a sliding ember thumb (switching from there uses the same ink), and the page behind dims and blurs and stops scrolling. Escape, outside-click and choosing a link close it; focus returns to the button. The theme toggle is a square icon button that cross-fades moon and sun. Switching theme bleeds ink from the press point across the whole screen: a View Transition reveals the new theme through a freshly generated ink splat (irregular drop, tendrils, specks), pre-drawn into a bitmap, that grows until it covers every corner (0.9s, a quick first bloom then a steady soak). Pressing again mid-spread pulls the ink back. Without View Transitions the colours cross-fade; with reduced motion the switch is instant. Keyboard shortcuts (`?` lists them) cover the theme, section jumps and the next project.
-
-### Ruled tables and key/value rows
-Hairline top border per row, strong hairline above and below the head, condensed sentence-case heads, tabular numerals right-aligned. Below 40rem rows stack with each cell labelled from `data-label`.
-
-### Pipeline diagram (signature)
-Nine stage blocks (sheet fill, strong hairline, square marker before the label) joined by 1.5px edges with arrowheads, a dotted frame around the per-claim loop, and dashed edges for input-dependent paths. Selecting a block (click, or arrow keys with a single tab stop) fills its marker, thickens its border in ember, highlights its edges and prints its spec and source files below. On load, an ember signal travels the request path once and fades. Narrow containers render the same stages as a railed list with specs opening inline.
-
-### Background grid
-A fixed canvas behind every page (`KineticGrid`): quiet ink hairlines on a 55px cell (resting strength from `--grid-line` / `--grid-node`: 7% / 12% in dark, 5.5% / 10% on the sky), calming to `--grid-calm` (40%, 35% on the sky) of that once the reader scrolls past the hero, so it never competes with reading text. No dot texture. Near the mouse the intersections bend away and light up in the accent; a click sends one ring outward. Colours are read from `--ink` and `--accent`, so it follows the theme. It ignores touch and keyboard clicks, redraws only while moving, and is drawn once and held still under reduced motion. Holding the mouse down on empty page and dragging draws ink under the grid lines: slow strokes pool wider, a held pen leaves a blot, and the ink dries from ember into the page colour behind each point (the sky's shade at that height in light) over about 2.5s (its colour changes, not its opacity, so joints never bead). Typing `ink` splashes a few blots.
-
-### Status list
-Each row leads with a 2.75rem rule: solid for done, dashed for open, plus the word "Done" or "Open".
+- **Header**: sticky, frosted ground, an ink-drop mark beside the name (turns on hover), links, a rounded-square theme toggle; on phones the menu is the button grown into a glass card (unchanged behaviour).
+- **Buttons**: pill, 1px strong hairline, ink flood on hover; primary ember; text buttons underline.
+- **Chapter**: number (light, huge) / of-total (mono), kicker (mono ember), title, pitch, proof (serif figure + label over a strong rule), tags (mono with slashes), actions (case study, code, demo, copy summary).
+- **Plate**: screenshot frame (12px radius, hairline, deep soft shadow, ember ring on hover) with a mono "Fig. n.m" caption.
+- **Record**: ruled rows of kind / what / detail, built from `resume.ts`.
+- **Case-study components** (ruled tables, key/value rows, pipeline diagram, status list, background grid with ink trail) are as before, in the new tokens.
 
 ## Do's and Don'ts
 
-### Do:
-- **Do** put every claim beside its evidence: a file, a test, or a figure.
-- **Do** keep ember to about 5%: the signal path, selection, focus, glow and the one primary action.
-- **Do** draw state with stroke pattern and label it in text.
-- **Do** use ruled tables for anything that has parameters and values.
-- **Do** move between pages with the cross-document view transition (page out 0.26s: fade, lift 14px, blur 3px; page in 0.55s `cubic-bezier(0.22, 1, 0.36, 1)`: fade, rise 22px, unblur 6px), keep the header and grid named so they hold still, and give a shared element (a project title) the same name on both pages only when that pair is involved.
-- **Do** gate entrance motion behind `prefers-reduced-motion: no-preference`; with reduced motion, animations are removed, not shortened.
-
-### Don't:
-- **Don't** fill sections, cards or panels with ember, or use more than one ember-filled button per group.
-- **Don't** use cards, card grids, or big-number stat rows.
-- **Don't** put a label or eyebrow above a heading.
-- **Don't** set prose in monospace.
-- **Don't** add neon, decorative gradients, glass on content panels, blobs, stock imagery, fake terminals, emoji or skill scores.
+- **Do** put every claim beside its evidence; proof figures come only from the content files.
+- **Do** keep the serif to one phrase per line.
+- **Do** keep faint text at or above 4.5:1 (`--ink-3`).
+- **Don't** add cards, card grids, glass panels, neon, gradients for their own sake, or skill scores.
+- **Don't** animate anything that the reduced-motion query does not remove.

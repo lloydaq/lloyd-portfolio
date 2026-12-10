@@ -54,6 +54,8 @@ Most student portfolios list many projects and claim skills. This one makes one 
 - Owner update (2026-11-13): rounded corners on boxes and figures, an amber hover glow on buttons, cards and screenshots, and glass (translucent, blurred) buttons and header. Glass stays on controls only, never on content panels.
 - Owner update (2026-11-18): palette "Ink & Ember": about 80% blue-black ground, 15% slate surfaces, 5% ember (#ff5a1f; #bf3a0a on paper). Ember now also fills the primary button. Light theme (same day): a sky-blue-to-white gradient (about 80%), cloud-white surfaces (15%), amber-red #c2410c (5%), navy ink. Phone menu: glass card morphing out of the menu button, with an ember edge trace, spotlight, ink-fill links, local time and an in-menu theme switch.
 
+- Redesign (owner brief, 2026-12-10: full creative freedom, keep the ink theme switch): identity "Ink". Night ink and warm paper replace the blue-black/sky pair; Instrument Serif italic joins Archivo and JetBrains Mono; buttons are ink-flood pills; the home page is a full-screen ink hero (WebGL plume), a project index with pointer previews, one chapter per project with one verified proof figure each, rules, toolchain, about, a ruled record from `resume.ts`, and contact. The home page grew from about 5.5 to about 14 desktop screens; words stay under 1,200. The background grid and ink trail now live on the case studies only.
+
 ## Evidence on Hand
 
 - TND screenshots: `docs/assets/tnd-home.png`, `tnd-results.png`, `tnd-evidence.png` (real output, 1920×1200 / 1824×1244).

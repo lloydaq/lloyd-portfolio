@@ -1,37 +1,40 @@
 @import '@fontsource-variable/archivo/wdth.css';
 @import '@fontsource-variable/jetbrains-mono/index.css';
+@import '@fontsource/instrument-serif/latin-400-italic.css';
 
 /* ---------- Tokens ---------- */
 
 :root {
-  /* Colour: "Ink & Ember". Roughly 80% blue-black ground, 15% slate surfaces, 5% ember
-     for signal, focus, glow, the primary action and the ink. Light is the same sheet printed
-     on warm paper with a deeper ember. */
-  --ground: #0b0d12;
-  /* The page behind everything: flat ink at night, a sky gradient by day. */
-  --ground-top: #0b0d12;
-  --ground-bottom: #0b0d12;
-  --sheet: #141821;
-  --sheet-2: #1c2130;
-  --ink: #f1ece4;
-  --ink-2: #a7a3a0;
-  --rule: #262b37;
-  --rule-strong: #3b4252;
+  /* Colour: "Ink". Night is ink: a warm near-black ground, paper-white type, one ember for
+     signal, focus and the primary action. Day is the same page printed: warm paper,
+     ink-black type and a deeper ember. Neither is the inverse of the other; both are
+     ink and paper, read at a different hour. */
+  --ground: #0a0b0d;
+  --ground-top: #0a0b0d;
+  --ground-bottom: #0a0b0d;
+  --sheet: #131418;
+  --sheet-2: #1b1d22;
+  --ink: #ede7dc;
+  --ink-2: #a29d95;
+  --ink-3: #8a857c;
+  --rule: #24262c;
+  --rule-strong: #3a3d45;
   --accent: #ff5a1f;
   --accent-rgb: 255 90 31;
   --accent-ink: #ff7a45;
-  --on-accent: #1a0a03;
+  --on-accent: #140803;
+  /* The hero's ink plume (InkField): warm smoke at night. */
+  --ink-field: #3a332b;
   --selection: rgb(var(--accent-rgb) / 0.3);
-  --shadow: 0 1px 0 rgb(0 0 0 / 0.45), 0 18px 40px -24px rgb(0 0 0 / 0.8);
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.45), 0 30px 60px -30px rgb(0 0 0 / 0.9);
 
   /* Hover glow (ember) and glass surfaces for buttons. */
-  --glow: 0 0 0 1px rgb(var(--accent-rgb) / 0.6), 0 0 22px -2px rgb(var(--accent-rgb) / 0.45),
-    0 14px 40px -14px rgb(var(--accent-rgb) / 0.45);
+  --glow: 0 0 0 1px rgb(var(--accent-rgb) / 0.55), 0 24px 60px -30px rgb(var(--accent-rgb) / 0.35);
   --glass-bg: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
   --glass-bg-hover: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.04));
   --glass-border: rgb(255 255 255 / 0.12);
   --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 6px 18px -10px rgb(0 0 0 / 0.65);
-  --header-bg: rgb(11 13 18 / 0.72);
+  --header-bg: rgb(10 11 13 / 0.86);
   --menu-bg: radial-gradient(120% 55% at 100% 0%, rgb(var(--accent-rgb) / 0.2), transparent 60%),
     linear-gradient(160deg, rgb(30 36 52 / 0.62), rgb(11 13 18 / 0.5));
   --scrim: rgb(4 5 8 / 0.55);
@@ -45,11 +48,13 @@
   /* Type */
   --font-sans: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  /* Italic serif for the one or two words in a line that carry the voice. */
+  --font-serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
   --step--1: 0.875rem;
   --step-0: 1.0625rem;
   --step-1: 1.25rem;
   --step-2: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
-  --step-3: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
+  --step-3: clamp(2rem, 1.3rem + 2.8vw, 3.5rem);
   --step-4: clamp(2.5rem, 1.2rem + 5.4vw, 5.75rem);
   --wide: 118%;
   --narrow: 78%;
@@ -76,8 +81,9 @@
   /* Borders */
   --hair: 1px solid var(--rule);
   --hair-strong: 1px solid var(--rule-strong);
-  --radius: 12px;
-  --radius-lg: 18px;
+  --radius: 10px;
+  --radius-lg: 12px;
+  --pill: 999px;
 
   /* Motion (transitions.dev token scale) */
   --duration-stagger: 40ms;
@@ -86,6 +92,8 @@
   --duration-fast: 250ms;
   --duration-very-slow: 500ms;
   --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-ink: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-in-out: ease-in-out;
   --distance-micro: 4px;
   --blur-small: 2px;
@@ -94,34 +102,34 @@
 }
 
 :root[data-theme='light'] {
-  /* Daylight: about 80% sky (blue fading to white down the screen), 15% cloud-white
-     surfaces, 5% amber-red. Ink is a deep navy. Amber-red is used as text only through
-     --accent-ink (5.3:1 or better on every part of the sky). */
-  --ground: #e4f1ff;
-  --ground-top: #cfe6ff;
-  --ground-bottom: #f6faff;
-  --sheet: #fbfdff;
-  --sheet-2: #edf3fa;
-  --ink: #0f1b2d;
-  --ink-2: #475569;
-  --rule: #cddae8;
-  --rule-strong: #9db0c6;
+  /* Paper: warm off-white stock, ink-black type, a deeper ember used as text only through
+     --accent-ink (5.6:1 on the paper). */
+  --ground: #f1ede4;
+  --ground-top: #f1ede4;
+  --ground-bottom: #f1ede4;
+  --sheet: #f8f6f0;
+  --sheet-2: #e7e2d7;
+  --ink: #16140f;
+  --ink-2: #5a554c;
+  --ink-3: #6b665c;
+  --rule: #d8d2c5;
+  --rule-strong: #ada596;
   --accent: #c2410c;
   --accent-rgb: 194 65 12;
   --accent-ink: #a3360a;
   --on-accent: #ffffff;
+  --ink-field: #574a3e;
   --selection: rgb(var(--accent-rgb) / 0.18);
-  --shadow: 0 1px 0 rgb(15 40 80 / 0.06), 0 18px 40px -26px rgb(15 40 80 / 0.35);
-  --glow: 0 0 0 1px rgb(var(--accent-rgb) / 0.45), 0 0 20px -2px rgb(var(--accent-rgb) / 0.3),
-    0 14px 36px -14px rgb(var(--accent-rgb) / 0.35);
+  --shadow: 0 1px 0 rgb(40 30 10 / 0.06), 0 30px 60px -34px rgb(40 30 10 / 0.45);
+  --glow: 0 0 0 1px rgb(var(--accent-rgb) / 0.45), 0 24px 60px -32px rgb(var(--accent-rgb) / 0.3);
   --glass-bg: linear-gradient(180deg, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.45));
   --glass-bg-hover: linear-gradient(180deg, rgb(255 255 255 / 0.96), rgb(255 255 255 / 0.65));
-  --glass-border: rgb(15 40 80 / 0.12);
-  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.95), 0 6px 18px -12px rgb(15 40 80 / 0.3);
-  --header-bg: rgb(240 247 255 / 0.72);
+  --glass-border: rgb(40 30 10 / 0.14);
+  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.95), 0 6px 18px -12px rgb(40 30 10 / 0.3);
+  --header-bg: rgb(241 237 228 / 0.88);
   --menu-bg: radial-gradient(120% 55% at 100% 0%, rgb(var(--accent-rgb) / 0.1), transparent 60%),
-    linear-gradient(160deg, rgb(255 255 255 / 0.78), rgb(232 243 255 / 0.6));
-  --scrim: rgb(15 27 45 / 0.16);
+    linear-gradient(160deg, rgb(255 253 248 / 0.82), rgb(236 230 218 / 0.66));
+  --scrim: rgb(30 24 12 / 0.16);
   /* The sky shows a grid more than ink does: softer here. */
   --grid-line: 0.055;
   --grid-node: 0.1;
@@ -310,11 +318,33 @@ code,
 }
 
 .site-header__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
   font-weight: 640;
   font-stretch: var(--wide);
   letter-spacing: -0.01em;
   text-decoration: none;
   white-space: nowrap;
+}
+
+.site-header__mark {
+  width: 1.35rem;
+  height: 1.35rem;
+  flex: none;
+  fill: currentColor;
+  transition: rotate 900ms var(--ease-expo), scale 600ms var(--ease-expo);
+}
+
+.site-header__mark circle {
+  fill: var(--accent);
+}
+
+@media (hover: hover) {
+  .site-header__name:hover .site-header__mark {
+    rotate: 120deg;
+    scale: 1.12;
+  }
 }
 
 .site-nav {
@@ -351,30 +381,34 @@ code,
   width: 2.75rem;
   height: 2.75rem;
   padding: 0;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-highlight);
-  -webkit-backdrop-filter: blur(10px) saturate(1.5);
-  backdrop-filter: blur(10px) saturate(1.5);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--pill);
+  background: linear-gradient(var(--ink), var(--ink)) no-repeat 50% 100% / 100% 0%;
   color: var(--ink);
   cursor: pointer;
   transition:
-    border-color var(--duration-fast) var(--ease-smooth-out),
-    box-shadow var(--duration-fast) var(--ease-smooth-out),
-    transform var(--duration-fast) var(--ease-smooth-out);
+    background-size 380ms var(--ease-expo),
+    color 220ms var(--ease-smooth-out),
+    border-color 220ms var(--ease-smooth-out),
+    scale 220ms var(--ease-smooth-out);
 }
 
 @media (hover: hover) {
   .icon-button:hover {
-    border-color: var(--accent);
-    background: var(--glass-bg-hover);
-    box-shadow: var(--glass-highlight), var(--glow);
+    border-color: var(--ink);
+    background-size: 100% 100%;
+    color: var(--ground);
   }
 }
 
 .icon-button:active {
-  transform: scale(0.94);
+  scale: 0.94;
+}
+
+/* The header's controls are rounded squares: the phone menu grows out of its button's
+   exact square and corner. */
+.site-header .icon-button {
+  border-radius: var(--radius);
 }
 
 .icon-button svg {
@@ -940,68 +974,57 @@ code,
   gap: var(--space-3);
 }
 
+/* Buttons are pills of ink. On hover, ink rises from the bottom edge and floods the pill
+   (a background-size transition, so nothing but paint changes); the primary action is the
+   one ember fill in a group, and ink floods it the same way. */
 .button {
+  --flood: var(--ink);
+  --flood-text: var(--ground);
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   min-height: 2.875rem;
-  padding: 0 1.25rem;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-highlight);
-  -webkit-backdrop-filter: blur(10px) saturate(1.5);
-  backdrop-filter: blur(10px) saturate(1.5);
+  padding: 0 1.35rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--pill);
+  background: linear-gradient(var(--flood), var(--flood)) no-repeat 50% 100% / 100% 0%;
   color: var(--ink);
   font: inherit;
   font-size: var(--step--1);
   font-weight: 600;
+  letter-spacing: 0.005em;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
   transition:
-    border-color var(--duration-fast) var(--ease-smooth-out),
-    box-shadow var(--duration-fast) var(--ease-smooth-out),
-    transform var(--duration-fast) var(--ease-smooth-out);
+    background-size 420ms var(--ease-expo),
+    color 260ms var(--ease-smooth-out),
+    border-color 260ms var(--ease-smooth-out),
+    transform 380ms var(--ease-expo);
 }
 
 @media (hover: hover) {
   .button:hover {
-    border-color: var(--accent);
-    background: var(--glass-bg-hover);
-    box-shadow: var(--glass-highlight), var(--glow);
-    transform: translateY(-1px);
+    border-color: var(--flood);
+    background-size: 100% 100%;
+    color: var(--flood-text);
   }
 }
 
 .button:active {
-  transform: translateY(0) scale(0.98);
+  scale: 0.97;
 }
 
-/* The primary action is the one place ember fills a surface: a glass sheen across the
-   top, a warm glow underneath, and a brighter glow on hover. */
 .button--primary {
   border-color: var(--accent);
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0) 55%), var(--accent);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 8px 22px -10px rgb(var(--accent-rgb) / 0.7);
+  background-color: var(--accent);
   color: var(--on-accent);
-}
-
-@media (hover: hover) {
-  .button--primary:hover {
-    border-color: var(--accent-ink);
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 55%), var(--accent);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), var(--glow);
-    color: var(--on-accent);
-  }
 }
 
 .button--text {
   padding-inline: 0;
   border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  background: none;
   text-decoration: underline;
   text-decoration-color: var(--rule-strong);
   text-underline-offset: 0.3em;
@@ -1010,9 +1033,8 @@ code,
 @media (hover: hover) {
   .button--text:hover {
     border-color: transparent;
-    background: transparent;
-    box-shadow: none;
-    transform: none;
+    background: none;
+    color: var(--ink);
     text-decoration-color: var(--accent);
   }
 }
@@ -1058,8 +1080,9 @@ code,
 
 .section__title {
   font-size: var(--step-3);
-  font-stretch: var(--wide);
-  letter-spacing: -0.025em;
+  font-weight: 700;
+  font-stretch: 125%;
+  letter-spacing: -0.035em;
 }
 
 .section__lede {
