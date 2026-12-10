@@ -25,7 +25,7 @@ export function applyTheme(theme: Theme, persist: boolean) {
   document.documentElement.dataset.theme = theme;
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', theme === 'light' ? '#cfe6ff' : '#0b0d12');
+    ?.setAttribute('content', theme === 'light' ? '#f1ede4' : '#0a0b0d');
   if (!persist) return;
   try {
     localStorage.setItem(THEME_KEY, theme);

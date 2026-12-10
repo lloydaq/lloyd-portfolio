@@ -115,6 +115,12 @@ export function Header({ base, activeId }: HeaderProps) {
       <div className="site-nav__scrim" data-open={open} aria-hidden="true" />
       <div className="container site-header__bar">
         <a className="site-header__name" href={base === '' ? '#top' : '/'}>
+          {/* The mark: a drop of the ink the theme switch spreads. */}
+          <svg className="site-header__mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16.6 3.2c3.1.2 4.4 3.5 6.9 4.6 2.8 1.2 6.2.6 7.2 3.6 1 3-1.6 5.2-1.9 8-.3 3 1.6 6-.6 8.2-2.3 2.2-5.6.5-8.6 1.2-2.7.6-4.9 3.2-7.6 2.2-2.8-1-2.6-4.5-4.4-6.6C5.8 22.3 2.4 21.6 2 18.5c-.4-3.2 2.9-4.6 4.1-7.4C7.3 8.3 6.6 4.8 9.5 3.6c2.5-1 4.4-.5 7.1-.4Z" />
+            <circle cx="28.6" cy="4.4" r="1.5" />
+            <circle cx="3.2" cy="27.6" r="1.1" />
+          </svg>
           {profile.name}
         </a>
         <nav

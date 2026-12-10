@@ -5,7 +5,7 @@
 // owner on 2026-12-09. Keep it in step with those files and with the one-page résumé.
 import type { Entry } from './resume';
 
-export const RESUME_FULL_PDF = '/lloyd-dsouza-resume-detailed.pdf';
+export { RESUME_FULL_PDF } from './resume';
 export const RESUME_FULL_PAGE = '/resume/full/';
 
 export const fullSummary =

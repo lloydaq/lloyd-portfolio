@@ -3,10 +3,11 @@
 Personal portfolio of Lloyd Dsouza, AI/ML engineering student. It has eight
 static pages:
 
-- `/` — home, kept short (about 5.5 screens on desktop, 7.5 on a phone): introduction with
-  an open-to-work line and a project index, a wide card for Scamuraii, four compact project cards and a wide card for
-  the Inkshift library (its "Try it" plays the site's own theme switch), three principles and the
-  toolchain, about, a one-line résumé, contact. Depth lives in the case studies.
+- `/` — home: a full-screen hero with a live WebGL ink plume (the pointer stirs it, a click
+  drops ink), a project index whose rows preview their screenshot under the pointer, one chapter
+  per project with a verified proof figure and two screenshots, the Inkshift library (its "Try it"
+  plays the site's own theme switch), three rules, the toolchain, about, the record, contact.
+  Depth lives in the case studies. The design system is in `DESIGN.md`.
 - `/work/scamuraii/` — case study of **Scamuraii**, practice scam calls for India's
   elderly (ForgeX 2026 hackathon, team of two).
 - `/work/tnd/` — case study of **TND (Trustworthy News Detector)**.
@@ -22,6 +23,11 @@ static pages:
 
 Built with React 19, TypeScript and Vite. No backend, no analytics, no
 cookies, no third-party requests at runtime (fonts are self-hosted).
+
+## Running the browser tests with a preinstalled Chromium
+
+If Playwright's own browser download does not match, point it at another Chromium:
+`PW_CHROMIUM_PATH=/path/to/chrome npm run test:e2e`.
 
 ## Requirements
 
@@ -146,7 +152,7 @@ Delete the file to analyse again. FlowCast is captured from its static demo
 build (the `gh-pages` branch) and CampusSignal from a local run with its
 `seed-demo` data; `CHROME_PATH` points the script at an installed browser.
 
-`public/og.png` is rendered by `node scripts/make-og.mjs`.
+`public/og.png` is a screenshot of the real hero, at night: run `npm run preview`, then `node scripts/make-og.mjs`.
 
 ## Project structure
 
@@ -209,7 +215,9 @@ Browsers without View Transitions get a colour cross-fade; with
   behind it. The header's frosted bar is a pseudo-element so the menu inside it
   can blur the page.
 - **Ink trail** (`inkTrail.ts`): hold the mouse down on empty page and drag to
-  draw ink on the background grid; it dries into the paper in about 2.5s.
+  draw ink on the background grid of a case study; it dries into the paper in about 2.5s.
+- **Ink hero** (`InkField.tsx`): a WebGL plume of ink behind the name on the home page;
+  the pointer stirs it and a click drops a ring of ink. Half resolution, paused off-screen.
 - **Keyboard shortcuts** (`keyShortcuts.ts`): `?` for the list, `t` for the
   theme, `g` then a letter to jump to a section, `g n` for the next project, and
   one hidden one.

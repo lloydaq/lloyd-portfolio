@@ -167,7 +167,7 @@ test.describe('home interactions', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await page.goto('/work/tnd/');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#cfe6ff');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f1ede4');
   });
 
   test('the theme switch bleeds ink across the whole page', async ({ page }) => {
@@ -249,7 +249,7 @@ test.describe('project screenshots', () => {
   ];
   const DARK = homeShots('dark');
   const LIGHT = homeShots('light');
-  const shots = (page: Page) => page.locator('.project__shot img');
+  const shots = (page: Page) => page.locator('.plate:first-child .project__shot img');
   const sources = (page: Page) => shots(page).evaluateAll((imgs) => imgs.map((i) => i.getAttribute('src')));
 
   test('all five projects are listed with their case studies', async ({ page }) => {
@@ -393,7 +393,7 @@ test.describe('phone layout', () => {
 
   test('action buttons share each row instead of stacking at uneven widths', async ({ page }) => {
     await page.goto('/');
-    const actions = page.locator('#tnd .pcard__actions .button');
+    const actions = page.locator('#tnd .chapter__actions .button');
     const [a, b] = await Promise.all([actions.nth(0).boundingBox(), actions.nth(1).boundingBox()]);
     expect(Math.round(a!.width)).toBe(Math.round(b!.width));
   });
@@ -406,10 +406,11 @@ test('full-size screenshot links stay hidden on wider screens', async ({ page })
   await expect(page.locator('.figure__full').first()).toBeHidden();
 });
 
-test('the home page stays short: compact project cards, depth in the case studies', async ({ page }) => {
+test('the home page stays readable: one chapter per project, depth in the case studies', async ({ page }) => {
+  // Each project has a chapter with its screenshots; the words stay few.
   for (const [width, height, maxScreens] of [
-    [1440, 900, 7],
-    [390, 844, 11],
+    [1440, 900, 15],
+    [390, 844, 20],
   ] as const) {
     await page.setViewportSize({ width, height });
     await page.goto('/', { waitUntil: 'networkidle' });
@@ -417,7 +418,7 @@ test('the home page stays short: compact project cards, depth in the case studie
     expect(screens, `${width}px`).toBeLessThanOrEqual(maxScreens);
   }
   const words = await page.evaluate(() => document.querySelector('main')!.innerText.split(/\s+/).length);
-  expect(words).toBeLessThan(900);
+  expect(words).toBeLessThan(1200);
   // Every project still links to its full case study, and the TND principles moved there intact.
   await expect(page.getByRole('link', { name: /Read the case study:/ })).toHaveCount(5);
   await page.goto('/work/tnd/#principles');
@@ -586,7 +587,8 @@ test('reduced motion leaves all content visible', async ({ page }) => {
 });
 
 test('background grid sits behind content and ignores the pointer', async ({ page }) => {
-  for (const path of ['/', '/work/tnd/', '/work/datasentry/', '/work/flowcast/', '/work/campussignal/', '/work/scamuraii/']) {
+  // The home page has the ink hero instead (InkField); the case studies keep the grid.
+  for (const path of ['/work/tnd/', '/work/datasentry/', '/work/flowcast/', '/work/campussignal/', '/work/scamuraii/']) {
     await page.goto(path);
     const grid = page.locator('canvas.kinetic-grid');
     await expect(grid).toHaveAttribute('aria-hidden', 'true');
@@ -701,7 +703,7 @@ test.describe('ink trail and keyboard shortcuts', () => {
     test.skip(isMobile, 'Drawing is for mouse and pen; touch scrolls.');
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'no-preference' });
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto('/work/tnd/', { waitUntil: 'networkidle' });
     // The left gutter, beside the hero text, is background.
     const x = 14;
     expect(await page.evaluate(([px]) => document.elementFromPoint(px!, 420)?.closest('p,h1,a,button') ?? null, [x])).toBeNull();
@@ -758,7 +760,7 @@ test.describe('ink trail and keyboard shortcuts', () => {
     test.skip(isMobile, 'Keyboard shortcuts need a keyboard.');
     const errors = collectErrors(page);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto('/work/tnd/', { waitUntil: 'networkidle' });
     const amberPixels = () =>
       page.evaluate(() => {
         const c = document.querySelector<HTMLCanvasElement>('canvas.kinetic-grid')!;
@@ -796,8 +798,8 @@ test.describe('résumé', () => {
 
   test('says what he is looking for, and shows no certificate score', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('.hero__open')).toContainText('Open to ML and software engineering internships');
-    await expect(page.locator('.hero__open')).toContainText('Remote, or on-site in Bengaluru or Mangaluru');
+    await expect(page.locator('.hero')).toContainText('Open to ML and software engineering internships');
+    await expect(page.locator('.hero')).toContainText('Remote, or on-site in Bengaluru or Mangaluru');
     await expect(page.locator('#resume')).not.toContainText('67%');
     await page.goto('/resume/');
     await expect(page.locator('.cv-sheet')).toContainText('Open to ML and software engineering internships');

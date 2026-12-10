@@ -1,0 +1,146 @@
+import { useEffect, useRef, useState, type RefObject } from 'react';
+
+/**
+ * Small motion helpers for the home page. All of them do nothing with reduced motion or
+ * without a fine pointer, so touch screens and keyboards get the plain, still page.
+ */
+
+export const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+const finePointer = () => window.matchMedia?.('(hover: hover) and (pointer: fine)').matches ?? false;
+
+/**
+ * Magnetic pull: elements marked `data-magnetic` inside `root` lean towards the pointer
+ * while it is near, and spring back when it leaves. Only `transform` changes.
+ */
+export function useMagnetic(root: RefObject<HTMLElement | null>): void {
+  useEffect(() => {
+    const host = root.current;
+    if (!host || prefersReducedMotion() || !finePointer()) return;
+    const items = Array.from(host.querySelectorAll<HTMLElement>('[data-magnetic]'));
+    const offs = items.map((el) => {
+      const strength = Number(el.dataset.magnetic) || 0.3;
+      const move = (event: PointerEvent) => {
+        const box = el.getBoundingClientRect();
+        const x = event.clientX - (box.left + box.width / 2);
+        const y = event.clientY - (box.top + box.height / 2);
+        el.style.transform = `translate3d(${(x * strength).toFixed(1)}px, ${(y * strength).toFixed(1)}px, 0)`;
+      };
+      const leave = () => {
+        el.style.transform = '';
+      };
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerleave', leave);
+      return () => {
+        el.removeEventListener('pointermove', move);
+        el.removeEventListener('pointerleave', leave);
+      };
+    });
+    return () => offs.forEach((off) => off());
+  }, [root]);
+}
+
+/**
+ * Scroll progress for each `[data-ink-read]` element inside `root`, written to its `--p`
+ * custom property (0 as it enters at the bottom of the screen, 1 once it reaches the
+ * reading line). Words inside fill with ink as `--p` grows. One passive listener, one
+ * read per frame.
+ */
+export function useInkRead(root: RefObject<HTMLElement | null>): void {
+  useEffect(() => {
+    const host = root.current;
+    if (!host) return;
+    const items = Array.from(host.querySelectorAll<HTMLElement>('[data-ink-read]'));
+    if (prefersReducedMotion()) {
+      items.forEach((el) => el.style.setProperty('--p', '1'));
+      return;
+    }
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const h = window.innerHeight;
+      for (const el of items) {
+        const box = el.getBoundingClientRect();
+        // Starts as the top passes 92% of the screen, done when the bottom reaches 55%.
+        const start = h * 0.92;
+        const end = h * 0.55;
+        const span = start - end + box.height;
+        const p = Math.min(1, Math.max(0, (start - box.top) / span));
+        el.style.setProperty('--p', p.toFixed(3));
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [root]);
+}
+
+/** Local time in Karkala (IST), refreshed each minute. Empty until mounted. */
+export function useLocalTime(): string {
+  const [time, setTime] = useState('');
+  useEffect(() => {
+    const format = () =>
+      new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false }).format(
+        new Date(),
+      );
+    setTime(format());
+    const timer = window.setInterval(() => setTime(format()), 20_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return time;
+}
+
+/**
+ * A preview that follows the pointer across a list (the project index). Returns a ref for
+ * the floating element; its position is eased towards the pointer each frame while the
+ * pointer is over `area`, and only `transform` is written.
+ */
+export function useFollower(area: RefObject<HTMLElement | null>) {
+  const follower = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const host = area.current;
+    const el = follower.current;
+    if (!host || !el || !finePointer()) return;
+    const reduce = prefersReducedMotion();
+    const target = { x: 0, y: 0 };
+    const pos = { x: 0, y: 0 };
+    let raf = 0;
+    let inside = false;
+    const tick = () => {
+      const ease = reduce ? 1 : 0.16;
+      pos.x += (target.x - pos.x) * ease;
+      pos.y += (target.y - pos.y) * ease;
+      const tilt = reduce ? 0 : Math.max(-8, Math.min(8, (target.x - pos.x) * 0.05));
+      el.style.transform = `translate3d(${pos.x.toFixed(1)}px, ${pos.y.toFixed(1)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
+      raf = inside || Math.abs(target.x - pos.x) > 0.5 ? requestAnimationFrame(tick) : 0;
+    };
+    const move = (event: PointerEvent) => {
+      target.x = event.clientX;
+      target.y = event.clientY;
+      if (!inside) {
+        inside = true;
+        pos.x = target.x;
+        pos.y = target.y;
+      }
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    const leave = () => {
+      inside = false;
+    };
+    host.addEventListener('pointermove', move);
+    host.addEventListener('pointerleave', leave);
+    return () => {
+      cancelAnimationFrame(raf);
+      host.removeEventListener('pointermove', move);
+      host.removeEventListener('pointerleave', leave);
+    };
+  }, [area]);
+  return follower;
+}
