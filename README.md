@@ -1,18 +1,22 @@
 # Lloyd Dsouza — portfolio
 
-Personal portfolio of Lloyd Dsouza, AI/ML engineering student. It has six
+Personal portfolio of Lloyd Dsouza, AI/ML engineering student. It has eight
 static pages:
 
 - `/` — home, kept short (about 5.5 screens on desktop, 7.5 on a phone): introduction with
-  an open-to-work line and a project index, four compact project cards and a wide card for
+  an open-to-work line and a project index, a wide card for Scamuraii, four compact project cards and a wide card for
   the Inkshift library (its "Try it" plays the site's own theme switch), three principles and the
   toolchain, about, a one-line résumé, contact. Depth lives in the case studies.
+- `/work/scamuraii/` — case study of **Scamuraii**, practice scam calls for India's
+  elderly (ForgeX 2026 hackathon, team of two).
 - `/work/tnd/` — case study of **TND (Trustworthy News Detector)**.
 - `/work/datasentry/` — case study of **DataSentry**, a dataset diagnostics
   tool.
 - `/work/flowcast/` — case study of **FlowCast**, highway traffic forecasting.
 - `/work/campussignal/` — case study of **CampusSignal**, a multi-college
   campus platform.
+- `/resume/full/` — the detailed résumé, every project in full, as long as it needs
+  (`public/lloyd-dsouza-resume-detailed.pdf`, made by the same command).
 - `/resume/` — the résumé as one printable A4 sheet; `public/lloyd-dsouza-resume.pdf`
   is made from it with `npm run resume:pdf` (run after editing `src/content/resume.ts`).
 

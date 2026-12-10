@@ -14,20 +14,23 @@ export const tndRepo = 'https://github.com/lloydaq/TND-The-News-Detector';
 export const dataSentryRepo = 'https://github.com/lloydaq/DataSentry';
 export const flowCastRepo = 'https://github.com/lloydaq/flowcast';
 export const campusSignalRepo = 'https://github.com/lloydaq/CampusSignal-pro';
+export const scamuraiiRepo = 'https://github.com/lloydaq/Scamuraii';
 
 export const caseStudyPath = '/work/tnd/';
 export const dataSentryPath = '/work/datasentry/';
 export const flowCastPath = '/work/flowcast/';
 export const campusSignalPath = '/work/campussignal/';
+export const scamuraiiPath = '/work/scamuraii/';
 
-export type ProjectId = 'tnd' | 'datasentry' | 'flowcast' | 'campussignal';
+export type ProjectId = 'scamuraii' | 'tnd' | 'datasentry' | 'flowcast' | 'campussignal';
 
 /**
- * The four projects in reading order. Kept here (not imported from each project's
+ * The five projects in reading order (the newest first). Kept here (not imported from each project's
  * content file) so a case study can link to the next one without bundling its content.
  * Taglines must match the content files; content.test.ts checks that.
  */
 export const projectOrder: readonly { id: ProjectId; name: string; tagline: string; path: string }[] = [
+  { id: 'scamuraii', name: 'Scamuraii', tagline: 'Fire drills for scam calls', path: scamuraiiPath },
   { id: 'tnd', name: 'Trustworthy News Detector', tagline: 'Checks the claims in a news article against evidence it retrieves', path: caseStudyPath },
   { id: 'datasentry', name: 'DataSentry', tagline: 'Dataset diagnostics for machine learning', path: dataSentryPath },
   { id: 'flowcast', name: 'FlowCast', tagline: 'Traffic speed forecasting for Los Angeles highways', path: flowCastPath },
@@ -69,7 +72,7 @@ export interface SkillGroup {
   items: string[];
 }
 
-// Only tools with code to point at: the backends, frontends and tests of TND,
+// Only tools with code to point at: the backends, frontends and tests of Scamuraii, TND,
 // DataSentry, FlowCast and CampusSignal, and this portfolio's own source.
 export const skills: SkillGroup[] = [
   { name: 'Languages', items: ['Python', 'JavaScript', 'TypeScript', 'HTML', 'CSS'] },
@@ -79,6 +82,8 @@ export const skills: SkillGroup[] = [
       'Local LLM inference with Ollama',
       'Structured JSON output from LLMs, validated before use',
       'Claim extraction and evidence classification with LLMs',
+      'Voice agents with tool calls (Hey Koala, Sarvam speech)',
+      'Claude through OpenRouter, with fallbacks when a provider fails',
     ],
   },
   {
@@ -108,11 +113,13 @@ export const skills: SkillGroup[] = [
       'SQLAlchemy',
       'Alembic',
       'Multi-tenant isolation and server-side sessions',
+      'Supabase (Postgres, Auth, row-level security)',
+      'HMAC-signed webhooks',
     ],
   },
   {
     name: 'Frontend',
-    items: ['React', 'Vite', 'TanStack Query', 'React Router', 'Tailwind CSS', 'Leaflet', 'Vanilla JavaScript', 'Responsive CSS'],
+    items: ['React', 'Next.js', 'Vite', 'TanStack Query', 'React Router', 'Tailwind CSS', 'Leaflet', 'Vanilla JavaScript', 'Responsive CSS'],
   },
   {
     name: 'Testing and tooling',
