@@ -1,26 +1,32 @@
 ---
 name: Lloyd Dsouza — portfolio
-description: Linen & clay. A printed engineering report at night and on linen; one fired-clay accent, one ink that spreads, nothing that glows.
+description: Signal. A night-black instrument panel and a printed spec sheet by day; one electric-blue accent, one colour per project, ink that spreads, a glow that stays quiet.
 colors:
-  night-ground: "#121311"
-  night-sheet: "#1a1b18"
-  night-sheet-raised: "#23241f"
-  bone-ink: "#ebe4d6"
-  bone-ink-muted: "#aaa395"
-  bone-ink-faint: "#8e887c"
-  night-hairline: "#2a2b26"
-  night-hairline-strong: "#43443c"
-  clay: "#c9896a"
-  clay-text: "#d79b7d"
-  moss: "#a2ab88"
-  linen-ground: "#ece7dc"
-  linen-sheet: "#f6f2e9"
-  brown-ink: "#1e1c18"
-  brown-ink-muted: "#56514a"
-  brown-ink-faint: "#68625a"
-  sienna: "#94452c"
-  sienna-text: "#86402a"
-  moss-deep: "#56633f"
+  night-ground: "#0a0b0e"
+  night-sheet: "#111318"
+  night-sheet-raised: "#181b22"
+  night-ink: "#eceef3"
+  night-ink-muted: "#a5aab7"
+  night-ink-faint: "#868c9a"
+  night-hairline: "#1d2029"
+  night-hairline-strong: "#343946"
+  signal-blue: "#8b97ff"
+  signal-blue-text: "#a5aeff"
+  acid-lime: "#c6f36d"
+  project-cyan: "#62dcec"
+  project-lime: "#c6f36d"
+  project-blue: "#7da0ff"
+  project-violet: "#b79dff"
+  project-amber: "#ffb454"
+  project-rose: "#ff92bd"
+  paper-ground: "#f1f1ec"
+  paper-sheet: "#fafaf6"
+  paper-ink: "#0e1016"
+  paper-ink-muted: "#464b57"
+  paper-ink-faint: "#5a5f6b"
+  print-blue: "#3141d4"
+  print-blue-text: "#2b39c0"
+  print-moss: "#3f6b00"
 typography:
   display:
     fontFamily: "'Archivo Variable', Archivo, system-ui, sans-serif"
@@ -72,17 +78,17 @@ spacing:
   "9": "clamp(4.5rem, 3rem + 6vw, 8rem)"
 components:
   button-primary:
-    backgroundColor: "{colors.clay}"
+    backgroundColor: "{colors.signal-blue}"
     textColor: "{colors.night-ground}"
     rounded: "{rounded.hair}"
     padding: "0 1.25rem"
     height: "2.875rem"
   button-primary-hover:
-    backgroundColor: "{colors.clay-text}"
+    backgroundColor: "{colors.signal-blue-text}"
     textColor: "{colors.night-ground}"
   button-secondary:
     backgroundColor: "transparent"
-    textColor: "{colors.bone-ink}"
+    textColor: "{colors.night-ink}"
     rounded: "{rounded.hair}"
     padding: "0 1.25rem"
     height: "2.875rem"
@@ -90,43 +96,40 @@ components:
     backgroundColor: "{colors.night-sheet}"
   stage-block:
     backgroundColor: "{colors.night-sheet}"
-    textColor: "{colors.bone-ink}"
+    textColor: "{colors.night-ink}"
     rounded: "{rounded.hair}"
   stage-block-selected:
     backgroundColor: "{colors.night-sheet}"
-    textColor: "{colors.bone-ink}"
+    textColor: "{colors.night-ink}"
 ---
 
 # Design System: Lloyd Dsouza — portfolio
 
 ## Overview
 
-**Creative North Star: "Ink"** (redesign, 2026-12-10)
+**Creative North Star: "Signal"** (owner brief "Portfolio Overdrive", 2026-12-11; replaces "Ink" / "Linen & clay")
 
-The site's one idea is ink: the theme switch bleeds it across the screen, the hero is a live plume of it, and the page reads like a printed engineering report. Night is a warm olive-black with bone type; day is unbleached linen with ink-brown type. One fired-clay accent (burnt sienna on linen) marks the primary action, focus and the figures that carry a project; a quiet moss marks status. Nothing glows: emphasis comes from tone, weight and scale, never saturation.
+The site reads as an instrument: a near-black panel at night, a printed spec sheet by day. One electric-blue accent carries focus and the primary action; each project has its own signal colour (TND cyan, DataSentry lime, FlowCast blue, CampusSignal violet, Scamuraii amber, Inkshift rose) that tints its chapter, its sigil, its timeline node, its explorer card and, on its case study, the whole page's accent. The ink theme switch stays the site's signature.
 
-The home page is a sequence: a full-screen hero (the name set huge over a WebGL ink plume the pointer stirs), a typographic project index whose rows preview their screenshot under the pointer, one chapter per project (sticky text beside plates that open from a slit as they scroll in), three rules whose words fill with ink as they reach the reading line, the toolchain, about, a ruled record, and a contact block with the email set as display type. The case studies keep the datasheet structure (ruled tables, the block diagram, the background grid) in the same tokens.
+The home page runs: hero (name, role, the statement "Building intelligence *that shows its work.*", actions, availability, a featured-projects channel strip and a six-burst signal trace) → projects (marquee, a tally of verified figures, an index, one full-bleed stage per project with problem / approach / decisions / stack) → explore (search and filters) → skills (constellation) → journey (timeline) → terminal → résumé → contact.
 
-Rejected by brief: neon, purple/blue AI gradients, glass content panels, decorative blobs, stock photos, fake terminals, rounded card grids, emoji, skill percentages, animation without a purpose.
+Neon is allowed by this brief and kept tasteful: glow (`--bloom`) is a soft halo at night only, never on body text, and switches off entirely on paper, where offset shadows take its place. Still rejected: stock photos, fake data, fake forms, skill percentages, animation without a purpose.
 
 **Key Characteristics:**
-- Huge expanded type (Archivo at 125% width) against vast quiet ground.
-- An italic serif (Instrument Serif) for the one phrase in a line that carries the voice ("shows its work") and for the proof figures.
-- Mono (JetBrains Mono) for small uppercase meta: indices, kickers, captions' figure numbers, statuses.
-- Hairline rules, not cards. Plates (screenshots) are the only framed objects.
-- Clay is rare: proof figures, kickers, the primary pill, focus, hover lines. Moss only for status ("open to internships").
+- Huge expanded type (Archivo at 112–125% width) against vast dark ground.
+- Instrument Serif italic for the one phrase in a line that carries the voice and for proof figures.
+- JetBrains Mono for meta, the terminal, and statuses.
+- Original SVG only: per-project sigils (`Sigil.tsx`; Scamuraii's is a voice line inside a shield), the hero signal trace, the constellation lines.
 
 ## Colors
 
-"Linen & clay" (2026-12-10, replacing "Ink"'s clay orange, which read as neon). Tokens in `src/styles/global.css`. Every text pair meets WCAG AA; ratios below are against the ground.
+"Signal" (2026-12-11). Tokens in `src/styles/global.css`; ratios below are against the ground and all text pairs meet WCAG AA (lowest pair in use: paper lime on the raised sheet, 4.5:1).
 
-- **Night** — ground #121311; sheets #1a1b18 / #23241f; ink #ebe4d6 (14.7:1); muted #aaa395 (7.4:1); faint #8e887c (5.3:1); hairlines #2a2b26 / #43443c; clay #c9896a (6.5:1, with #15110d on it at 6.5:1), clay as text #d79b7d (7.9:1); moss #a2ab88 (7.7:1); hero plume `--ink-field` #3a3a31 (olive smoke) with `--field-accent` #8f6b52 (dusty clay) at its edges.
-- **Linen** — ground #ece7dc; sheets #f6f2e9 / #e2dccf; ink #1e1c18 (13.8:1); muted #56514a (6.4:1); faint #68625a (4.9:1); hairlines #d6cfc1 / #aaa292; sienna #94452c (5.4:1, #fbf7f0 on it at 6.3:1), as text #86402a (6.1:1); moss #56633f (5.2:1); plume #6c604f with #b08a6c edges.
-- Hover edges are a clay hairline over a neutral shadow; there are no coloured glows or blooms.
-- Faded states in scroll animation start fully transparent, never half-faded, so text is either absent or at full contrast; the ink-read words rest at 55% (≥ 3:1 for their large size).
-- `theme-color`: #121311 / #ece7dc. Print and PDF use white paper with #94452c / #86402a.
-
-**The 5% Clay Rule.** Clay marks signal, focus, the proof figure and the one primary action in a group. It never fills a section.
+- **Night** — ground #0a0b0e; sheets #111318 / #181b22; ink #eceef3 (17.0:1); muted #a5aab7 (8.5:1); faint #868c9a (5.8:1); hairlines #1d2029 / #343946; accent #8b97ff (7.5:1, #07080c on it at 7.6:1), as text #a5aeff (9.5:1); status lime #c6f36d (15.4:1). Project signals: cyan #62dcec (12.2:1), lime #c6f36d (15.4:1), blue #7da0ff (7.8:1), violet #b79dff (8.7:1), amber #ffb454 (11.2:1), rose #ff92bd (9.5:1). Hero plume #20254a with #1f7f93 edges.
+- **Paper** — ground #f1f1ec; sheets #fafaf6 / #e6e6df; ink #0e1016 (16.8:1); muted #464b57 (7.7:1); faint #5a5f6b (5.6:1); hairlines #d9d9d1 / #a3a59d; accent #3141d4 (6.5:1, #f7f7ff on it at 6.9:1), as text #2b39c0 (7.6:1); status moss #3f6b00 (5.6:1). Project signals: cyan #00707f (5.1:1), lime #477300 (5.0:1), blue #2f4fd6 (5.8:1), violet #6a43d6 (5.5:1), amber #8a5300 (5.6:1), rose #b42a63 (5.4:1). No glow (`--bloom: 0`).
+- Each project colour has an `-rgb` triple; `[data-hue]` maps it to `--pc` / `--pc-rgb` for any element, and `:root[data-project]` makes it the case study's accent (ink trail included).
+- The projects section's ambient wash (`--amb`, a registered `<color>`) eases to the colour of the stage in view.
+- `theme-color`: #0a0b0e / #f1f1ec. Print and PDF use white paper with #3141d4 / #2b39c0.
 
 ## Typography
 
@@ -137,6 +140,17 @@ Rejected by brief: neon, purple/blue AI gradients, glass content panels, decorat
 - **Meta** JetBrains Mono 0.6875–0.75rem, uppercase, +0.04–0.06em: indices, kickers, statuses, figure numbers, record kinds.
 
 ## Motion
+
+**Per-section motion language (2026-12-11).** No scroll hijacking: everything is scroll-*linked* (`animation-timeline: view()`) or plays once, and all of it is removed with reduced motion or the site switch.
+
+- **Hero** — letters rise into place; the signal trace draws its six bursts (one per project colour) and a pulse runs along it; on leaving, the name sinks back.
+- **Projects** — the ambient wash changes colour stage by stage; each stage's name band wipes across, its number grows, its title unmasks, its proof figure is hand-written, the first plate tilts up from the page and the second rides against the scroll, the spec rows rise.
+- **Explore** — filtering re-flows cards with an in-page View Transition.
+- **Skills** — choosing a field draws lines out from the core and the skills fly out along them, then float.
+- **Journey** — the spine fills in the six project colours as it is read; cards slide in from alternate sides; nodes grow.
+- **Résumé / contact** — the card rises as a sheet; the email grows to full size.
+
+The list below records the motion inherited from earlier rounds; anything not listed above that still applies keeps working the same way.
 
 One language: things rise out of masks, open from slits, and ink floods. Easing is expo-out (`--ease-expo`, cubic-bezier(0.16, 1, 0.3, 1)). Every motion is gated twice: by `prefers-reduced-motion: no-preference`, and by the site's own **Reduce motion** switch (header button on wide screens, a labelled switch in the phone menu, key `m`). The switch sets `data-motion="reduce"` on `<html>` before first paint (saved in localStorage); motion-only CSS is scoped to `:where(:root:not([data-motion='reduce']))` so specificity is unchanged, and scripts read `prefersReducedMotion()` / `useReducedMotion()` from `motionPref.ts` and re-run live when either preference changes. With reduced motion, motion is removed, not shortened.
 

@@ -8,6 +8,7 @@ describe('createKeyReader', () => {
     expect(press('t', 2000)).toEqual({ type: 'theme' });
     expect(press('T', 4000)).toEqual({ type: 'theme' });
     expect(press('m', 5000)).toEqual({ type: 'motion' });
+    expect(press('`', 5500)).toEqual({ type: 'terminal' });
     expect(press('x', 6000)).toBeNull();
   });
 
@@ -42,7 +43,7 @@ describe('createKeyReader', () => {
   });
 
   it('lists every documented shortcut, and keeps the ink one secret', () => {
-    expect(SHORTCUTS.map((s) => s.keys.join(' '))).toEqual(['?', 't', 'm', 'g h', 'g p', 'g e', 'g a', 'g r', 'g c', 'g n']);
+    expect(SHORTCUTS.map((s) => s.keys.join(' '))).toEqual(['?', 't', 'm', '`', 'g h', 'g p', 'g x', 'g s', 'g j', 'g r', 'g c', 'g n']);
   });
 });
 

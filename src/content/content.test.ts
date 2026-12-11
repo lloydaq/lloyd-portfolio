@@ -16,8 +16,11 @@ import {
 } from './site';
 import { projectSummaryText } from './summary';
 import { inkshift, inkshiftNpm, inkshiftRepo, screenshot as inkshiftShot } from './inkshift';
-import { edges, screenshots as tndShots, stages, tnd } from './tnd';
 import { scamuraii, screenshots as scamuraiiShots } from './scamuraii';
+import { edges, screenshots as tndShots, stages, tnd } from './tnd';
+import { projects } from './showcase';
+import { fullProjects } from './resumeFull';
+import { resumeProjects } from './resume';
 
 // Every source file, read raw, so the exclusion and honesty checks cover
 // components and pages as well as content.
@@ -83,7 +86,7 @@ describe('content integrity', () => {
 
   it('has no skill scores or percentages', () => {
     for (const group of skills) {
-      for (const item of group.items) expect(item).not.toMatch(/\d+\s*%|★|\/10/);
+      for (const item of group.items) expect(item.name).not.toMatch(/\d+\s*%|★|\/10/);
     }
   });
 
@@ -131,18 +134,18 @@ describe('content integrity', () => {
 
 describe('project order and summaries', () => {
   it('lists each project once, with the tagline its content file uses', () => {
-    expect(projectOrder.map((p) => p.id)).toEqual(['scamuraii', 'tnd', 'datasentry', 'flowcast', 'campussignal']);
+    expect(projectOrder.map((p) => p.id)).toEqual(['tnd', 'datasentry', 'flowcast', 'campussignal', 'scamuraii']);
     expect(projectOrder.map((p) => p.tagline)).toEqual([
-      scamuraii.tagline,
       tnd.tagline,
       dataSentry.tagline,
       flowCast.tagline,
       campusSignal.tagline,
+      scamuraii.tagline,
     ]);
   });
 
   it('links each case study to the next project, wrapping at the end', () => {
-    expect(projectOrder.map((p) => nextProject(p.id).id)).toEqual(['tnd', 'datasentry', 'flowcast', 'campussignal', 'scamuraii']);
+    expect(projectOrder.map((p) => nextProject(p.id).id)).toEqual(['datasentry', 'flowcast', 'campussignal', 'scamuraii', 'tnd']);
   });
 
   it('builds a plain-text summary with absolute links and no invented fields', () => {
@@ -167,11 +170,37 @@ describe('project order and summaries', () => {
   });
 });
 
+describe('approved projects only (owner, 2026-12-11)', () => {
+  it('showcases exactly the approved projects (Scamuraii added back the same day)', () => {
+    expect(projects.map((p) => p.id)).toEqual(['tnd', 'datasentry', 'flowcast', 'campussignal', 'scamuraii', 'inkshift']);
+    expect(resumeProjects.map((p) => p.id)).toEqual(['scamuraii', 'tnd', 'datasentry', 'flowcast', 'campussignal']);
+    expect(fullProjects.map((p) => p.id)).toContain('scamuraii');
+  });
+
+  it('never mentions an excluded project anywhere in the site', () => {
+    for (const [file, text] of Object.entries(sources)) {
+      if (file.endsWith('.test.ts')) continue;
+      expect(text, file).not.toMatch(/jal\s*setu|focus\s*cut/i);
+    }
+  });
+
+  it('gives each showcased project a distinct colour, and a repository on GitHub', () => {
+    expect(new Set(projects.map((p) => p.hue)).size).toBe(projects.length);
+    for (const p of projects) expect(p.repo).toMatch(/^https:\/\/github\.com\/lloydaq\//);
+  });
+});
+
 describe('Scamuraii', () => {
   it('says the AI keys have expired, and points its video only at a file that exists', () => {
     expect(scamuraii.disclaimer).toMatch(/expired/);
     const videos = Object.keys(import.meta.glob('/public/**/*.{mp4,webm}'));
     if (scamuraii.video) expect(videos).toContain(`/public${scamuraii.video}`);
+  });
+
+  it('says on the home page that the live site plays ready-made calls', () => {
+    const p = projects.find((x) => x.id === 'scamuraii')!;
+    expect(p.demo).toBe(scamuraii.site);
+    expect(p.status).toMatch(/ready-made/);
   });
 });
 

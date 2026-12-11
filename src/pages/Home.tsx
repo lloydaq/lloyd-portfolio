@@ -1,151 +1,31 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import { Count } from '../components/Count';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { InkCursor } from '../components/InkCursor';
 import { InkField } from '../components/InkField';
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, Copy, Download, GitHub, LinkedIn } from '../components/Icons';
+import { ArrowDown, ArrowRight, ArrowUpRight, Check, Copy, Download, GitHub, LinkedIn, Mail } from '../components/Icons';
+import { armLab, openTerminal, useLabReady } from '../components/labReady';
+import { Sigil } from '../components/Sigil';
 import { ThemedShot } from '../components/ThemedShot';
 import { switchTheme } from '../components/themeSwitch';
 import { useActiveSection } from '../components/useActiveSection';
 import { useCopy } from '../components/useCopy';
 import { useFollower, useInkRead, useLocalTime, useMagnetic, useWeightWave } from '../components/motion';
-import { projectSummaryText, type Summary } from '../content/summary';
-import * as cs from '../content/campussignal';
-import * as ds from '../content/datasentry';
-import * as fc from '../content/flowcast';
-import * as ink from '../content/inkshift';
-import * as sc from '../content/scamuraii';
-import {
-  campusSignalPath,
-  campusSignalRepo,
-  caseStudyPath,
-  dataSentryPath,
-  dataSentryRepo,
-  flowCastPath,
-  flowCastRepo,
-  homeSections,
-  profile,
-  scamuraiiPath,
-  scamuraiiRepo,
-  skills,
-  tndRepo,
-  type Screenshot,
-} from '../content/site';
-import { certifications, education, hackathons, leadership, RESUME_FULL_PDF, RESUME_PAGE, RESUME_PDF } from '../content/resume';
-import * as tndContent from '../content/tnd';
+import { certifications, education, RESUME_FULL_PDF, RESUME_PAGE, RESUME_PDF } from '../content/resume';
+import { projects, shortDate, type Project } from '../content/showcase';
+import { availability, caseStudyPath, homeSections, profile } from '../content/site';
+import { projectSummaryText } from '../content/summary';
 
-const { tnd } = tndContent;
+// The interactive sections load in their own chunk (labReady.ts); their headings and
+// anchors are here, so navigation, the outline and deep links work before it arrives.
+const Explorer = lazy(() => import('../lab/Lab').then((m) => ({ default: m.Explorer })));
+const Constellation = lazy(() => import('../lab/Lab').then((m) => ({ default: m.Constellation })));
+const Timeline = lazy(() => import('../lab/Lab').then((m) => ({ default: m.Timeline })));
+const Terminal = lazy(() => import('../lab/Lab').then((m) => ({ default: m.Terminal })));
+
 const sectionIds = homeSections.map((s) => s.id);
-
-interface Chapter extends Summary {
-  id: string;
-  /** The index line: what it is, in a few words. */
-  tagline: string;
-  kicker: string;
-  /** One sentence: what it does, in plain words. */
-  pitch: string;
-  /** One verified figure that carries the project, with what it measures. */
-  proof: { figure: string; label: string };
-  tags: readonly string[];
-  shots: readonly Screenshot[];
-  status: string;
-  demoLabel?: string;
-}
-
-// Every figure below is in the project's content file (checked against its repository)
-// or in resume.ts (supplied by the owner). Nothing is rounded up.
-const chapters: Chapter[] = [
-  {
-    id: 'scamuraii',
-    title: sc.scamuraii.name,
-    tagline: sc.scamuraii.tagline,
-    kicker: 'ForgeX 2026 · team of two',
-    pitch:
-      'Practice scam calls for India’s elderly in Kannada, Hindi and English: an AI caller plays the scam, stops the moment the parent gives in, and coaches them, while the family sees every slip.',
-    proof: { figure: 'Top 10', label: 'at ForgeX 2026, of 25 shortlisted teams' },
-    tags: ['Next.js', 'Voice AI agent', 'Supabase'],
-    shots: [sc.screenshots[0]!, sc.screenshots[1]!],
-    status: 'Deployed',
-    summary: sc.scamuraii.summary,
-    features: sc.features,
-    caseStudy: scamuraiiPath,
-    repo: scamuraiiRepo,
-    demo: sc.scamuraii.site,
-    demoLabel: 'Open the site',
-  },
-  {
-    id: 'tnd',
-    title: tnd.name,
-    tagline: tnd.tagline,
-    kicker: `Applied AI · ${tnd.version}`,
-    pitch: 'Checks each claim in a news article against evidence it retrieves, and says plainly when it cannot tell.',
-    proof: { figure: '159', label: 'pytest tests behind the backend, with a Playwright suite in CI' },
-    tags: ['FastAPI', 'Local LLM (Ollama)', tnd.version],
-    shots: [tndContent.screenshots[0]!, tndContent.screenshots[1]!],
-    status: 'Runs locally',
-    summary: tnd.summary,
-    features: tndContent.features,
-    caseStudy: caseStudyPath,
-    repo: tndRepo,
-  },
-  {
-    id: 'datasentry',
-    title: ds.dataSentry.name,
-    tagline: ds.dataSentry.tagline,
-    kicker: `ML tooling · v${ds.dataSentry.version}`,
-    pitch: 'Finds leakage, label and quality problems in a training dataset, each with its evidence and its limits.',
-    proof: { figure: '20 / 180', label: 'holdout rows it caught copied from training, on its churn sample' },
-    tags: ['pandas', 'scikit-learn', `v${ds.dataSentry.version}`],
-    shots: [ds.screenshots[0]!, ds.screenshots[2] ?? ds.screenshots[1]!],
-    status: 'Runs locally',
-    summary: ds.dataSentry.summary,
-    features: ds.features,
-    caseStudy: dataSentryPath,
-    repo: dataSentryRepo,
-  },
-  {
-    id: 'flowcast',
-    title: fc.flowCast.name,
-    tagline: fc.flowCast.tagline,
-    kicker: 'Forecasting · v1.0.0',
-    pitch: 'Forecasts Los Angeles highway traffic up to an hour ahead and checks every forecast against what happened.',
-    proof: { figure: '2.64 mph', label: 'mean error 15 minutes ahead (DCRNN), 24% below persistence' },
-    tags: ['LightGBM', 'DCRNN (PyTorch)', 'Live demo'],
-    shots: [fc.screenshots[0]!, fc.screenshots[1]!],
-    status: 'Public demo',
-    summary: fc.flowCast.summary,
-    features: fc.features,
-    caseStudy: flowCastPath,
-    repo: flowCastRepo,
-    demo: fc.flowCast.demo,
-  },
-  {
-    id: 'campussignal',
-    title: cs.campusSignal.name,
-    tagline: cs.campusSignal.tagline,
-    kicker: 'Backend · multi-tenant',
-    pitch: 'Many colleges on one platform, with the server making sure none of them can see another’s data.',
-    proof: { figure: 'Isolated', label: 'every request scoped to one college by the server, with tests' },
-    tags: ['FastAPI', 'PostgreSQL', 'Multi-tenant'],
-    shots: [cs.screenshots[0]!, cs.screenshots[1]!],
-    status: 'Demo data',
-    summary: cs.campusSignal.summary,
-    features: cs.features,
-    caseStudy: campusSignalPath,
-    repo: campusSignalRepo,
-  },
-];
-
-const indexRows = [
-  ...chapters.map((c) => ({ id: c.id, name: c.title, tagline: c.tagline, status: c.status, shot: c.shots[0]! })),
-  {
-    id: 'inkshift',
-    name: ink.inkshift.name,
-    tagline: ink.inkshift.tagline,
-    status: `npm v${ink.inkshift.npmVersion}`,
-    shot: ink.screenshot,
-  },
-];
+const pad = (n: number) => String(n).padStart(2, '0');
 
 /** The three rules on the home page; the full table, with where to check each in TND, is in its case study. */
 const principles = [
@@ -153,8 +33,6 @@ const principles = [
   ['Honest about incompleteness.', 'When part of a system fails, the output says what is missing instead of looking complete.'],
   ['Tests before claims.', 'Nothing goes in a README, or on this page, unless the code or a test backs it.'],
 ] as const;
-
-const pad = (n: number) => String(n).padStart(2, '0');
 
 /** A line of display type whose letters rise out of a mask one after another. */
 function Rise({ text, delay = 0 }: { text: string; delay?: number }) {
@@ -176,38 +54,16 @@ function Split({ text }: { text: string }) {
   const words = text.split(' ');
   return (
     <span className="split">
+      {/* The space sits between the masks: inside an inline-block it would collapse. */}
       {words.map((w, i) => (
-        <span key={i} className="split__w" style={{ '--i': i } as CSSProperties}>
-          <span>{w}</span>
+        <Fragment key={i}>
+          <span className="split__w" style={{ '--i': i } as CSSProperties}>
+            <span>{w}</span>
+          </span>
           {i < words.length - 1 ? ' ' : ''}
-        </span>
+        </Fragment>
       ))}
     </span>
-  );
-}
-
-/** Two rows of project names that slide in opposite directions as the page scrolls. */
-function Marquee() {
-  const names = indexRows.map((r) => r.name.replace('Trustworthy News Detector', 'TND'));
-  const row = (outline: boolean) => (
-    <div className={outline ? 'marquee__row marquee__row--outline' : 'marquee__row'}>
-      {[0, 1, 2].map((copy) => (
-        <span key={copy} className="marquee__run">
-          {names.map((n) => (
-            <span key={n} className="marquee__item">
-              {n}
-              <i className="marquee__drop" />
-            </span>
-          ))}
-        </span>
-      ))}
-    </div>
-  );
-  return (
-    <div className="marquee" aria-hidden="true">
-      {row(false)}
-      {row(true)}
-    </div>
   );
 }
 
@@ -226,6 +82,69 @@ function InkWords({ text }: { text: string }) {
   );
 }
 
+/** Two rows of project names that run in opposite directions, each in its project's colour. */
+function Marquee() {
+  const row = (outline: boolean) => (
+    <div className={outline ? 'marquee__row marquee__row--outline' : 'marquee__row'}>
+      {[0, 1, 2].map((copy) => (
+        <span key={copy} className="marquee__run">
+          {projects.map((p) => (
+            <span key={p.id} className="marquee__item" data-hue={p.hue}>
+              {p.short}
+              <Sigil id={p.id} className="marquee__sigil" />
+            </span>
+          ))}
+        </span>
+      ))}
+    </div>
+  );
+  return (
+    <div className="marquee" aria-hidden="true">
+      {row(false)}
+      {row(true)}
+    </div>
+  );
+}
+
+/**
+ * The hero's signal: a flat line with one burst per project, in its colour. Pointing at a
+ * project in the hero lights its burst. Drawn in at load, then a faint pulse runs along it.
+ */
+function SignalTrace() {
+  const bursts = [
+    'M110 80 l14 -30 l12 58 l12 -74 l14 82 l12 -50 l10 14',
+    'M340 80 l10 -14 l10 26 l12 -46 l10 52 l12 -30 l10 12',
+    'M570 80 l14 -40 l14 70 l12 -58 l14 44 l12 -16',
+    'M800 80 l10 -22 l12 36 l12 -52 l12 64 l12 -40 l10 14',
+    'M1030 80 l8 -18 l10 44 l10 -66 l12 70 l10 -38 l10 8',
+    'M1260 80 l12 -34 l12 50 l12 -24 l14 18',
+  ];
+  return (
+    <svg className="trace" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path className="trace__base" d="M0 80 H1440" />
+      {bursts.map((d, i) => (
+        <path key={i} className="trace__burst" data-hue={projects[i]!.hue} d={d} pathLength={1} style={{ '--i': i } as CSSProperties} />
+      ))}
+      <path className="trace__pulse" d="M0 80 H1440" pathLength={1} />
+    </svg>
+  );
+}
+
+function Availability({ compact = false }: { compact?: boolean }) {
+  const asOf = shortDate(availability.asOf);
+  return (
+    <p className={compact ? 'status status--compact' : 'status'}>
+      <span className="status__dot" data-open={availability.open} aria-hidden="true" />
+      <span className="status__label">{availability.open ? availability.label : 'Not looking right now'}</span>
+      {!compact && (
+        <span className="status__detail">
+          {availability.detail}. {availability.where}. <span className="status__asof">Set by hand, last confirmed {asOf}.</span>
+        </span>
+      )}
+    </p>
+  );
+}
+
 function CopyEmail() {
   const [state, copy] = useCopy();
   return (
@@ -241,6 +160,13 @@ function CopyEmail() {
   );
 }
 
+/** A section's interactive body: a reserved space until the chunk is in, then the real thing. */
+function LabSlot({ children, height }: { children: ReactNode; height: string }) {
+  const ready = useLabReady();
+  const hold = <div className="lab-wait" style={{ minHeight: height }} aria-hidden="true" />;
+  return ready ? <Suspense fallback={hold}>{children}</Suspense> : hold;
+}
+
 function ProjectIndex() {
   const area = useRef<HTMLOListElement>(null);
   const follower = useFollower(area);
@@ -249,15 +175,18 @@ function ProjectIndex() {
   return (
     <div className="pindex">
       <ol className="pindex__list" ref={area} onPointerEnter={(e) => e.pointerType === 'mouse' && setArmed(true)}>
-        {indexRows.map((row, i) => (
-          <li key={row.id} className="pindex__row" style={{ '--n': i } as CSSProperties}>
-            <a className="pindex__link" href={`#${row.id}`} data-preview={i}>
+        {projects.map((p, i) => (
+          <li key={p.id} className="pindex__row" data-hue={p.hue} style={{ '--n': i } as CSSProperties}>
+            <a className="pindex__link" href={`#${p.id}`} data-preview={i}>
               <span className="pindex__num" aria-hidden="true">
                 {pad(i + 1)}
               </span>
-              <span className="pindex__name">{row.name}</span>
-              <span className="pindex__tagline">{row.tagline}</span>
-              <span className="pindex__status">{row.status}</span>
+              <span className="pindex__name">
+                <Sigil id={p.id} className="pindex__sigil" />
+                {p.title}
+              </span>
+              <span className="pindex__tagline">{p.tagline}</span>
+              <span className="pindex__status">{p.status}</span>
               <ArrowDown />
             </a>
           </li>
@@ -267,9 +196,9 @@ function ProjectIndex() {
       <div className="pindex__follower" ref={follower} aria-hidden="true">
         <div className="pindex__stack">
           {armed &&
-            indexRows.map((row, i) => (
-              <div key={row.id} className="pindex__card" data-card={i}>
-                <ThemedShot shot={row.shot} sizes="360px" loading="eager" />
+            projects.map((p, i) => (
+              <div key={p.id} className="pindex__card" data-card={i} data-hue={p.hue}>
+                <ThemedShot shot={p.shots[0]!} sizes="360px" loading="eager" />
               </div>
             ))}
         </div>
@@ -278,153 +207,185 @@ function ProjectIndex() {
   );
 }
 
-function ChapterView({ chapter, index }: { chapter: Chapter; index: number }) {
-  const { id, title, kicker, pitch, proof, tags, shots, caseStudy, repo, demo, demoLabel = 'Live demo' } = chapter;
+/** One project, on a stage of its own colour, introduced by its name running across the page. */
+function Stage({ project, index }: { project: Project; index: number }) {
+  const { id, title, subtitle, kicker, pitch, proof, shots, caseStudy, repo, demo, demoLabel, npm, problem, approach, decisions, tech } = project;
   const titleId = `${id}-title`;
+  const hasCase = caseStudy.startsWith('/work/');
   const [state, copy] = useCopy();
+  const tryIt = (event: MouseEvent<HTMLButtonElement>) =>
+    switchTheme(event.currentTarget, event.detail === 0 ? undefined : { x: event.clientX, y: event.clientY });
+
   return (
-    <article className={index % 2 ? 'chapter chapter--flip' : 'chapter'} id={id} aria-labelledby={titleId}>
-      <div className="chapter__text">
-        <div className="chapter__sticky">
-          <p className="chapter__num" aria-hidden="true">
-            <span>{pad(index + 1)}</span>
-            <span className="chapter__of">/ {pad(indexRows.length)}</span>
+    <article className="stage" id={id} data-hue={project.hue} aria-labelledby={titleId}>
+      <div className="stage__band" aria-hidden="true">
+        <span className="stage__band-run">
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i}>
+              {subtitle ?? title}
+              <Sigil id={id} className="stage__band-sigil" />
+            </span>
+          ))}
+        </span>
+      </div>
+      <div className="container stage__grid">
+        <header className="stage__head">
+          <p className="stage__num">
+            <span aria-hidden="true">{pad(index + 1)}</span>
+            <span className="stage__of" aria-hidden="true">
+              / {pad(projects.length)}
+            </span>
+            <span className="stage__status">{project.status}</span>
           </p>
-          <p className="chapter__kicker">{kicker}</p>
+          <p className="stage__kicker">
+            <Sigil id={id} className="stage__sigil" />
+            {kicker}
+          </p>
           {/* Morphs into the case study's headline when its case study is opened (titleMorph.ts). */}
-          <h3 id={titleId} className="chapter__title" data-morph={`title-${id}`} data-morph-href={caseStudy}>
+          <h3
+            id={titleId}
+            className="stage__title"
+            {...(hasCase ? { 'data-morph': `title-${id}`, 'data-morph-href': caseStudy } : {})}
+          >
             {title}
           </h3>
-          <p className="chapter__pitch">{pitch}</p>
+          {subtitle && <p className="stage__subtitle">{subtitle}</p>}
+          <p className="stage__pitch">{pitch}</p>
           <p className="proof">
-            <span className="proof__figure">{proof.figure}</span>
+            <span className="proof__figure">
+              <Count text={proof.figure} />
+            </span>
             <span className="proof__label">{proof.label}</span>
           </p>
-          <ul className="tags" aria-label="Key facts">
-            {tags.map((tag) => (
-              <li key={tag}>{tag}</li>
-            ))}
-          </ul>
-          <div className="chapter__actions">
-            <a className="button button--primary" href={caseStudy} aria-label={`Read the case study: ${title}`} data-magnetic="0.2">
-              Case study <ArrowRight />
-            </a>
+          <div className="stage__actions">
+            {hasCase ? (
+              <a className="button button--primary" href={caseStudy} aria-label={`Read the case study: ${title}`} data-magnetic="0.2">
+                Case study <ArrowRight />
+              </a>
+            ) : (
+              <button
+                type="button"
+                className="button button--primary"
+                onClick={tryIt}
+                aria-label="Try it: switch the theme with Inkshift's ink"
+                data-magnetic="0.25"
+              >
+                Try it
+              </button>
+            )}
             <a className="button" href={repo} rel="noopener" aria-label={`View code: ${title}`}>
               <GitHub /> Code
             </a>
             {demo && (
-              <a
-                className="button"
-                href={demo}
-                rel="noopener"
-                aria-label={demoLabel === 'Live demo' ? `Open the live demo: ${title}` : `${demoLabel}: ${title}`}
-              >
-                {demoLabel === 'Live demo' ? 'Demo' : 'Site'} <ArrowUpRight />
+              <a className="button" href={demo} rel="noopener" aria-label={`Open the live ${demoLabel ? 'site' : 'demo'}: ${title}`}>
+                {demoLabel ?? 'Demo'} <ArrowUpRight />
               </a>
             )}
-            <button
-              type="button"
-              className="icon-button chapter__copy"
-              onClick={() => copy(projectSummaryText(chapter, window.location.origin))}
-              aria-label={`Copy summary: ${title}`}
-              title="Copy a text summary"
-            >
-              {state === 'copied' ? <Check /> : <Copy />}
-            </button>
+            {npm && (
+              <a className="button" href={npm} rel="noopener" aria-label={`Open on npm: ${title}`}>
+                npm <ArrowUpRight />
+              </a>
+            )}
+            {hasCase && (
+              <button
+                type="button"
+                className="icon-button stage__copy"
+                onClick={() => copy(projectSummaryText(project, window.location.origin))}
+                aria-label={`Copy summary: ${title}`}
+                title="Copy a text summary"
+              >
+                {state === 'copied' ? <Check /> : <Copy />}
+              </button>
+            )}
           </div>
           <span className="project__copy-status" role="status">
             {state === 'copied' && `Summary of ${title} copied.`}
             {state === 'failed' && 'Copy failed. Open the case study to select the text instead.'}
           </span>
+        </header>
+
+        <div className={shots.length > 1 ? 'stage__media' : 'stage__media stage__media--single'}>
+          {shots.map((shot, i) => (
+            <figure key={shot.dark} className={i === 0 ? 'plate' : 'plate plate--second'}>
+              {hasCase ? (
+                // A shortcut for the pointer; keyboard and screen readers use "Case study" above.
+                <a className="plate__frame project__shot" href={caseStudy} tabIndex={-1} aria-hidden="true" data-cursor="Open">
+                  <ThemedShot shot={shot} sizes="(min-width: 64rem) 52vw, 94vw" />
+                </a>
+              ) : (
+                <div className="plate__frame project__shot">
+                  <ThemedShot shot={shot} sizes="(min-width: 64rem) 52vw, 94vw" />
+                </div>
+              )}
+              <figcaption>
+                <span aria-hidden="true">
+                  Fig. {index + 1}.{i + 1}
+                </span>{' '}
+                {shot.caption}
+              </figcaption>
+            </figure>
+          ))}
         </div>
-      </div>
-      <div className="chapter__media">
-        {shots.map((shot, i) => (
-          <figure key={shot.dark} className={i === 0 ? 'plate' : 'plate plate--second'}>
-            {/* A shortcut for the pointer; keyboard and screen readers use "Case study" above. */}
-            <a className="plate__frame project__shot" href={caseStudy} tabIndex={-1} aria-hidden="true" data-cursor="Open">
-              <ThemedShot shot={shot} sizes="(min-width: 64rem) 56vw, 94vw" />
-            </a>
-            <figcaption>
-              <span aria-hidden="true">
-                Fig. {index + 1}.{i + 1}
-              </span>{' '}
-              {shot.caption}
-            </figcaption>
-          </figure>
-        ))}
+
+        <dl className="stage__spec">
+          <div className="spec">
+            <dt>Problem</dt>
+            <dd>{problem}</dd>
+          </div>
+          <div className="spec">
+            <dt>Approach</dt>
+            <dd>{approach}</dd>
+          </div>
+          <div className="spec">
+            <dt>Decisions</dt>
+            <dd>
+              <ul className="spec__list">
+                {decisions.map((d) => (
+                  <li key={d}>{d}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+          <div className="spec">
+            <dt>Stack</dt>
+            <dd>
+              <ul className="chips">
+                {tech.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        </dl>
       </div>
     </article>
   );
 }
 
-// The open-source library behind this site's theme switch. "Try it" plays the real thing.
-function InkshiftChapter() {
-  const { inkshift, inkshiftRepo, inkshiftNpm, screenshot } = ink;
-  const index = chapters.length;
-  const tryIt = (event: MouseEvent<HTMLButtonElement>) =>
-    switchTheme(event.currentTarget, event.detail === 0 ? undefined : { x: event.clientX, y: event.clientY });
-  return (
-    <article className="chapter chapter--ink" id="inkshift" aria-labelledby="inkshift-title">
-      <div className="chapter__text">
-        <div className="chapter__sticky">
-          <p className="chapter__num" aria-hidden="true">
-            <span>{pad(index + 1)}</span>
-            <span className="chapter__of">/ {pad(indexRows.length)}</span>
-          </p>
-          <p className="chapter__kicker">Open source · npm</p>
-          <h3 id="inkshift-title" className="chapter__title">
-            {inkshift.name}
-          </h3>
-          <p className="chapter__pitch">
-            The ink that switched this page between night and paper, published as a library: it bleeds from the exact point you
-            press, and a second press pulls it back.
-          </p>
-          <p className="proof">
-            <span className="proof__figure">≈6 kB</span>
-            <span className="proof__label">gzipped, with no runtime dependencies</span>
-          </p>
-          <ul className="tags" aria-label="Key facts">
-            <li>npm v{inkshift.npmVersion}</li>
-            <li>React + vanilla JS</li>
-            <li>MIT</li>
-          </ul>
-          <div className="chapter__actions">
-            <button
-              type="button"
-              className="button button--primary"
-              onClick={tryIt}
-              aria-label="Try it: switch the theme with Inkshift's ink"
-              data-magnetic="0.25"
-            >
-              Try it
-            </button>
-            <a className="button" href={inkshiftRepo} rel="noopener" aria-label={`View code: ${inkshift.name}`}>
-              <GitHub /> Code
-            </a>
-            <a className="button" href={inkshiftNpm} rel="noopener" aria-label={`Open on npm: ${inkshift.name}`}>
-              npm <ArrowUpRight />
-            </a>
-          </div>
-        </div>
-      </div>
-      <div className="chapter__media">
-        <figure className="plate">
-          <div className="plate__frame project__shot">
-            <ThemedShot shot={screenshot} sizes="(min-width: 64rem) 56vw, 94vw" />
-          </div>
-          <figcaption>
-            <span aria-hidden="true">Fig. {index + 1}.1</span> {screenshot.caption}
-          </figcaption>
-        </figure>
-      </div>
-    </article>
-  );
+/** Tints the work section with the colour of the project in view (a registered --amb, so it fades). */
+function useAmbient(root: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const host = root.current;
+    if (!host || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const hue = (entry.target as HTMLElement).dataset.hue;
+          host.style.setProperty('--amb', hue ? `var(--c-${hue})` : 'var(--accent)');
+        }
+      },
+      { rootMargin: '-45% 0px -45% 0px' },
+    );
+    host.querySelectorAll('[data-ambient]').forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [root]);
 }
 
 export function Home() {
   const active = useActiveSection(sectionIds);
   const page = useRef<HTMLElement>(null);
+  const work = useRef<HTMLElement>(null);
   const time = useLocalTime();
   const nameRef = useRef<HTMLHeadingElement>(null);
   const rulesRef = useRef<HTMLOListElement>(null);
@@ -439,9 +400,11 @@ export function Home() {
     query.addEventListener('change', sync);
     return () => query.removeEventListener('change', sync);
   }, []);
+  useEffect(() => armLab(), []);
   useMagnetic(page);
   useWeightWave(nameRef, '.rise__ch');
   useInkRead(page);
+  useAmbient(work);
 
   // The page is rendered by script, after the browser's own jump to a #fragment, so a link
   // such as /#flowcast (each case study's back link) would land at the top. Jump once on load,
@@ -451,16 +414,8 @@ export function Home() {
     if (id) document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' });
   }, []);
 
-  const record = [
-    { kind: 'Education', what: education[0]!.school.replace(/ \(MITE\)$/, ''), detail: `BE, AI & ML · ${education[0]!.detail}` },
-    ...hackathons.map((h) => ({ kind: 'Hackathon', what: h.title, detail: h.context })),
-    { kind: 'Organiser', what: leadership[0]!.title, detail: `${leadership[0]!.role} · technical and media team` },
-    {
-      kind: 'Certificate',
-      what: certifications[0]!.name,
-      detail: `${certifications[0]!.issuer} · ${certifications[0]!.detail} · ${certifications[0]!.when.split(',')[0]}`,
-    },
-  ];
+  const mite = education[0]!;
+  const nptel = certifications[0]!;
 
   return (
     <>
@@ -475,10 +430,7 @@ export function Home() {
             <div className="hero__meta" aria-label="At a glance">
               <span>{profile.role}</span>
               <span>MITE · Karkala, India{time && <span className="hero__time"> · {time} IST</span>}</span>
-              <span className="hero__open">
-                <span className="hero__open-dot" aria-hidden="true" />
-                Open to internships
-              </span>
+              <Availability compact />
             </div>
 
             <h1 id="hero-name" className="hero__name" aria-label={profile.name} ref={nameRef}>
@@ -489,13 +441,13 @@ export function Home() {
             </h1>
 
             <div className="hero__foot">
-              <p className="hero__statement">
-                I build AI software that <em>shows its&nbsp;work</em>.
-              </p>
-              <div className="hero__aside">
+              <div className="hero__lead">
+                <p className="hero__statement">
+                  Building intelligence <em>that shows its&nbsp;work.</em>
+                </p>
                 <p className="hero__desc">
-                  AI/ML engineering student. Applied AI and backend systems that say plainly what they found, and what they could
-                  not check.
+                  AI/ML engineering student. I build applied AI, ML tooling and backends that say plainly what they found, and
+                  what they could not check.
                 </p>
                 <p className="hero__seeking">
                   <strong>{profile.lookingFor}.</strong> {profile.workWhere}.
@@ -505,45 +457,117 @@ export function Home() {
                     Explore projects <ArrowDown />
                   </a>
                   <a className="button" href={profile.github} rel="me noopener">
-                    <GitHub /> View GitHub
+                    <GitHub /> GitHub
+                  </a>
+                  <a className="button" href={profile.linkedin} rel="me noopener">
+                    <LinkedIn /> LinkedIn
                   </a>
                   <a className="button button--text" href="#contact">
                     Contact me
                   </a>
                 </div>
               </div>
+              <nav className="channels" aria-label="Featured projects">
+                <p className="channels__label" aria-hidden="true">
+                  Six signals
+                </p>
+                <ol className="channels__list">
+                  {projects.map((p, i) => (
+                    <li key={p.id} style={{ '--i': i } as CSSProperties}>
+                      <a className="channel" href={`#${p.id}`} data-hue={p.hue}>
+                        <span className="channel__num" aria-hidden="true">
+                          {pad(i + 1)}
+                        </span>
+                        <Sigil id={p.id} className="channel__sigil" />
+                        <span className="channel__name">{p.title}</span>
+                        <span className="channel__tag">{p.category}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+                <button type="button" className="channels__terminal" onClick={openTerminal}>
+                  <span aria-hidden="true" className="kbd">
+                    `
+                  </span>
+                  Open the terminal
+                </button>
+              </nav>
             </div>
           </div>
+          <SignalTrace />
           <p className="hero__hint" aria-hidden="true">
             Move to stir the ink · click to drop some
           </p>
         </section>
 
         {/* ---------- Work ---------- */}
-        <section className="section work" id="projects" aria-labelledby="projects-title">
+        <section className="section work" id="projects" aria-labelledby="projects-title" ref={work}>
+          <div className="ambient" aria-hidden="true" />
           <Marquee />
-          <div className="container">
+          <div className="container" data-ambient>
             <div className="section__head">
               <h2 id="projects-title" className="section__title">
                 <Split text="Projects" />
               </h2>
               <p className="section__lede">
-                Five systems built end to end, the newest from a hackathon, and one open-source library. Each opens into a case
-                study with the architecture, the decisions and the limits.
+                Five applications built end to end (one of them at a hackathon, in a team of two) and one open-source library.
+                Each has its own colour on this page, and each application opens into a case study with the architecture, the
+                decisions and the limits.
               </p>
             </div>
+            <ul className="tally" aria-label="In numbers">
+              <li>
+                <span className="tally__n">
+                  <Count text="5" />
+                </span>
+                <span className="tally__l">applications built end to end</span>
+              </li>
+              <li>
+                <span className="tally__n">
+                  <Count text="1" />
+                </span>
+                <span className="tally__l">open-source library on npm</span>
+              </li>
+              <li>
+                <span className="tally__n">
+                  <Count text="159" />
+                </span>
+                <span className="tally__l">backend tests in TND alone</span>
+              </li>
+              <li>
+                <span className="tally__n">
+                  <Count text="207" />
+                </span>
+                <span className="tally__l">road sensors FlowCast forecasts</span>
+              </li>
+            </ul>
             <ProjectIndex />
           </div>
-
-          <div className="container chapters">
-            {chapters.map((c, i) => (
-              <ChapterView key={c.id} chapter={c} index={i} />
+          <div className="stages">
+            {projects.map((p, i) => (
+              <div key={p.id} data-ambient data-hue={p.hue} className="stage-wrap">
+                <Stage project={p} index={i} />
+              </div>
             ))}
-            <InkshiftChapter />
           </div>
         </section>
 
-        {/* ---------- How I work ---------- */}
+        {/* ---------- Explore ---------- */}
+        <section className="section explore" id="explore" aria-labelledby="explore-title">
+          <div className="container">
+            <div className="section__head">
+              <h2 id="explore-title" className="section__title">
+                <Split text="Explore" />
+              </h2>
+              <p className="section__lede">Search the six projects, or filter them by technology, category or kind.</p>
+            </div>
+            <LabSlot height="34rem">
+              <Explorer />
+            </LabSlot>
+          </div>
+        </section>
+
+        {/* ---------- How I work, and the skills ---------- */}
         <section className="section principles-home" id="engineering" aria-labelledby="engineering-title">
           <div className="container">
             <div className="section__head">
@@ -558,46 +582,42 @@ export function Home() {
           {/* Pinned on wide screens: scrolling down slides the three rules sideways. */}
           <div className="hs">
             <div className="hs__sticky">
-            <ol className="rules hs__track" ref={rulesRef} aria-label="Three rules">
-              {principles.map(([name, line], i) => (
-                <li key={name} className="rule" data-ink-read>
-                  <span className="rule__num" aria-hidden="true">
-                    {pad(i + 1)}
-                  </span>
-                  <h3 className="rule__name">
-                    <InkWords text={name} />
-                  </h3>
-                  <p className="rule__line">{line}</p>
-                </li>
-              ))}
-            </ol>
+              <ol className="rules hs__track" ref={rulesRef} aria-label="Three rules">
+                {principles.map(([name, line], i) => (
+                  <li key={name} className="rule" data-ink-read>
+                    <span className="rule__num" aria-hidden="true">
+                      {pad(i + 1)}
+                    </span>
+                    <h3 className="rule__name">
+                      <InkWords text={name} />
+                    </h3>
+                    <p className="rule__line">{line}</p>
+                  </li>
+                ))}
+              </ol>
               <div className="hs__bar" aria-hidden="true" />
             </div>
           </div>
-          <div className="container">
-            <div className="toolchain">
-              <h3 className="sub-title">Toolchain</h3>
-              <p className="toolchain__note">Only tools with code to point at, in the projects above.</p>
-              <dl className="toolchain__grid">
-                {skills.map((group) => (
-                  <div key={group.name} className="toolchain__group">
-                    <dt>{group.name}</dt>
-                    {group.items.map((item) => (
-                      <dd key={item}>{item}</dd>
-                    ))}
-                  </div>
-                ))}
-              </dl>
+          <div className="container skills">
+            <div className="skills__head">
+              <h3 className="sub-title">Skills constellation</h3>
+              <p className="skills__note">
+                Pick a field, then a skill, to see which projects use it. Only skills with code to point at, plus the languages on
+                the résumé.
+              </p>
             </div>
+            <LabSlot height="40rem">
+              <Constellation />
+            </LabSlot>
           </div>
         </section>
 
-        {/* ---------- About and record ---------- */}
-        <section className="section" id="about" aria-labelledby="about-title">
+        {/* ---------- About and journey ---------- */}
+        <section className="section journey" id="about" aria-labelledby="about-title">
           <div className="container about">
             <div className="about__lead">
               <h2 id="about-title" className="section__title">
-                <Split text="About" />
+                <Split text="Journey" />
               </h2>
               <p className="about__big" data-ink-read>
                 <InkWords text="Not just a model: the input handling, the checks around it, and the interface that explains what it found." />
@@ -609,41 +629,77 @@ export function Home() {
                 applications.
               </p>
               <p>
-                Across Scamuraii, TND, DataSentry, FlowCast and CampusSignal the habit is the same: measure honestly, say where a
-                result stops, and test it before claiming it.
+                Across TND, DataSentry, FlowCast, CampusSignal and Scamuraii the habit is the same: measure honestly, say where a result stops,
+                and test it before claiming it.
               </p>
             </div>
+          </div>
+          <div className="container">
+            <LabSlot height="60rem">
+              <Timeline />
+            </LabSlot>
+          </div>
+        </section>
+
+        {/* ---------- Terminal ---------- */}
+        <section className="section terminal-section" id="terminal" aria-labelledby="terminal-title">
+          <div className="container">
+            <div className="section__head">
+              <h2 id="terminal-title" className="section__title">
+                <Split text="Terminal" />
+              </h2>
+              <p className="section__lede">
+                The same portfolio, for the keyboard. Type <code>help</code> to start; press <kbd>`</kbd> anywhere on the site to come
+                back here.
+              </p>
+            </div>
+            <LabSlot height="30rem">
+              <Terminal />
+            </LabSlot>
           </div>
         </section>
 
         {/* ---------- Résumé ---------- */}
-        <section className="section" id="resume" aria-labelledby="resume-title">
-          <div className="container">
-            <div className="section__head">
+        <section className="section resume-home" id="resume" aria-labelledby="resume-title">
+          <div className="container resume-home__grid">
+            <div>
               <h2 id="resume-title" className="section__title">
                 <Split text="Résumé" />
               </h2>
-              <p className="section__lede">The record so far. The résumé has the rest, on one page or in full.</p>
+              <p className="section__lede">On one page, in full, or as a page you can read here.</p>
             </div>
-            <ul className="record">
-              {record.map((r) => (
-                <li key={r.what} className="record__row">
-                  <span className="record__kind">{r.kind}</span>
-                  <span className="record__what">{r.what}</span>
-                  <span className="record__detail">{r.detail}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="actions resume__actions">
-              <a className="button button--primary" href={RESUME_PDF} download="Lloyd-Dsouza-Resume.pdf">
-                <Download /> Download résumé (PDF)
-              </a>
-              <a className="button" href={RESUME_FULL_PDF} download="Lloyd-Dsouza-Resume-Detailed.pdf">
-                <Download /> Detailed résumé (PDF)
-              </a>
-              <a className="button" href={RESUME_PAGE}>
-                View the full résumé <ArrowUpRight />
-              </a>
+            <div className="resume-card">
+              <dl className="resume-card__facts">
+                <div>
+                  <dt>Studying</dt>
+                  <dd>BE, AI &amp; ML · MITE</dd>
+                </div>
+                <div>
+                  <dt>CGPA</dt>
+                  <dd>{mite.detail.split(' · ')[0]!.replace('CGPA ', '')}</dd>
+                </div>
+                <div>
+                  <dt>Graduating</dt>
+                  <dd>{mite.detail.split(' · ')[1]!.replace('expected graduation ', '')} (expected)</dd>
+                </div>
+                <div>
+                  <dt>Certificate</dt>
+                  <dd>
+                    {nptel.name} · {nptel.detail}
+                  </dd>
+                </div>
+              </dl>
+              <div className="actions resume__actions">
+                <a className="button button--primary" href={RESUME_PDF} download="Lloyd-Dsouza-Resume.pdf">
+                  <Download /> Download résumé (PDF)
+                </a>
+                <a className="button" href={RESUME_FULL_PDF} download="Lloyd-Dsouza-Resume-Detailed.pdf">
+                  <Download /> Detailed résumé (PDF)
+                </a>
+                <a className="button" href={RESUME_PAGE}>
+                  View the full résumé <ArrowUpRight />
+                </a>
+              </div>
             </div>
           </div>
         </section>
@@ -663,22 +719,34 @@ export function Home() {
               </a>
               <CopyEmail />
             </div>
-            <ul className="contact__list">
-              <li className="contact__row">
-                <GitHub />
-                <span className="contact__kind">GitHub</span>
-                <a className="contact__link" href={profile.github} rel="me noopener">
-                  github.com/lloydaq
-                </a>
-              </li>
-              <li className="contact__row">
-                <LinkedIn />
-                <span className="contact__kind">LinkedIn</span>
-                <a className="contact__link" href={profile.linkedin} rel="me noopener">
-                  linkedin.com/in/lloyddso
-                </a>
-              </li>
-            </ul>
+            <div className="contact__grid">
+              <ul className="contact__list">
+                <li className="contact__row">
+                  <Mail />
+                  <span className="contact__kind">Email</span>
+                  <a className="contact__link" href={`mailto:${profile.email}`}>
+                    Write an email
+                  </a>
+                </li>
+                <li className="contact__row">
+                  <GitHub />
+                  <span className="contact__kind">GitHub</span>
+                  <a className="contact__link" href={profile.github} rel="me noopener">
+                    github.com/lloydaq
+                  </a>
+                </li>
+                <li className="contact__row">
+                  <LinkedIn />
+                  <span className="contact__kind">LinkedIn</span>
+                  <a className="contact__link" href={profile.linkedin} rel="me noopener">
+                    linkedin.com/in/lloyddso
+                  </a>
+                </li>
+              </ul>
+              <div className="contact__status-card">
+                <Availability />
+              </div>
+            </div>
           </div>
         </section>
       </main>

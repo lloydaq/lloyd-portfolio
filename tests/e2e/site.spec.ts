@@ -95,8 +95,8 @@ test.describe('home interactions', () => {
     await page.goto('/');
     await expect(page).toHaveTitle(/Lloyd Dsouza/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText("Lloyd Dsouza");
-    await expect(page.getByRole('link', { name: 'View GitHub' })).toHaveAttribute('href', 'https://github.com/lloydaq');
-    await expect(page.getByRole('link', { name: /View code: Trustworthy News Detector/ })).toHaveAttribute(
+    await expect(page.locator('.hero').getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/lloydaq');
+    await expect(page.getByRole('link', { name: /View code: TND/ })).toHaveAttribute(
       'href',
       'https://github.com/lloydaq/TND-The-News-Detector',
     );
@@ -167,7 +167,7 @@ test.describe('home interactions', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await page.goto('/work/tnd/');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#ece7dc');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f1f1ec');
   });
 
   test('the theme switch bleeds ink across the whole page', async ({ page }) => {
@@ -240,11 +240,11 @@ test.describe('home interactions', () => {
 
 test.describe('project screenshots', () => {
   const homeShots = (theme: 'dark' | 'light') => [
-    `/scamuraii/scamuraii-home-${theme}.png`,
     `/tnd/tnd-results-${theme}.png`,
     `/datasentry/datasentry-overview-${theme}.png`,
     `/flowcast/flowcast-network-${theme}.png`,
     `/campussignal/campussignal-home-${theme}.png`,
+    `/scamuraii/scamuraii-home-${theme}.png`,
     `/inkshift/inkshift-demo-${theme}.png`,
   ];
   const DARK = homeShots('dark');
@@ -252,13 +252,13 @@ test.describe('project screenshots', () => {
   const shots = (page: Page) => page.locator('.plate:first-child .project__shot img');
   const sources = (page: Page) => shots(page).evaluateAll((imgs) => imgs.map((i) => i.getAttribute('src')));
 
-  test('all five projects are listed with their case studies', async ({ page }) => {
+  test('all five applications are listed with their case studies', async ({ page }) => {
     const projectPages = [
-      ['Scamuraii', /\/work\/scamuraii\/$/, 'Scamuraii'],
-      ['Trustworthy News Detector', /\/work\/tnd\/$/, 'TND'],
+      ['TND', /\/work\/tnd\/$/, 'TND'],
       ['DataSentry', /\/work\/datasentry\/$/, 'DataSentry'],
       ['FlowCast', /\/work\/flowcast\/$/, 'FlowCast'],
       ['CampusSignal', /\/work\/campussignal\/$/, 'CampusSignal'],
+      ['Scamuraii', /\/work\/scamuraii\/$/, 'Scamuraii'],
     ] as const;
     for (const [name, url, h1] of projectPages) {
       await page.goto('/');
@@ -270,7 +270,7 @@ test.describe('project screenshots', () => {
   });
 
   test('each case study links back to its own project on the home page', async ({ page }) => {
-    for (const id of ['flowcast', 'campussignal', 'scamuraii']) {
+    for (const id of ['flowcast', 'campussignal', 'datasentry']) {
       await page.goto(`/work/${id}/`);
       await page.getByRole('link', { name: 'Back to the portfolio' }).click();
       await expect(page).toHaveURL(new RegExp(`/#${id}$`));
@@ -307,10 +307,9 @@ test.describe('project screenshots', () => {
     await page.goto('/');
     const img = shots(page).first();
     await img.scrollIntoViewIfNeeded();
-    const size = async () => {
-      const box = await img.boundingBox();
-      return box && { width: box.width, height: box.height };
-    };
+    // Layout size, not the on-screen box: the plate's scroll-driven tilt scales the box with
+    // the scroll position, which is not what a theme swap must leave alone.
+    const size = () => img.evaluate((el: HTMLImageElement) => ({ width: el.offsetWidth, height: el.offsetHeight }));
     const before = await size();
     await page.getByRole('button', { name: /Switch to/ }).click();
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
@@ -393,7 +392,7 @@ test.describe('phone layout', () => {
 
   test('action buttons share each row instead of stacking at uneven widths', async ({ page }) => {
     await page.goto('/');
-    const actions = page.locator('#tnd .chapter__actions .button');
+    const actions = page.locator('#tnd .stage__actions .button');
     const [a, b] = await Promise.all([actions.nth(0).boundingBox(), actions.nth(1).boundingBox()]);
     expect(Math.round(a!.width)).toBe(Math.round(b!.width));
   });
@@ -409,9 +408,13 @@ test('full-size screenshot links stay hidden on wider screens', async ({ page })
 test('the home page stays readable: one chapter per project, depth in the case studies', async ({ page }) => {
   // Each project has a chapter with its screenshots; the words stay few. On wide screens the
   // pinned "How I work" adds two screens of scrolling (not content) while its rules slide by.
+  // Ceilings raised on 2026-12-11 for the explorer, skills map, journey timeline and terminal
+  // the owner asked for, and again the same day for Scamuraii's return as a sixth project
+  // (measured with every section loaded: 24.1 / 28.2 screens, 2,131 words). They stop
+  // further growth.
   for (const [width, height, maxScreens] of [
-    [1440, 900, 19],
-    [390, 844, 20],
+    [1440, 900, 25],
+    [390, 844, 29],
   ] as const) {
     await page.setViewportSize({ width, height });
     await page.goto('/', { waitUntil: 'networkidle' });
@@ -419,7 +422,7 @@ test('the home page stays readable: one chapter per project, depth in the case s
     expect(screens, `${width}px`).toBeLessThanOrEqual(maxScreens);
   }
   const words = await page.evaluate(() => document.querySelector('main')!.innerText.split(/\s+/).length);
-  expect(words).toBeLessThan(1200);
+  expect(words).toBeLessThan(2200);
   // Every project still links to its full case study, and the TND principles moved there intact.
   await expect(page.getByRole('link', { name: /Read the case study:/ })).toHaveCount(5);
   await page.goto('/work/tnd/#principles');
@@ -443,7 +446,7 @@ test.describe('mobile navigation', () => {
       expect(box.height).toBeGreaterThanOrEqual(44);
     }
     await expect(nav.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/lloydaq');
-    await nav.getByRole('link', { name: 'Engineering' }).click();
+    await nav.getByRole('link', { name: 'Skills' }).click();
     await expect(nav).toBeHidden();
     await expect(page).toHaveURL(/#engineering$/);
     await expect(page.getByRole('heading', { name: 'How I work' })).toBeInViewport();
@@ -503,7 +506,7 @@ test.describe('mobile navigation', () => {
 test.describe('case study', () => {
   test('is reachable from the home page and covers every required section', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: 'Read the case study: Trustworthy News Detector' }).click();
+    await page.getByRole('link', { name: 'Read the case study: TND' }).click();
     await expect(page).toHaveURL(/\/work\/tnd\/$/);
     for (const heading of [
       'The problem',
@@ -674,7 +677,7 @@ test.describe('project summaries, next project and image weight', () => {
       await page.waitForTimeout(50);
     }
     await page.waitForLoadState('networkidle');
-    const shots = images.filter((i) => /\/(scamuraii|tnd|datasentry|flowcast|campussignal)\//.test(i.url));
+    const shots = images.filter((i) => /\/(tnd|datasentry|flowcast|campussignal|scamuraii)\//.test(i.url));
     expect(shots.length).toBeGreaterThanOrEqual(4);
     expect(shots.filter((i) => i.url.endsWith('.png')), 'no PNG screenshots').toEqual([]);
     expect(shots.every((i) => i.url.endsWith('.avif'))).toBe(true);
@@ -685,17 +688,23 @@ test.describe('project summaries, next project and image weight', () => {
 });
 
 test.describe('ink trail and keyboard shortcuts', () => {
-  // Mean amber-ness of a small square of the background canvas, around a point.
-  const amberAt = (page: Page, x: number, y: number) =>
+  // Share of a small square of the background canvas, around a point, painted in the page's
+  // accent: the ink takes the accent, which on a case study is that project's own colour.
+  const inkAt = (page: Page, x: number, y: number) =>
     page.evaluate(
       ([px, py]) => {
         const canvas = document.querySelector<HTMLCanvasElement>('canvas.kinetic-grid')!;
         const scale = canvas.width / window.innerWidth;
         const ctx = canvas.getContext('2d')!;
+        const hex = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().slice(1);
+        const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
         const { data } = ctx.getImageData(Math.round((px! - 4) * scale), Math.round((py! - 4) * scale), Math.round(8 * scale), Math.round(8 * scale));
-        let amber = 0;
-        for (let i = 0; i < data.length; i += 4) if (data[i]! - data[i + 2]! > 60 && data[i + 3]! > 200) amber++;
-        return amber / (data.length / 4);
+        let inked = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          const off = Math.abs(data[i]! - r!) + Math.abs(data[i + 1]! - g!) + Math.abs(data[i + 2]! - b!);
+          if (off < 90 && data[i + 3]! > 200) inked++;
+        }
+        return inked / (data.length / 4);
       },
       [x, y],
     );
@@ -717,9 +726,9 @@ test.describe('ink trail and keyboard shortcuts', () => {
       await page.waitForTimeout(16);
     }
     await page.mouse.up();
-    expect(await amberAt(page, x, 420)).toBeGreaterThan(0.3);
+    expect(await inkAt(page, x, 420)).toBeGreaterThan(0.3);
     expect(await page.evaluate(() => String(window.getSelection()))).toBe('');
-    await expect.poll(() => amberAt(page, x, 420), { timeout: 6000 }).toBeLessThan(0.05);
+    await expect.poll(() => inkAt(page, x, 420), { timeout: 6000 }).toBeLessThan(0.05);
   });
 
   test('? opens the shortcut sheet and Escape closes it', async ({ page, isMobile }) => {
@@ -753,7 +762,7 @@ test.describe('ink trail and keyboard shortcuts', () => {
     await expect(page).toHaveURL(/\/work\/datasentry\/$/);
     await page.waitForLoadState('networkidle');
     await page.keyboard.press('g');
-    await page.keyboard.press('a');
+    await page.keyboard.press('j');
     await expect(page).toHaveURL(/\/#about$/);
   });
 
@@ -762,17 +771,23 @@ test.describe('ink trail and keyboard shortcuts', () => {
     const errors = collectErrors(page);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/work/tnd/', { waitUntil: 'networkidle' });
-    const amberPixels = () =>
+    // Pixels in the page's accent (the ink's colour; on a case study, the project's own).
+    const inkPixels = () =>
       page.evaluate(() => {
         const c = document.querySelector<HTMLCanvasElement>('canvas.kinetic-grid')!;
+        const hex = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().slice(1);
+        const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
         const { data } = c.getContext('2d')!.getImageData(0, 0, c.width, c.height);
         let n = 0;
-        for (let i = 0; i < data.length; i += 16) if (data[i]! - data[i + 2]! > 60 && data[i + 3]! > 200) n++;
+        for (let i = 0; i < data.length; i += 16) {
+          const off = Math.abs(data[i]! - r!) + Math.abs(data[i + 1]! - g!) + Math.abs(data[i + 2]! - b!);
+          if (off < 90 && data[i + 3]! > 200) n++;
+        }
         return n;
       });
-    const before = await amberPixels();
+    const before = await inkPixels();
     await page.keyboard.type('ink');
-    await expect.poll(amberPixels).toBeGreaterThan(before + 500);
+    await expect.poll(inkPixels).toBeGreaterThan(before + 500);
     expect(errors).toEqual([]);
   });
 });
@@ -782,9 +797,10 @@ test.describe('résumé', () => {
     await page.goto('/#resume');
     const section = page.locator('#resume');
     await expect(section.getByRole('heading', { name: 'Résumé', level: 2 })).toBeVisible();
-    await expect(section).toContainText('CGPA 8.43');
-    await expect(section).toContainText('AIvibeX');
+    await expect(section).toContainText('8.43');
     await expect(section).toContainText('Foundations of Virtual Reality');
+    // The rest of the record is in the journey.
+    await expect(page.locator('#about .tl')).toContainText('AIvibeX');
     const pdf = section.getByRole('link', { name: /Download résumé/ });
     await expect(pdf).toHaveAttribute('download', /\.pdf$/);
     const response = await request.get((await pdf.getAttribute('href'))!);
@@ -810,7 +826,7 @@ test.describe('résumé', () => {
   test('the printable page holds the whole résumé and prints only the sheet', async ({ page }) => {
     await page.goto('/resume/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText("Lloyd Dsouza");
-    for (const heading of ['Education', 'Projects', 'Hackathons', 'Skills', 'Certification', 'Leadership']) {
+    for (const heading of ['Education', 'Projects', 'Skills', 'Certification', 'Leadership']) {
       await expect(page.getByRole('heading', { name: heading, level: 2 })).toBeVisible();
     }
     // Public page: no phone number.
@@ -967,4 +983,154 @@ test('on narrow screens the rules swipe sideways and keyboards can reach them', 
   const scrolls = await list.evaluate((e) => e.scrollWidth > e.clientWidth + 100);
   expect(scrolls).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test.describe('approved projects only', () => {
+  test('no page shows an excluded or unapproved project', async ({ page }) => {
+    for (const { path } of pages) {
+      await page.goto(path, { waitUntil: 'networkidle' });
+      // Let the home page's interactive sections load too.
+      if (path === '/') await page.locator('.tl').waitFor();
+      const text = await page.locator('body').innerText();
+      expect(text, path).not.toMatch(/jal\s*setu|focus\s*cut/i);
+    }
+  });
+
+  test('the home page shows the six approved projects, each in its own colour', async ({ page }) => {
+    await page.goto('/');
+    const stages = page.locator('.stage');
+    await expect(stages).toHaveCount(6);
+    expect(await stages.evaluateAll((els) => els.map((e) => e.id))).toEqual(['tnd', 'datasentry', 'flowcast', 'campussignal', 'scamuraii', 'inkshift']);
+    const colours = await stages.evaluateAll((els) => els.map((e) => getComputedStyle(e).getPropertyValue('--pc').trim()));
+    expect(new Set(colours).size).toBe(6);
+    // Each stage carries the problem, the approach, decisions and the stack.
+    for (const label of ['Problem', 'Approach', 'Decisions', 'Stack']) {
+      await expect(page.locator('#flowcast .stage__spec')).toContainText(label);
+    }
+  });
+});
+
+test.describe('interactive sections', () => {
+  test('load on demand, with their headings already in place', async ({ page }) => {
+    const requests: string[] = [];
+    page.on('request', (r) => requests.push(r.url()));
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Terminal', level: 2 })).toBeAttached();
+    await page.locator('#terminal').scrollIntoViewIfNeeded();
+    await expect(page.getByLabel('Terminal command')).toBeVisible();
+    expect(requests.some((u) => /\/assets\/Lab-[\w-]+\.js$/.test(u))).toBe(true);
+  });
+
+  test('the terminal runs its commands', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto('/#terminal');
+    const input = page.getByLabel('Terminal command');
+    const log = page.getByRole('log', { name: 'Terminal output' });
+    const run = async (command: string) => {
+      await input.fill(command);
+      await input.press('Enter');
+    };
+    await run('help');
+    for (const command of ['about', 'projects', 'skills', 'contact', 'github', 'linkedin', 'clear']) await expect(log).toContainText(command);
+    await run('projects');
+    await expect(log).toContainText('Traffic speed forecasting for Los Angeles highways');
+    await run('open datasentry');
+    await expect(log).toContainText('Screens a CSV of up to 200,000 rows');
+    await expect(log.getByRole('link', { name: 'code' }).last()).toHaveAttribute('href', 'https://github.com/lloydaq/DataSentry');
+    await run('contact');
+    await expect(log.getByRole('link', { name: 'lloyd25dsouza@gmail.com' })).toHaveAttribute('href', 'mailto:lloyd25dsouza@gmail.com');
+    const popup = page.waitForEvent('popup');
+    await run('github');
+    expect((await popup).url()).toContain('github.com/lloydaq');
+    await run('nonsense');
+    await expect(log).toContainText('command not found: nonsense');
+    // History and completion.
+    await input.press('ArrowUp');
+    await expect(input).toHaveValue('nonsense');
+    await input.fill('proj');
+    await input.press('Tab');
+    await expect(input).toHaveValue('projects ');
+    await run('clear');
+    await expect(log.locator('.term__line')).toHaveCount(0);
+    // The quick buttons run commands too, for touch.
+    await page.getByRole('group', { name: 'Run a command' }).getByRole('button', { name: 'about' }).click();
+    await expect(log).toContainText('AI/ML engineering student at MITE');
+    expect(errors).toEqual([]);
+  });
+
+  test('` opens the terminal from anywhere on the page', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Keyboard shortcuts need a keyboard.');
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.keyboard.press('`');
+    await expect(page.getByLabel('Terminal command')).toBeFocused();
+    await expect(page.locator('#terminal')).toBeInViewport();
+  });
+
+  test('the explorer searches and filters the projects', async ({ page }) => {
+    await page.goto('/#explore');
+    const results = page.locator('.xp-card');
+    await expect(results).toHaveCount(6);
+    await page.getByLabel('Search').fill('leakage');
+    await expect(results).toHaveCount(1);
+    await expect(results.first()).toContainText('DataSentry');
+    await page.getByLabel('Search').fill('');
+    await page.getByRole('button', { name: 'Library', exact: true }).click();
+    await expect(results).toHaveCount(1);
+    await expect(results.first()).toContainText('Inkshift');
+    await page.getByRole('button', { name: 'Clear filters' }).first().click();
+    await page.getByRole('button', { name: 'Featured only' }).click();
+    await expect(results).toHaveCount(4);
+    await page.getByRole('button', { name: 'Featured only' }).click();
+    await page.getByRole('button', { name: 'PostgreSQL', exact: true }).or(page.getByRole('button', { name: /^All \d+$/ })).first().click();
+    if (await page.getByRole('button', { name: 'PostgreSQL', exact: true }).count()) {
+      await page.getByRole('button', { name: 'PostgreSQL', exact: true }).click();
+    }
+    await expect(results).toHaveCount(1);
+    await expect(results.first()).toContainText('CampusSignal');
+    await page.getByLabel('Search').fill('nothing matches this');
+    await expect(page.getByText('No project matches all of that.')).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: '0 of 6' })).toBeAttached();
+  });
+
+  test('the skills constellation shows which projects use a skill', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/#engineering');
+    const fields = page.getByRole('group', { name: 'Fields' });
+    await expect(fields.getByRole('button')).toHaveCount(6);
+    await fields.getByRole('button', { name: /Backend/ }).click();
+    await expect(fields.getByRole('button', { name: /Backend/ })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('list', { name: 'Backend skills' }).getByRole('button', { name: 'Alembic' }).click();
+    const detail = page.locator('.cn__detail');
+    await expect(detail).toContainText('Used in');
+    await expect(detail.getByRole('link')).toHaveText(['CampusSignal']);
+    await fields.getByRole('button', { name: /Languages/ }).click();
+    await page.getByRole('button', { name: 'Java', exact: true }).click();
+    await expect(detail).toContainText('no project on this site uses it');
+  });
+
+  test('the journey lists verified milestones in order, ending with the projects', async ({ page }) => {
+    await page.goto('/#about');
+    const items = page.locator('.tl__item');
+    await expect(items).toHaveCount(11);
+    await expect(items.first()).toContainText('SSLC');
+    await expect(page.locator('.tl')).toContainText('Foundations of Virtual Reality');
+    await expect(items.last()).toContainText('Scamuraii');
+    await expect(items.last()).toContainText('25 Nov 2026');
+    await expect(items.last()).toContainText('Top 10');
+  });
+
+  test('availability is shown with the date it was last confirmed', async ({ page }) => {
+    await page.goto('/#contact');
+    await expect(page.locator('#contact .status')).toContainText('Open to internships');
+    await expect(page.locator('#contact .status')).toContainText('last confirmed 19 Nov 2026');
+  });
+});
+
+test('the old cheat code finds the signal', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Needs a keyboard.');
+  await page.goto('/', { waitUntil: 'networkidle' });
+  for (const key of ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']) {
+    await page.keyboard.press(key);
+  }
+  await expect(page.getByRole('status').filter({ hasText: 'Signal found' })).toBeVisible();
 });

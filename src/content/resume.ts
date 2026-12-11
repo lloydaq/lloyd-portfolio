@@ -1,8 +1,10 @@
 // Résumé content. Personal details (education, grades, hackathons, the certificate and
 // AIvibeX) were supplied by the owner on 2026-11-13, from his résumé and NPTEL
-// certificate. Hackathon finals (both reached the offline final
-// round) and the AIvibeX figures (40 teams, 118 participants; technical and media team)
-// were supplied on 2026-11-22. The ForgeX 2026 top-10 placing (Scamuraii) was supplied on 2026-12-07; 25 teams of two were shortlisted (owner, 2026-12-09). Project lines restate facts already verified in the project content
+// certificate; the AIvibeX figures (40 teams, 118 participants; technical and media team)
+// on 2026-11-22. The ForgeX 2026 top-10 placing (Scamuraii) was supplied on 2026-12-07; 25
+// teams of two were shortlisted (owner, 2026-12-09). The site shows only the owner's approved
+// projects (2026-12-11, Scamuraii added back the same day), so ForgeX is the only hackathon
+// listed: see PRODUCT.md. Project lines restate facts already verified in the project content
 // files; keep them in step. No phone number or street address: the site is public.
 
 export const RESUME_PDF = '/lloyd-dsouza-resume.pdf';
@@ -39,25 +41,12 @@ export interface Entry {
   points: string[];
 }
 
+
 export const hackathons: Entry[] = [
   {
     title: 'ForgeX 2026 · Scamuraii',
     context: 'Pace Wisdom · Top 10 of 25 shortlisted teams of two',
     points: [],
-  },
-  {
-    title: 'JalSetu-Lite',
-    context: 'Build for Billions Hackathon, NITK · Finalist, offline final round',
-    points: [
-      'Built backend APIs, with teammates, for order verification, delivery validation, disputes and OTP checks.',
-    ],
-  },
-  {
-    title: 'FocusCut',
-    context: 'Tech Fusion 2.0 · Finalist, offline final round',
-    points: [
-      'Built the timelines and progress tracking for an app turning YouTube videos into summaries and flashcards.',
-    ],
   },
 ];
 
