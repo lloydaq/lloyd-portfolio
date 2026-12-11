@@ -10,7 +10,7 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
 await page.goto(`${site}/`, { waitUntil: 'networkidle' });
 await page.addStyleTag({
-  content: `.site-header, .hero__hint, .hero__actions, .hero__time { display: none !important; }
+  content: `.site-header, .hero__hint, .hero__actions, .hero__time, .channels, .hero__seeking, .trace { display: none !important; }
     .hero { margin-top: 0 !important; padding-top: 0 !important; }`,
 });
 await page.evaluate(() => document.fonts.ready);

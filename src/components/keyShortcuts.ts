@@ -1,4 +1,5 @@
 import { INK_SPLASH_EVENT } from './inkTrail';
+import { openTerminal } from './labReady';
 import { setSiteMotionReduced, siteMotionReduced } from './motionPref';
 import { switchTheme } from './themeSwitch';
 
@@ -16,8 +17,9 @@ export interface Shortcut {
 const GO_TO: Record<string, { id: string; label: string }> = {
   h: { id: 'top', label: 'Go to the top of the home page' },
   p: { id: 'projects', label: 'Go to Projects' },
-  e: { id: 'engineering', label: 'Go to Engineering' },
-  a: { id: 'about', label: 'Go to About' },
+  x: { id: 'explore', label: 'Go to the project explorer' },
+  s: { id: 'engineering', label: 'Go to Skills' },
+  j: { id: 'about', label: 'Go to Journey' },
   r: { id: 'resume', label: 'Go to Résumé' },
   c: { id: 'contact', label: 'Go to Contact' },
 };
@@ -27,6 +29,7 @@ export const SHORTCUTS: Shortcut[] = [
   { keys: ['?'], label: 'Show or hide these shortcuts' },
   { keys: ['t'], label: 'Switch between light and dark' },
   { keys: ['m'], label: 'Reduce motion, or allow it again' },
+  { keys: ['`'], label: 'Open the terminal' },
   ...Object.entries(GO_TO).map(([key, { label }]) => ({ keys: ['g', key], label })),
   { keys: ['g', 'n'], label: 'Next project (on a case study)' },
 ];
@@ -46,6 +49,7 @@ export type Action =
   | { type: 'help' }
   | { type: 'theme' }
   | { type: 'motion' }
+  | { type: 'terminal' }
   | { type: 'go'; id: string }
   | { type: 'next' }
   | { type: 'ink' };
@@ -81,6 +85,7 @@ export function createKeyReader() {
     if (k === '?') return { type: 'help' };
     if (k === 't') return { type: 'theme' };
     if (k === 'm') return { type: 'motion' };
+    if (k === '`') return { type: 'terminal' };
     return null;
   };
 }
@@ -105,6 +110,9 @@ export function run(action: Action, toggleHelp: () => void): void {
       else window.location.href = action.id === 'top' ? '/' : `/#${action.id}`;
       return;
     }
+    case 'terminal':
+      openTerminal();
+      return;
     case 'next':
       document.querySelector<HTMLAnchorElement>('.next-project__card')?.click();
       return;

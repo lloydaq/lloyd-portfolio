@@ -5,46 +5,65 @@
 /* ---------- Tokens ---------- */
 
 :root {
-  /* Colour: "Linen & clay". Night is a warm olive-black with bone type; day is unbleached
-     linen with ink-brown type. One accent, fired clay, for the primary action, focus and
-     signal; one quiet moss for status. Nothing glows: emphasis comes from tone and weight,
-     not saturation. Every text pair meets WCAG AA (see DESIGN.md). */
-  --ground: #121311;
-  --ground-top: #121311;
-  --ground-bottom: #121311;
-  --sheet: #1a1b18;
-  --sheet-2: #23241f;
-  --ink: #ebe4d6;
-  --ink-2: #aaa395;
-  --ink-3: #8e887c;
-  --rule: #2a2b26;
-  --rule-strong: #43443c;
-  --accent: #c9896a;
-  --accent-rgb: 201 137 106;
-  --accent-ink: #d79b7d;
-  --on-accent: #15110d;
-  --moss: #a2ab88;
-  /* The hero's ink plume (InkField): olive smoke with dusty clay at its edges. */
-  --ink-field: #3a3a31;
-  --field-accent: #8f6b52;
-  --selection: rgb(var(--accent-rgb) / 0.28);
-  --shadow: 0 1px 0 rgb(0 0 0 / 0.4), 0 30px 60px -30px rgb(0 0 0 / 0.85);
+  /* Colour: "Signal". Night is a scope screen: near-black graphite with soft-white type, and
+     light used like a signal, in small doses: one electric periwinkle for the primary action,
+     focus and links, and one colour per project (--c-*), so each project is recognisable
+     wherever it appears. Glow appears only on interaction and on the signal trace, never on
+     resting borders. Every text pair meets WCAG AA (see DESIGN.md). */
+  --ground: #0a0b0e;
+  --ground-top: #0a0b0e;
+  --ground-bottom: #0a0b0e;
+  --sheet: #111318;
+  --sheet-2: #181b22;
+  --ink: #eceef3;
+  --ink-2: #a5aab7;
+  --ink-3: #868c9a;
+  --rule: #1d2029;
+  --rule-strong: #343946;
+  --accent: #8b97ff;
+  --accent-rgb: 139 151 255;
+  --accent-ink: #a5aeff;
+  --on-accent: #07080c;
+  /* Status ("open to internships", done). */
+  --moss: #c6f36d;
+  /* Project colours: TND cyan, DataSentry acid lime, FlowCast electric blue, CampusSignal
+     violet, Inkshift rose. Text-safe on the ground (all above 7:1). */
+  --c-cyan: #62dcec;
+  --c-cyan-rgb: 98 220 236;
+  --c-lime: #c6f36d;
+  --c-lime-rgb: 198 243 109;
+  --c-blue: #7da0ff;
+  --c-blue-rgb: 125 160 255;
+  --c-violet: #b79dff;
+  --c-violet-rgb: 183 157 255;
+  --c-rose: #ff92bd;
+  --c-rose-rgb: 255 146 189;
+  /* The hero's ink plume (InkField): deep indigo smoke with cyan at its edges. */
+  --ink-field: #20254a;
+  --field-accent: #1f7f93;
+  --selection: rgb(var(--accent-rgb) / 0.3);
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.5), 0 30px 60px -30px rgb(0 0 0 / 0.9);
 
-  /* Hover edge (a clay hairline over a soft, neutral shadow) and glass surfaces. */
-  --glow: 0 0 0 1px rgb(var(--accent-rgb) / 0.55), 0 22px 44px -28px rgb(0 0 0 / 0.7);
-  --glass-bg: linear-gradient(180deg, rgb(255 250 240 / 0.06), rgb(255 250 240 / 0.02));
-  --glass-bg-hover: linear-gradient(180deg, rgb(255 250 240 / 0.1), rgb(255 250 240 / 0.04));
-  --glass-border: rgb(255 250 240 / 0.11);
-  --glass-highlight: inset 0 1px 0 rgb(255 250 240 / 0.08), 0 6px 18px -10px rgb(0 0 0 / 0.6);
-  --header-bg: rgb(18 19 17 / 0.86);
-  --menu-bg: radial-gradient(120% 55% at 100% 0%, rgb(var(--accent-rgb) / 0.12), transparent 60%),
-    linear-gradient(160deg, rgb(38 38 33 / 0.7), rgb(18 19 17 / 0.6));
-  --scrim: rgb(8 8 6 / 0.55);
+  /* Hover edge: a hairline of the accent with a faint bloom of the same light. */
+  --glow: 0 0 0 1px rgb(var(--accent-rgb) / 0.6), 0 0 28px -8px rgb(var(--accent-rgb) / 0.55), 0 22px 44px -28px rgb(0 0 0 / 0.8);
+  --glass-bg: linear-gradient(180deg, rgb(225 232 255 / 0.06), rgb(225 232 255 / 0.02));
+  --glass-bg-hover: linear-gradient(180deg, rgb(225 232 255 / 0.1), rgb(225 232 255 / 0.04));
+  --glass-border: rgb(225 232 255 / 0.1);
+  --glass-highlight: inset 0 1px 0 rgb(225 232 255 / 0.08), 0 6px 18px -10px rgb(0 0 0 / 0.7);
+  --header-bg: rgb(10 11 14 / 0.82);
+  --menu-bg: radial-gradient(120% 55% at 100% 0%, rgb(var(--accent-rgb) / 0.14), transparent 60%),
+    linear-gradient(160deg, rgb(24 27 36 / 0.72), rgb(10 11 14 / 0.62));
+  --scrim: rgb(3 4 8 / 0.6);
+  /* How light the signal is: bloom behind lit things, and the ambient wash of the project
+     in view. Day prints instead, so it turns these down and uses offset shadows. */
+  --bloom: 1;
+  --wash: 0.1;
+  --print: 0;
   /* Background grid (KineticGrid): resting line and node strength, and the fraction it
      calms to once the reader has scrolled past the hero. The lit part near the pointer
      always draws at full strength. */
   --grid-line: 0.06;
-  --grid-node: 0.1;
+  --grid-node: 0.11;
   --grid-calm: 0.4;
 
   /* Type */
@@ -104,37 +123,50 @@
 }
 
 :root[data-theme='light'] {
-  /* Linen: unbleached stock, ink-brown type, clay deepened to burnt sienna so it holds as
-     text (6.1:1 on the linen through --accent-ink). */
-  --ground: #ece7dc;
-  --ground-top: #ece7dc;
-  --ground-bottom: #ece7dc;
-  --sheet: #f6f2e9;
-  --sheet-2: #e2dccf;
-  --ink: #1e1c18;
-  --ink-2: #56514a;
-  --ink-3: #68625a;
-  --rule: #d6cfc1;
-  --rule-strong: #aaa292;
-  --accent: #94452c;
-  --accent-rgb: 148 69 44;
-  --accent-ink: #86402a;
-  --on-accent: #fbf7f0;
-  --moss: #56633f;
-  --ink-field: #6c604f;
-  --field-accent: #b08a6c;
+  /* Day: the printed spec sheet. Cool paper, carbon type, and the same hues deepened until
+     they hold as text (at least 4.5:1 on the paper). Nothing glows by day: emphasis is a
+     hard offset shadow in the project's colour, like a misregistered print. */
+  --ground: #f1f1ec;
+  --ground-top: #f1f1ec;
+  --ground-bottom: #f1f1ec;
+  --sheet: #fafaf6;
+  --sheet-2: #e6e6df;
+  --ink: #0e1016;
+  --ink-2: #464b57;
+  --ink-3: #5a5f6b;
+  --rule: #d9d9d1;
+  --rule-strong: #a3a59d;
+  --accent: #3141d4;
+  --accent-rgb: 49 65 212;
+  --accent-ink: #2b39c0;
+  --on-accent: #f7f7ff;
+  --moss: #3f6b00;
+  --c-cyan: #00707f;
+  --c-cyan-rgb: 0 112 127;
+  --c-lime: #477300;
+  --c-lime-rgb: 71 115 0;
+  --c-blue: #2f4fd6;
+  --c-blue-rgb: 47 79 214;
+  --c-violet: #6a43d6;
+  --c-violet-rgb: 106 67 214;
+  --c-rose: #b42a63;
+  --c-rose-rgb: 180 42 99;
+  --ink-field: #b9bde0;
+  --field-accent: #8fd3dc;
   --selection: rgb(var(--accent-rgb) / 0.16);
-  --shadow: 0 1px 0 rgb(40 30 15 / 0.06), 0 30px 60px -34px rgb(40 30 15 / 0.4);
-  --glow: 0 0 0 1px rgb(var(--accent-rgb) / 0.45), 0 22px 44px -30px rgb(40 30 15 / 0.35);
-  --glass-bg: linear-gradient(180deg, rgb(255 253 248 / 0.8), rgb(255 253 248 / 0.45));
-  --glass-bg-hover: linear-gradient(180deg, rgb(255 253 248 / 0.96), rgb(255 253 248 / 0.65));
-  --glass-border: rgb(40 30 15 / 0.13);
-  --glass-highlight: inset 0 1px 0 rgb(255 253 248 / 0.95), 0 6px 18px -12px rgb(40 30 15 / 0.28);
-  --header-bg: rgb(236 231 220 / 0.88);
+  --shadow: 0 1px 0 rgb(14 16 22 / 0.06), 0 30px 60px -34px rgb(14 16 22 / 0.35);
+  --glow: 0 0 0 1px rgb(var(--accent-rgb) / 0.55), 4px 4px 0 0 rgb(var(--accent-rgb) / 0.22);
+  --glass-bg: linear-gradient(180deg, rgb(255 255 252 / 0.82), rgb(255 255 252 / 0.5));
+  --glass-bg-hover: linear-gradient(180deg, rgb(255 255 252 / 0.96), rgb(255 255 252 / 0.68));
+  --glass-border: rgb(14 16 22 / 0.12);
+  --glass-highlight: inset 0 1px 0 rgb(255 255 252 / 0.95), 0 6px 18px -12px rgb(14 16 22 / 0.25);
+  --header-bg: rgb(241 241 236 / 0.86);
   --menu-bg: radial-gradient(120% 55% at 100% 0%, rgb(var(--accent-rgb) / 0.08), transparent 60%),
-    linear-gradient(160deg, rgb(250 247 240 / 0.84), rgb(232 226 214 / 0.68));
-  --scrim: rgb(30 24 12 / 0.16);
-  /* Linen shows a grid more than night does: softer here. */
+    linear-gradient(160deg, rgb(252 252 248 / 0.86), rgb(230 230 223 / 0.7));
+  --scrim: rgb(14 16 22 / 0.18);
+  --bloom: 0;
+  --wash: 0.07;
+  --print: 1;
   --grid-line: 0.05;
   --grid-node: 0.09;
   --grid-calm: 0.35;
@@ -363,6 +395,13 @@ code,
   list-style: none;
 }
 
+/* Tablet widths: six links do not fit beside the theme and motion buttons. */
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .site-nav__list > li[data-secondary] {
+    display: none;
+  }
+}
+
 .site-nav__link {
   display: inline-flex;
   align-items: center;
@@ -381,6 +420,7 @@ code,
 
 .icon-button {
   display: inline-grid;
+  flex-shrink: 0;
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
@@ -1926,4 +1966,245 @@ html.theme-switching *::after {
 :root[data-motion='reduce']::view-transition-new(*) {
   animation: none !important;
   transition-duration: 0.01ms !important;
+}
+
+/* ---------- Project colours ---------- */
+
+/* Anything carrying data-hue takes its project's colour as --pc (and --pc-rgb). */
+[data-hue='cyan'] {
+  --pc: var(--c-cyan);
+  --pc-rgb: var(--c-cyan-rgb);
+}
+[data-hue='lime'] {
+  --pc: var(--c-lime);
+  --pc-rgb: var(--c-lime-rgb);
+}
+[data-hue='blue'] {
+  --pc: var(--c-blue);
+  --pc-rgb: var(--c-blue-rgb);
+}
+[data-hue='violet'] {
+  --pc: var(--c-violet);
+  --pc-rgb: var(--c-violet-rgb);
+}
+[data-hue='rose'] {
+  --pc: var(--c-rose);
+  --pc-rgb: var(--c-rose-rgb);
+}
+[data-hue='accent'] {
+  --pc: var(--accent);
+  --pc-rgb: var(--accent-rgb);
+}
+
+/* A case study wears its project's colour as the accent, in both themes. */
+:root[data-project='tnd'] {
+  --pc: var(--c-cyan);
+  --accent: var(--c-cyan);
+  --accent-rgb: var(--c-cyan-rgb);
+  --accent-ink: var(--c-cyan);
+}
+:root[data-project='datasentry'] {
+  --pc: var(--c-lime);
+  --accent: var(--c-lime);
+  --accent-rgb: var(--c-lime-rgb);
+  --accent-ink: var(--c-lime);
+}
+:root[data-project='flowcast'] {
+  --pc: var(--c-blue);
+  --accent: var(--c-blue);
+  --accent-rgb: var(--c-blue-rgb);
+  --accent-ink: var(--c-blue);
+}
+:root[data-project='campussignal'] {
+  --pc: var(--c-violet);
+  --accent: var(--c-violet);
+  --accent-rgb: var(--c-violet-rgb);
+  --accent-ink: var(--c-violet);
+}
+
+/* The registered colour lets the ambient wash fade from one project to the next. */
+@property --amb {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+/* ---------- Small parts shared by the home page and its interactive sections ---------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  padding: 0.28rem 0.62rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--pill);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.chips--small li {
+  padding: 0.18rem 0.5rem;
+  font-size: 0.6875rem;
+}
+
+.kbd,
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6em;
+  padding: 0.05em 0.4em;
+  border: 1px solid var(--rule-strong);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  line-height: 1.4;
+}
+
+.status {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  margin: 0;
+}
+
+.status--compact {
+  display: inline-flex;
+  color: var(--ink);
+}
+
+.status__dot {
+  position: relative;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--moss);
+  box-shadow: 0 0 calc(var(--bloom) * 12px) rgb(198 243 109 / calc(var(--bloom) * 0.7));
+}
+
+.status__dot[data-open='false'] {
+  background: var(--ink-3);
+  box-shadow: none;
+}
+
+.status__label {
+  font-weight: 600;
+}
+
+.status__detail {
+  grid-column: 2;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.status__asof {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(:root:not([data-motion='reduce'])) .status__dot[data-open='true']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--moss);
+    animation: status-ping 2.4s var(--ease-smooth-out) infinite;
+  }
+}
+
+@keyframes status-ping {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+
+/* Space held for an interactive section until its code arrives. */
+.lab-wait {
+  border: 1px dashed var(--rule);
+  border-radius: var(--radius-lg);
+}
+
+/* ---------- Easter egg: the signal sweep (src/components/konami.ts) ---------- */
+
+.sweep {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0 6px,
+    rgb(var(--c-cyan-rgb) / 0.08) 6px 7px,
+    transparent 7px 13px,
+    rgb(var(--c-violet-rgb) / 0.07) 13px 14px
+  );
+  mix-blend-mode: screen;
+  animation: sweep 1.6s var(--ease-smooth-out) forwards;
+}
+
+:root[data-theme='light'] .sweep {
+  mix-blend-mode: multiply;
+}
+
+@keyframes sweep {
+  0% {
+    clip-path: inset(0 0 100% 0);
+  }
+  45% {
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(1rem, 4vh, 2.5rem);
+  z-index: 91;
+  translate: -50% 0;
+  padding: 0.7rem 1.1rem;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--pill);
+  background: var(--sheet-2);
+  box-shadow: var(--glow);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+/* Project sigils (src/components/Sigil.tsx): line drawings in currentColor. */
+svg[class*='sigil'] {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+svg[class*='sigil'] .sigil__fill {
+  fill: currentColor;
+  stroke: none;
 }

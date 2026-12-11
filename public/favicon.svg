@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <style>
-    rect { fill: #121311; }
-    path { fill: #ebe4d6; }
-    circle { fill: #c9896a; }
+    rect { fill: #0a0b0e; }
+    path { fill: #eceef3; }
+    circle { fill: #8b97ff; }
     @media (prefers-color-scheme: light) {
-      rect { fill: #ece7dc; }
-      path { fill: #1e1c18; }
-      circle { fill: #94452c; }
+      rect { fill: #f1f1ec; }
+      path { fill: #0e1016; }
+      circle { fill: #3141d4; }
     }
   </style>
   <rect width="32" height="32" rx="7" />

@@ -140,7 +140,7 @@ export function Header({ base, activeId }: HeaderProps) {
           </span>
           <ul className="site-nav__list">
             {homeSections.map((section, i) => (
-              <li key={section.id} style={{ '--i': i } as CSSProperties}>
+              <li key={section.id} style={{ '--i': i } as CSSProperties} data-secondary={section.secondary}>
                 <a
                   className="site-nav__link"
                   href={`${base}#${section.id}`}

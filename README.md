@@ -1,15 +1,13 @@
 # Lloyd Dsouza — portfolio
 
-Personal portfolio of Lloyd Dsouza, AI/ML engineering student. It has eight
+Personal portfolio of Lloyd Dsouza, AI/ML engineering student. It has seven
 static pages:
 
-- `/` — home: a full-screen hero with a live WebGL ink plume (the pointer stirs it, a click
-  drops ink), a project index whose rows preview their screenshot under the pointer, one chapter
-  per project with a verified proof figure and two screenshots, the Inkshift library (its "Try it"
-  plays the site's own theme switch), three rules, the toolchain, about, the record, contact.
-  Depth lives in the case studies. The design system is in `DESIGN.md`.
-- `/work/scamuraii/` — case study of **Scamuraii**, practice scam calls for India's
-  elderly (ForgeX 2026 hackathon, team of two).
+- `/` — home: a full-screen hero (name, role, availability, featured-project channels, a signal
+  trace in the five project colours), one stage per project with problem / approach / decisions /
+  stack and its own colour, a project explorer (search and filters), a skills constellation, a
+  journey timeline, a working terminal over the site's content (press `` ` ``), the résumé and
+  contact. Depth lives in the case studies. The design system is in `DESIGN.md`.
 - `/work/tnd/` — case study of **TND (Trustworthy News Detector)**.
 - `/work/datasentry/` — case study of **DataSentry**, a dataset diagnostics
   tool.

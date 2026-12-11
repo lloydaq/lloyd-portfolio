@@ -1,15 +1,14 @@
 // The detailed résumé: nothing compressed to fit a page. Every figure here is already
-// verified in a project content file (scamuraii.ts, tnd.ts, datasentry.ts, flowcast.ts,
-// campussignal.ts, inkshift.ts) or was supplied by the owner (see resume.ts). ForgeX
-// details (25 teams shortlisted a day before, teams of two, top 10) were supplied by the
-// owner on 2026-12-09. Keep it in step with those files and with the one-page résumé.
-import type { Entry } from './resume';
+// verified in a project content file (tnd.ts, datasentry.ts, flowcast.ts, campussignal.ts,
+// inkshift.ts) or was supplied by the owner (see resume.ts). Keep it in step with those
+// files and with the one-page résumé. The portfolio shows only the owner's approved
+// projects (2026-12-11): see PRODUCT.md before adding any other project or hackathon.
 
 export { RESUME_FULL_PDF } from './resume';
 export const RESUME_FULL_PAGE = '/resume/full/';
 
 export const fullSummary =
-  'AI/ML engineering student at MITE (CGPA 8.43) who builds complete applications around AI and data: the model, the input handling and checks around it, the backend, and an interface that says plainly what was found and what could not be checked. Six projects built end to end, among them a voice-AI app that placed in the top 10 at the ForgeX 2026 hackathon, a fact-checking pipeline on a local LLM, a dataset diagnostics tool, a traffic forecaster comparing a graph neural network with gradient boosting, a multi-tenant campus platform, and an open-source library on npm.';
+  'AI/ML engineering student at MITE (CGPA 8.43) who builds complete applications around AI and data: the model, the input handling and checks around it, the backend, and an interface that says plainly what was found and what could not be checked. Four applications built end to end and an open-source library: a fact-checking pipeline on a local LLM, a dataset diagnostics tool, a traffic forecaster comparing a graph neural network with gradient boosting, a multi-tenant campus platform, and an ink theme-transition library on npm.';
 
 export interface FullProject {
   id: string;
@@ -23,24 +22,6 @@ export interface FullProject {
 }
 
 export const fullProjects: FullProject[] = [
-  {
-    id: 'scamuraii',
-    name: 'Scamuraii: fire drills for scam calls',
-    links: 'github.com/lloydaq/Scamuraii · scamuraii.vercel.app',
-    context: 'ForgeX 2026 hackathon (Pace Wisdom), top 10 · team of two, with Om Patkar · December 2026',
-    stack:
-      'Next.js 16, TypeScript, Tailwind CSS, shadcn/ui; Supabase (Postgres, Auth, row-level security); Claude through OpenRouter; Hey Koala voice agent (Claude Haiku on AWS Bedrock, Sarvam speech); Vercel',
-    points: [
-      'Built consented, realistic practice scam calls for elderly people in India, in Kannada, Hindi and English, covering four scams (digital arrest, KYC update, parcel fee, relative in trouble) at three difficulty levels.',
-      'Built the family flow: a family member logs in, adds a parent by alias and language with consent, links the parent’s phone once by QR code (no password), and sends a practice call that rings on that phone.',
-      'Designed the call: the AI caller escalates from authority to fishing questions to pressure to the big ask; each risky reply is recorded as a slip tagged with its pressure tactic, and a major slip or a third minor one switches the caller to coaching, where the parent practises the safe reply.',
-      'Built three ways to take a call: a live voice agent that fetches its prompt, models and tools (log a slip, end the drill) from an HMAC-signed webhook; a browser talk mode as fallback; and a tap-to-reply drill that needs no microphone.',
-      'Built the family report: slips with their time into the call, pass or not, score, hang-up time, weak-spot tactic, belt levels (White, Orange, Green, Black), and AI-written tips for the family and the parent, with rule-based tips as fallback.',
-      'Wrote the safety rules into code, not the prompt: a fixed practice-call notice opens every call, organisations are fictional, the caller never asks for an OTP, PIN or ID number, digits are redacted from stored slips, and no audio is stored.',
-      'Cut the wait to answer a call from 5–10 s to 0.5 s by writing the script in the background when the call is sent; a failed live call falls back to talk mode in 0.1 s instead of a 25 s timeout.',
-      'Tested the accounts flow end to end with real tokens (22 checks, such as a stranger being unable to send a call to someone else’s parent). After the event’s AI key expired, the site keeps working with ready-made calls and the browser’s own voice.',
-    ],
-  },
   {
     id: 'tnd',
     name: 'Trustworthy News Detector (TND)',
@@ -124,30 +105,6 @@ export const fullProjects: FullProject[] = [
   },
 ];
 
-export const fullHackathons: Entry[] = [
-  {
-    title: 'ForgeX 2026 · Scamuraii',
-    context: 'Pace Wisdom, a service-based software company · 5–6 December 2026 · Top 10',
-    role: '25 teams of two shortlisted the day before the event; built with Om Patkar as team Monolith',
-    points: [
-      'Built and presented Scamuraii (see Projects): consented practice scam calls for elderly people, with live coaching and a family dashboard.',
-      'Met the event’s required technologies: the Hey Koala voice API and AWS Bedrock.',
-    ],
-  },
-  {
-    title: 'JalSetu-Lite',
-    context: 'Build for Billions Hackathon, NITK · Finalist, offline final round',
-    points: [
-      'Built backend APIs, with teammates, for order verification, delivery validation and disputes.',
-      'Implemented OTP verification and server-side validation logic.',
-    ],
-  },
-  {
-    title: 'FocusCut',
-    context: 'Tech Fusion 2.0 · Finalist, offline final round',
-    points: ['Built the timelines and progress tracking for an app turning YouTube videos into summaries and flashcards.'],
-  },
-];
 
 export const fullSkills: { name: string; items: string[] }[] = [
   { name: 'Languages', items: ['Python', 'Java', 'C', 'C++', 'TypeScript', 'JavaScript', 'SQL', 'HTML', 'CSS'] },

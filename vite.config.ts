@@ -54,7 +54,6 @@ export default defineConfig({
         datasentry: resolve(import.meta.dirname, 'work/datasentry/index.html'),
         flowcast: resolve(import.meta.dirname, 'work/flowcast/index.html'),
         campussignal: resolve(import.meta.dirname, 'work/campussignal/index.html'),
-        scamuraii: resolve(import.meta.dirname, 'work/scamuraii/index.html'),
         resume: resolve(import.meta.dirname, 'resume/index.html'),
         resumeFull: resolve(import.meta.dirname, 'resume/full/index.html'),
       },

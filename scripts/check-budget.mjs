@@ -11,7 +11,9 @@ const KB = 1024;
 /** Gzipped bytes a first visit downloads for each page, excluding fonts and images. */
 const BUDGET = {
   js: 110 * KB,
-  css: 16 * KB,
+  // 16 KB until 2026-12-11; the redesign's hero channels, project stages, journey and
+  // contact need about 1.5 KB more. The interactive sections' CSS loads with them, later.
+  css: 18 * KB,
   html: 4 * KB,
 };
 /** Largest any single responsive copy may be. */

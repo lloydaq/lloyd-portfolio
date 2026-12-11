@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Close } from './Icons';
+import { celebrate, createKonamiReader } from './konami';
 import { OPEN_SHORTCUTS_EVENT, SHORTCUTS, createKeyReader, isTyping, run } from './keyShortcuts';
 
 /**
@@ -13,6 +14,7 @@ export function Shortcuts() {
     const dialog = ref.current;
     if (!dialog) return;
     const press = createKeyReader();
+    const konami = createKonamiReader();
 
     const toggleHelp = () => {
       if (dialog.open) dialog.close();
@@ -21,6 +23,7 @@ export function Shortcuts() {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
       if (isTyping(event.target)) return;
+      if (konami(event.key)) celebrate();
       const action = press(event.key, performance.now());
       // While the sheet is open, only `?` (to close it) does anything.
       if (!action || (dialog.open && action.type !== 'help')) return;

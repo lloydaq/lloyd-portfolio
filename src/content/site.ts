@@ -14,23 +14,21 @@ export const tndRepo = 'https://github.com/lloydaq/TND-The-News-Detector';
 export const dataSentryRepo = 'https://github.com/lloydaq/DataSentry';
 export const flowCastRepo = 'https://github.com/lloydaq/flowcast';
 export const campusSignalRepo = 'https://github.com/lloydaq/CampusSignal-pro';
-export const scamuraiiRepo = 'https://github.com/lloydaq/Scamuraii';
 
 export const caseStudyPath = '/work/tnd/';
 export const dataSentryPath = '/work/datasentry/';
 export const flowCastPath = '/work/flowcast/';
 export const campusSignalPath = '/work/campussignal/';
-export const scamuraiiPath = '/work/scamuraii/';
 
-export type ProjectId = 'scamuraii' | 'tnd' | 'datasentry' | 'flowcast' | 'campussignal';
+export type ProjectId = 'tnd' | 'datasentry' | 'flowcast' | 'campussignal';
 
 /**
- * The five projects in reading order (the newest first). Kept here (not imported from each project's
+ * The four case studies in reading order. The site shows only the owner's approved projects
+ * (2026-12-11): these four and Inkshift, which has no case study. See PRODUCT.md. Kept here (not imported from each project's
  * content file) so a case study can link to the next one without bundling its content.
  * Taglines must match the content files; content.test.ts checks that.
  */
 export const projectOrder: readonly { id: ProjectId; name: string; tagline: string; path: string }[] = [
-  { id: 'scamuraii', name: 'Scamuraii', tagline: 'Fire drills for scam calls', path: scamuraiiPath },
   { id: 'tnd', name: 'Trustworthy News Detector', tagline: 'Checks the claims in a news article against evidence it retrieves', path: caseStudyPath },
   { id: 'datasentry', name: 'DataSentry', tagline: 'Dataset diagnostics for machine learning', path: dataSentryPath },
   { id: 'flowcast', name: 'FlowCast', tagline: 'Traffic speed forecasting for Los Angeles highways', path: flowCastPath },
@@ -58,71 +56,113 @@ export interface Screenshot {
   caption: string;
 }
 
-// Section anchors on the home page, in page order.
-export const homeSections = [
-  { id: 'projects', label: 'Projects' },
-  { id: 'engineering', label: 'Engineering' },
-  { id: 'about', label: 'About' },
-  { id: 'resume', label: 'Résumé' },
-  { id: 'contact', label: 'Contact' },
-] as const;
+/**
+ * Whether he is open to work. Set by hand, not live: `asOf` is the date the owner last
+ * confirmed it, and the site shows that date next to the status.
+ */
+export const availability = {
+  open: true,
+  label: 'Open to internships',
+  detail: profile.lookingFor,
+  where: profile.workWhere,
+  asOf: '2026-11-19',
+} as const;
 
-export interface SkillGroup {
+// Section anchors on the home page, in page order. `short` is the label in the header.
+/** Home sections in page order. `secondary` links step out of the header on tablet widths,
+ * where six do not fit beside the theme and motion buttons; the phone menu lists them all. */
+export const homeSections: readonly { id: string; label: string; secondary?: true }[] = [
+  { id: 'projects', label: 'Projects' },
+  { id: 'explore', label: 'Explore', secondary: true },
+  { id: 'engineering', label: 'Skills' },
+  { id: 'about', label: 'Journey' },
+  { id: 'terminal', label: 'Terminal', secondary: true },
+  { id: 'contact', label: 'Contact' },
+];
+
+/**
+ * The skills constellation. Every item has something to point at: a project's content file
+ * (checked against its repository), this portfolio's own source, or the owner's résumé
+ * (`source: 'resume'`, languages from his coursework). `match` finds the projects whose
+ * content mentions the item; it defaults to the item's name.
+ */
+export interface Skill {
   name: string;
-  items: string[];
+  match?: string;
+  /** This portfolio's own code uses it (package.json, src/). */
+  portfolio?: boolean;
+  source?: 'resume';
 }
 
-// Only tools with code to point at: the backends, frontends and tests of Scamuraii, TND,
-// DataSentry, FlowCast and CampusSignal, and this portfolio's own source.
-export const skills: SkillGroup[] = [
-  { name: 'Languages', items: ['Python', 'JavaScript', 'TypeScript', 'HTML', 'CSS'] },
+export const skills: { name: string; items: Skill[] }[] = [
   {
-    name: 'Applied AI',
+    name: 'Languages',
     items: [
-      'Local LLM inference with Ollama',
-      'Structured JSON output from LLMs, validated before use',
-      'Claim extraction and evidence classification with LLMs',
-      'Voice agents with tool calls (Hey Koala, Sarvam speech)',
-      'Claude through OpenRouter, with fallbacks when a provider fails',
+      { name: 'Python' },
+      { name: 'TypeScript', portfolio: true },
+      { name: 'JavaScript' },
+      { name: 'SQL', match: 'PostgreSQL' },
+      { name: 'HTML and CSS', match: 'HTML', portfolio: true },
+      { name: 'Java', source: 'resume' },
+      { name: 'C and C++', source: 'resume' },
     ],
   },
   {
-    name: 'Data and ML',
+    name: 'AI and ML',
     items: [
-      'pandas',
-      'NumPy',
-      'scikit-learn',
-      'Cross-validation with preprocessing fitted inside each fold',
-      'Leakage and label-quality screening',
-      'LightGBM',
-      'PyTorch',
-      'Graph neural networks for forecasting (DCRNN)',
-      'Day-block bootstrap for comparing models',
+      { name: 'Local LLMs (Ollama)', match: 'Ollama' },
+      { name: 'LLM output validated before use', match: 'Pydantic.*Ollama|Ollama.*Pydantic' },
+      { name: 'LightGBM' },
+      { name: 'PyTorch' },
+      { name: 'Graph neural networks (DCRNN)', match: 'DCRNN' },
+      { name: 'Label review (Cleanlab)', match: 'Cleanlab' },
+    ],
+  },
+  {
+    name: 'Data science',
+    items: [
+      { name: 'pandas' },
+      { name: 'NumPy' },
+      { name: 'scikit-learn' },
+      { name: 'Leakage screening', match: 'leakage' },
+      { name: 'Baselines on identical rows', match: 'baselines' },
+      { name: 'Time-series forecasting', match: 'forecast' },
     ],
   },
   {
     name: 'Backend',
     items: [
-      'FastAPI',
-      'Pydantic',
-      'HTTPX',
-      'Uvicorn',
-      'Trafilatura',
-      'Beautiful Soup',
-      'PostgreSQL',
-      'SQLAlchemy',
-      'Alembic',
-      'Multi-tenant isolation and server-side sessions',
-      'Supabase (Postgres, Auth, row-level security)',
-      'HMAC-signed webhooks',
+      { name: 'FastAPI' },
+      { name: 'Pydantic' },
+      { name: 'PostgreSQL' },
+      { name: 'SQLAlchemy' },
+      { name: 'Alembic' },
+      { name: 'HTTPX' },
+      { name: 'Trafilatura' },
+      { name: 'Multi-tenant isolation', match: 'tenant' },
     ],
   },
   {
     name: 'Frontend',
-    items: ['React', 'Next.js', 'Vite', 'TanStack Query', 'React Router', 'Tailwind CSS', 'Leaflet', 'Vanilla JavaScript', 'Responsive CSS'],
+    items: [
+      { name: 'React', portfolio: true },
+      { name: 'Vite', portfolio: true },
+      { name: 'TanStack Query' },
+      { name: 'Tailwind CSS' },
+      { name: 'Leaflet' },
+      { name: 'View Transitions API', match: 'View Transitions', portfolio: true },
+    ],
   },
   {
-    name: 'Testing and tooling',
-    items: ['pytest', 'Playwright', 'Vitest', 'axe accessibility checks', 'Ruff', 'Git', 'GitHub Actions'],
+    name: 'Tools',
+    items: [
+      { name: 'pytest' },
+      { name: 'Playwright', portfolio: true },
+      { name: 'Vitest', portfolio: true },
+      { name: 'axe accessibility checks', match: 'axe', portfolio: true },
+      { name: 'GitHub Actions', match: 'CI' },
+      { name: 'GitHub Pages' },
+      { name: 'npm publishing', match: 'npm' },
+    ],
   },
 ];
