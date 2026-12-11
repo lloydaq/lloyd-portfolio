@@ -219,8 +219,10 @@ function Stage({ project, index }: { project: Project; index: number }) {
   return (
     <article className="stage" id={id} data-hue={project.hue} aria-labelledby={titleId}>
       <div className="stage__band" aria-hidden="true">
-        <span className="stage__band-run">
-          {[0, 1, 2, 3].map((i) => (
+        {/* Eight copies: half of them (one loop) is wider than any screen, even for "TND". */}
+        {/* Duration grows with the name, so every band runs at about the same speed. */}
+        <span className="stage__band-run" style={{ '--band-s': `${(subtitle ?? title).length * 2.6}s` } as CSSProperties}>
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
             <span key={i}>
               {subtitle ?? title}
               <Sigil id={id} className="stage__band-sigil" />

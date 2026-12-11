@@ -898,13 +898,14 @@
 
 .stage__band-run {
   display: inline-flex;
-  gap: 0.35em;
 }
 
+/* Spacing is padding, not gap, so two copies are exactly half the run and the loop is seamless. */
 .stage__band-run > span {
   display: inline-flex;
   align-items: center;
   gap: 0.35em;
+  padding-right: 0.35em;
 }
 
 .stage__band-sigil {
@@ -1841,16 +1842,6 @@
       animation-range: entry 0% entry 90%;
     }
 
-    :where(:root:not([data-motion='reduce'])) .stage__band-run {
-      animation: band-run linear both;
-      animation-timeline: view();
-      animation-range: cover 0% cover 100%;
-    }
-
-    :where(:root:not([data-motion='reduce'])) .stage-wrap:nth-child(even) .stage__band-run {
-      animation-direction: reverse;
-    }
-
     :where(:root:not([data-motion='reduce'])) .stage__num > span:first-child {
       animation: num-grow linear both;
       animation-timeline: view();
@@ -1941,12 +1932,24 @@
   }
 }
 
+/* Each project's name band runs continuously, alternating direction from one project to
+   the next; still with reduced motion or the site switch. */
+@media (prefers-reduced-motion: no-preference) {
+  :where(:root:not([data-motion='reduce'])) .stage__band-run {
+    animation: band-run var(--band-s, 30s) linear infinite;
+  }
+
+  :where(:root:not([data-motion='reduce'])) .stage-wrap:nth-child(even) .stage__band-run {
+    animation-direction: reverse;
+  }
+}
+
 @keyframes band-run {
   from {
-    translate: 4% 0;
+    translate: 0 0;
   }
   to {
-    translate: -38% 0;
+    translate: -50% 0;
   }
 }
 
