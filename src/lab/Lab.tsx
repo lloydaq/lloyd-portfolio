@@ -405,6 +405,10 @@ function milestones(): Milestone[] {
     built('campussignal', 'First commit to latest. Runs on demo data; not deployed.'),
     built('flowcast', 'First commit to latest. v1.0.0, with a public demo on GitHub Pages.'),
     built('inkshift', 'First commit to latest. v0.1.0 published on npm under MIT.'),
+    built(
+      'scamuraii',
+      'First commit to latest. Top 10 at the ForgeX 2026 hackathon (5–6 December), in a team of two; live with ready-made calls since the event’s AI key expired.',
+    ),
   ];
 }
 
@@ -446,7 +450,7 @@ const A = ({ href, children }: { href: string; children: ReactNode }) => (
 const HELP: [string, string][] = [
   ['help', 'List the commands'],
   ['about', 'Who Lloyd is, in short'],
-  ['projects', 'The five projects'],
+  ['projects', 'The six projects'],
   ['open <name>', 'One project in detail, e.g. open flowcast'],
   ['skills', 'Skills, by field'],
   ['contact', 'Email, GitHub and LinkedIn'],

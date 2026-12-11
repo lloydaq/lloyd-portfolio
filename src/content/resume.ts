@@ -1,8 +1,10 @@
 // Résumé content. Personal details (education, grades, hackathons, the certificate and
 // AIvibeX) were supplied by the owner on 2026-11-13, from his résumé and NPTEL
 // certificate; the AIvibeX figures (40 teams, 118 participants; technical and media team)
-// on 2026-11-22. The site shows only the owner's approved projects (2026-12-11), so no
-// hackathon entries are listed: see PRODUCT.md. Project lines restate facts already verified in the project content
+// on 2026-11-22. The ForgeX 2026 top-10 placing (Scamuraii) was supplied on 2026-12-07; 25
+// teams of two were shortlisted (owner, 2026-12-09). The site shows only the owner's approved
+// projects (2026-12-11, Scamuraii added back the same day), so ForgeX is the only hackathon
+// listed: see PRODUCT.md. Project lines restate facts already verified in the project content
 // files; keep them in step. No phone number or street address: the site is public.
 
 export const RESUME_PDF = '/lloyd-dsouza-resume.pdf';
@@ -40,6 +42,14 @@ export interface Entry {
 }
 
 
+export const hackathons: Entry[] = [
+  {
+    title: 'ForgeX 2026 · Scamuraii',
+    context: 'Pace Wisdom · Top 10 of 25 shortlisted teams of two',
+    points: [],
+  },
+];
+
 export const leadership: Entry[] = [
   {
     title: 'AIvibeX',
@@ -68,7 +78,7 @@ export const certifications: Certification[] = [
 ];
 
 export interface ResumeProject {
-  id: 'tnd' | 'datasentry' | 'flowcast' | 'campussignal' | 'inkshift';
+  id: 'scamuraii' | 'tnd' | 'datasentry' | 'flowcast' | 'campussignal' | 'inkshift';
   name: string;
   stack: string;
   status: string;
@@ -76,9 +86,19 @@ export interface ResumeProject {
 }
 
 // Shorter than the project pages, for one printed page. Every figure is in the
-// project content files (tnd.ts, datasentry.ts, flowcast.ts, campussignal.ts). Inkshift
+// project content files (scamuraii.ts, tnd.ts, datasentry.ts, flowcast.ts, campussignal.ts). Inkshift
 // is left off the résumé (owner's choice, 2026-11-22); it stays on the site.
 export const resumeProjects: ResumeProject[] = [
+  {
+    id: 'scamuraii',
+    name: 'Scamuraii',
+    stack: 'Next.js, TypeScript, Supabase, Claude (OpenRouter), Hey Koala voice agent · ForgeX 2026, top 10, team of 2',
+    status: 'github.com/lloydaq/Scamuraii',
+    points: [
+      'Built AI practice scam calls for elderly users in Kannada, Hindi and English that stop and coach at the first slip.',
+      'Wired a voice agent to HMAC-signed tools; families see each slip live, with fallbacks when the AI is down.',
+    ],
+  },
   {
     id: 'tnd',
     name: 'Trustworthy News Detector (TND)',

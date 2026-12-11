@@ -1,14 +1,16 @@
 # Lloyd Dsouza — portfolio
 
-Personal portfolio of Lloyd Dsouza, AI/ML engineering student. It has seven
+Personal portfolio of Lloyd Dsouza, AI/ML engineering student. It has eight
 static pages:
 
 - `/` — home: a full-screen hero (name, role, availability, featured-project channels, a signal
-  trace in the five project colours), one stage per project with problem / approach / decisions /
+  trace in the six project colours), one stage per project with problem / approach / decisions /
   stack and its own colour, a project explorer (search and filters), a skills constellation, a
   journey timeline, a working terminal over the site's content (press `` ` ``), the résumé and
   contact. Depth lives in the case studies. The design system is in `DESIGN.md`.
 - `/work/tnd/` — case study of **TND (Trustworthy News Detector)**.
+- `/work/scamuraii/` — case study of **Scamuraii**, practice scam calls for India's
+  elderly (ForgeX 2026 hackathon, top 10, team of two).
 - `/work/datasentry/` — case study of **DataSentry**, a dataset diagnostics
   tool.
 - `/work/flowcast/` — case study of **FlowCast**, highway traffic forecasting.

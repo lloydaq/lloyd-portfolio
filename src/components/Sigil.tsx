@@ -3,7 +3,8 @@ import type { ShowcaseId } from '../content/showcase';
 /**
  * Each project's mark, drawn for this site from what the project does: TND a claim held up
  * to a lens, DataSentry a table with one flagged cell, FlowCast a forecast running ahead of
- * the readings, CampusSignal separate colleges on one platform, Inkshift a drop of ink.
+ * the readings, CampusSignal separate colleges on one platform, Scamuraii a call's voice inside
+ * a shield, Inkshift a drop of ink.
  * Drawn in currentColor.
  */
 const paths: Record<ShowcaseId, React.ReactNode> = {
@@ -33,6 +34,12 @@ const paths: Record<ShowcaseId, React.ReactNode> = {
       <circle cx="23" cy="10" r="4.5" />
       <circle cx="16" cy="22" r="4.5" />
       <path d="M3 29h26" />
+    </>
+  ),
+  scamuraii: (
+    <>
+      <path d="M16 3.5 27 7.5v7.5c0 6.8-4.6 11.6-11 13.5C9.6 26.6 5 21.8 5 15V7.5Z" />
+      <path d="M9.5 16h2.3l1.6-3.6 2.2 7.6 2.2-8.6 1.6 4.6h3.1" />
     </>
   ),
   inkshift: (

@@ -10,7 +10,9 @@ const KB = 1024;
 
 /** Gzipped bytes a first visit downloads for each page, excluding fonts and images. */
 const BUDGET = {
-  js: 110 * KB,
+  // 110 KB until 2026-12-11; Scamuraii's return as a sixth project brings its content module
+  // (about 3 KB, like each other project's) to the home page.
+  js: 114 * KB,
   // 16 KB until 2026-12-11; the redesign's hero channels, project stages, journey and
   // contact need about 1.5 KB more. The interactive sections' CSS loads with them, later.
   css: 18 * KB,

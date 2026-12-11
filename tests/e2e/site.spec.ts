@@ -7,6 +7,7 @@ const pages = [
   { name: 'DataSentry case study', path: '/work/datasentry/' },
   { name: 'FlowCast case study', path: '/work/flowcast/' },
   { name: 'CampusSignal case study', path: '/work/campussignal/' },
+  { name: 'Scamuraii case study', path: '/work/scamuraii/' },
   { name: 'résumé', path: '/resume/' },
   { name: 'detailed résumé', path: '/resume/full/' },
 ];
@@ -243,6 +244,7 @@ test.describe('project screenshots', () => {
     `/datasentry/datasentry-overview-${theme}.png`,
     `/flowcast/flowcast-network-${theme}.png`,
     `/campussignal/campussignal-home-${theme}.png`,
+    `/scamuraii/scamuraii-home-${theme}.png`,
     `/inkshift/inkshift-demo-${theme}.png`,
   ];
   const DARK = homeShots('dark');
@@ -250,12 +252,13 @@ test.describe('project screenshots', () => {
   const shots = (page: Page) => page.locator('.plate:first-child .project__shot img');
   const sources = (page: Page) => shots(page).evaluateAll((imgs) => imgs.map((i) => i.getAttribute('src')));
 
-  test('all four applications are listed with their case studies', async ({ page }) => {
+  test('all five applications are listed with their case studies', async ({ page }) => {
     const projectPages = [
       ['TND', /\/work\/tnd\/$/, 'TND'],
       ['DataSentry', /\/work\/datasentry\/$/, 'DataSentry'],
       ['FlowCast', /\/work\/flowcast\/$/, 'FlowCast'],
       ['CampusSignal', /\/work\/campussignal\/$/, 'CampusSignal'],
+      ['Scamuraii', /\/work\/scamuraii\/$/, 'Scamuraii'],
     ] as const;
     for (const [name, url, h1] of projectPages) {
       await page.goto('/');
@@ -320,6 +323,7 @@ test.describe('project screenshots', () => {
       ['datasentry', ['datasentry-overview', 'datasentry-findings', 'datasentry-ml-checks']],
       ['flowcast', ['flowcast-network', 'flowcast-forecast', 'flowcast-models']],
       ['campussignal', ['campussignal-home', 'campussignal-issue', 'campussignal-notices']],
+      ['scamuraii', ['scamuraii-home', 'scamuraii-call', 'scamuraii-coaching']],
       ['inkshift', ['inkshift-demo']],
     ].flatMap(([dir, names]) => (names as string[]).map((n) => `/${dir}/${n}`));
     // Mean luminance (0-255) of each file, measured in the browser.
@@ -347,7 +351,7 @@ test.describe('project screenshots', () => {
   });
 
   test('case study galleries follow the theme too', async ({ page }) => {
-    for (const path of ['/work/tnd/', '/work/datasentry/', '/work/flowcast/', '/work/campussignal/']) {
+    for (const path of ['/work/tnd/', '/work/datasentry/', '/work/flowcast/', '/work/campussignal/', '/work/scamuraii/']) {
       await page.emulateMedia({ colorScheme: 'dark' });
       await page.goto(path);
       const imgs = page.locator('.case__gallery img');
@@ -404,11 +408,13 @@ test('full-size screenshot links stay hidden on wider screens', async ({ page })
 test('the home page stays readable: one chapter per project, depth in the case studies', async ({ page }) => {
   // Each project has a chapter with its screenshots; the words stay few. On wide screens the
   // pinned "How I work" adds two screens of scrolling (not content) while its rules slide by.
-  // Ceilings raised on 2026-12-11 (measured 22.0 / 25.1 screens, 1830 words) for the explorer,
-  // skills map, journey timeline and terminal the owner asked for; they stop further growth.
+  // Ceilings raised on 2026-12-11 for the explorer, skills map, journey timeline and terminal
+  // the owner asked for, and again the same day for Scamuraii's return as a sixth project
+  // (measured with every section loaded: 24.1 / 28.2 screens, 2,131 words). They stop
+  // further growth.
   for (const [width, height, maxScreens] of [
-    [1440, 900, 23],
-    [390, 844, 26],
+    [1440, 900, 25],
+    [390, 844, 29],
   ] as const) {
     await page.setViewportSize({ width, height });
     await page.goto('/', { waitUntil: 'networkidle' });
@@ -416,9 +422,9 @@ test('the home page stays readable: one chapter per project, depth in the case s
     expect(screens, `${width}px`).toBeLessThanOrEqual(maxScreens);
   }
   const words = await page.evaluate(() => document.querySelector('main')!.innerText.split(/\s+/).length);
-  expect(words).toBeLessThan(1900);
+  expect(words).toBeLessThan(2200);
   // Every project still links to its full case study, and the TND principles moved there intact.
-  await expect(page.getByRole('link', { name: /Read the case study:/ })).toHaveCount(4);
+  await expect(page.getByRole('link', { name: /Read the case study:/ })).toHaveCount(5);
   await page.goto('/work/tnd/#principles');
   await expect(page.locator('table.principles tbody tr')).toHaveCount(5);
 });
@@ -586,7 +592,7 @@ test('reduced motion leaves all content visible', async ({ page }) => {
 
 test('background grid sits behind content and ignores the pointer', async ({ page }) => {
   // The home page has the ink hero instead (InkField); the case studies keep the grid.
-  for (const path of ['/work/tnd/', '/work/datasentry/', '/work/flowcast/', '/work/campussignal/']) {
+  for (const path of ['/work/tnd/', '/work/datasentry/', '/work/flowcast/', '/work/campussignal/', '/work/scamuraii/']) {
     await page.goto(path);
     const grid = page.locator('canvas.kinetic-grid');
     await expect(grid).toHaveAttribute('aria-hidden', 'true');
@@ -643,7 +649,8 @@ test.describe('project summaries, next project and image weight', () => {
       ['/work/tnd/', 'DataSentry', /\/work\/datasentry\/$/],
       ['/work/datasentry/', 'FlowCast', /\/work\/flowcast\/$/],
       ['/work/flowcast/', 'CampusSignal', /\/work\/campussignal\/$/],
-      ['/work/campussignal/', 'Trustworthy News Detector', /\/work\/tnd\/$/],
+      ['/work/campussignal/', 'Scamuraii', /\/work\/scamuraii\/$/],
+      ['/work/scamuraii/', 'Trustworthy News Detector', /\/work\/tnd\/$/],
     ] as const;
     for (const [from, name, to] of chain) {
       await page.goto(from);
@@ -670,7 +677,7 @@ test.describe('project summaries, next project and image weight', () => {
       await page.waitForTimeout(50);
     }
     await page.waitForLoadState('networkidle');
-    const shots = images.filter((i) => /\/(tnd|datasentry|flowcast|campussignal)\//.test(i.url));
+    const shots = images.filter((i) => /\/(tnd|datasentry|flowcast|campussignal|scamuraii)\//.test(i.url));
     expect(shots.length).toBeGreaterThanOrEqual(4);
     expect(shots.filter((i) => i.url.endsWith('.png')), 'no PNG screenshots').toEqual([]);
     expect(shots.every((i) => i.url.endsWith('.avif'))).toBe(true);
@@ -985,22 +992,17 @@ test.describe('approved projects only', () => {
       // Let the home page's interactive sections load too.
       if (path === '/') await page.locator('.tl').waitFor();
       const text = await page.locator('body').innerText();
-      expect(text, path).not.toMatch(/jal\s*setu|focus\s*cut|scamura|forgex/i);
+      expect(text, path).not.toMatch(/jal\s*setu|focus\s*cut/i);
     }
-    // The removed case study is not served: the preview server falls back to the home page
-    // for unknown paths, so check for the page itself rather than a status code.
-    await page.goto('/work/scamuraii/');
-    await expect(page.locator('html')).not.toHaveAttribute('data-project', /.+/);
-    expect(await page.locator('body').innerText()).not.toMatch(/scamura/i);
   });
 
-  test('the home page shows the five approved projects, each in its own colour', async ({ page }) => {
+  test('the home page shows the six approved projects, each in its own colour', async ({ page }) => {
     await page.goto('/');
     const stages = page.locator('.stage');
-    await expect(stages).toHaveCount(5);
-    expect(await stages.evaluateAll((els) => els.map((e) => e.id))).toEqual(['tnd', 'datasentry', 'flowcast', 'campussignal', 'inkshift']);
+    await expect(stages).toHaveCount(6);
+    expect(await stages.evaluateAll((els) => els.map((e) => e.id))).toEqual(['tnd', 'datasentry', 'flowcast', 'campussignal', 'scamuraii', 'inkshift']);
     const colours = await stages.evaluateAll((els) => els.map((e) => getComputedStyle(e).getPropertyValue('--pc').trim()));
-    expect(new Set(colours).size).toBe(5);
+    expect(new Set(colours).size).toBe(6);
     // Each stage carries the problem, the approach, decisions and the stack.
     for (const label of ['Problem', 'Approach', 'Decisions', 'Stack']) {
       await expect(page.locator('#flowcast .stage__spec')).toContainText(label);
@@ -1067,7 +1069,7 @@ test.describe('interactive sections', () => {
   test('the explorer searches and filters the projects', async ({ page }) => {
     await page.goto('/#explore');
     const results = page.locator('.xp-card');
-    await expect(results).toHaveCount(5);
+    await expect(results).toHaveCount(6);
     await page.getByLabel('Search').fill('leakage');
     await expect(results).toHaveCount(1);
     await expect(results.first()).toContainText('DataSentry');
@@ -1077,7 +1079,7 @@ test.describe('interactive sections', () => {
     await expect(results.first()).toContainText('Inkshift');
     await page.getByRole('button', { name: 'Clear filters' }).first().click();
     await page.getByRole('button', { name: 'Featured only' }).click();
-    await expect(results).toHaveCount(3);
+    await expect(results).toHaveCount(4);
     await page.getByRole('button', { name: 'Featured only' }).click();
     await page.getByRole('button', { name: 'PostgreSQL', exact: true }).or(page.getByRole('button', { name: /^All \d+$/ })).first().click();
     if (await page.getByRole('button', { name: 'PostgreSQL', exact: true }).count()) {
@@ -1087,7 +1089,7 @@ test.describe('interactive sections', () => {
     await expect(results.first()).toContainText('CampusSignal');
     await page.getByLabel('Search').fill('nothing matches this');
     await expect(page.getByText('No project matches all of that.')).toBeVisible();
-    await expect(page.getByRole('status').filter({ hasText: '0 of 5' })).toBeAttached();
+    await expect(page.getByRole('status').filter({ hasText: '0 of 6' })).toBeAttached();
   });
 
   test('the skills constellation shows which projects use a skill', async ({ page }) => {
@@ -1109,11 +1111,12 @@ test.describe('interactive sections', () => {
   test('the journey lists verified milestones in order, ending with the projects', async ({ page }) => {
     await page.goto('/#about');
     const items = page.locator('.tl__item');
-    await expect(items).toHaveCount(10);
+    await expect(items).toHaveCount(11);
     await expect(items.first()).toContainText('SSLC');
     await expect(page.locator('.tl')).toContainText('Foundations of Virtual Reality');
-    await expect(items.last()).toContainText('Inkshift');
-    await expect(items.last()).toContainText('11 Nov 2026');
+    await expect(items.last()).toContainText('Scamuraii');
+    await expect(items.last()).toContainText('25 Nov 2026');
+    await expect(items.last()).toContainText('Top 10');
   });
 
   test('availability is shown with the date it was last confirmed', async ({ page }) => {

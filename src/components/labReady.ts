@@ -51,13 +51,47 @@ export function takeTerminalFocus(): boolean {
   return take;
 }
 
+/**
+ * Keeps an in-page jump on its target while the interactive sections above it load: their
+ * placeholders are shorter than the sections, so without this a jump to Contact made early
+ * would land short. Holds for a few seconds after the jump, and lets go as soon as the
+ * visitor scrolls, types or touches the page themselves.
+ */
+function holdJumps(): () => void {
+  let target: HTMLElement | null = null;
+  let until = 0;
+  const release = () => {
+    target = null;
+  };
+  const jump = () => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    target = id ? document.getElementById(id) : null;
+    until = performance.now() + 4000;
+  };
+  const resize = new ResizeObserver(() => {
+    if (!target || performance.now() > until) return;
+    target.scrollIntoView({ block: 'start' });
+  });
+  resize.observe(document.body);
+  const input = ['wheel', 'touchstart', 'keydown'] as const;
+  window.addEventListener('hashchange', jump);
+  input.forEach((type) => window.addEventListener(type, release, { passive: true }));
+  if (window.location.hash) jump();
+  return () => {
+    resize.disconnect();
+    window.removeEventListener('hashchange', jump);
+    input.forEach((type) => window.removeEventListener(type, release));
+  };
+}
+
 /** Starts the triggers. Call once, from the home page. */
 export function armLab(): () => void {
+  const unhold = holdJumps();
   const hash = window.location.hash.slice(1);
   if (LAB_SECTIONS.includes(hash)) {
     if (hash === 'terminal') focusTerminal = true;
     loadLab();
-    return () => {};
+    return unhold;
   }
   const observer = new IntersectionObserver(
     (entries) => {
@@ -81,6 +115,7 @@ export function armLab(): () => void {
   if (document.readyState === 'complete') onLoad();
   else window.addEventListener('load', onLoad, { once: true });
   return () => {
+    unhold();
     observer.disconnect();
     window.removeEventListener('load', onLoad);
     if (window.cancelIdleCallback) window.cancelIdleCallback(idle);

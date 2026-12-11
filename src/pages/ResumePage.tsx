@@ -8,6 +8,7 @@ import {
   RESUME_PDF,
   certifications,
   education,
+  hackathons,
   leadership,
   resume,
   resumeProjects,
@@ -17,6 +18,7 @@ import {
 import {
   RESUME_FULL_PAGE,
   RESUME_FULL_PDF,
+  fullHackathons,
   fullProjects,
   fullSkills,
   fullSummary,
@@ -28,7 +30,7 @@ const strip = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
 /** Turns the bare addresses in a project's status line into links, keeping the visible text. */
 function linkify(text: string) {
   return text
-    .split(/((?:github\.com|lloydaq\.github\.io|npmjs\.com)\/\S+|lloyd-portfolio-sand\.vercel\.app)/)
+    .split(/((?:github\.com|lloydaq\.github\.io|npmjs\.com)\/\S+|(?:scamuraii|lloyd-portfolio-sand)\.vercel\.app)/)
     .map((part, i) =>
       i % 2 ? (
         <a key={part} href={`https://${part}`}>
@@ -150,6 +152,13 @@ export function ResumePage({ variant = 'short' }: { variant?: 'short' | 'full' }
                   ))}
                 </ul>
               )}
+            </section>
+
+            <section className="cv-section" aria-labelledby="cv-hackathons">
+              <h2 id="cv-hackathons" className="cv-section__title">
+                Hackathons
+              </h2>
+              <EntryList items={full ? fullHackathons : hackathons} />
             </section>
 
             <section className="cv-section" aria-labelledby="cv-skills">

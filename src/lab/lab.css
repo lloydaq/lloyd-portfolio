@@ -631,7 +631,7 @@
 }
 
 .tl::after {
-  background: linear-gradient(180deg, var(--c-cyan), var(--c-lime), var(--c-blue), var(--c-violet), var(--c-rose));
+  background: linear-gradient(180deg, var(--c-cyan), var(--c-lime), var(--c-blue), var(--c-violet), var(--c-amber), var(--c-rose));
   transform-origin: 50% 0;
 }
 
@@ -843,6 +843,9 @@
 }
 .term [data-hue='violet'] {
   --pc: #b79dff;
+}
+.term [data-hue='amber'] {
+  --pc: #ffb454;
 }
 .term [data-hue='rose'] {
   --pc: #ff92bd;

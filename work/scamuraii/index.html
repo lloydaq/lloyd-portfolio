@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-project="scamuraii" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scamuraii: fire drills for scam calls · Case study · Lloyd Dsouza</title>
+    <meta
+      name="description"
+      content="How Scamuraii works: consented practice scam calls for India&#39;s elderly in Kannada, Hindi and English, with an AI voice caller that coaches on the first slip and a family dashboard. Built at ForgeX 2026."
+    />
+    <meta name="author" content="Lloyd Dsouza" />
+    <meta name="robots" content="index, follow" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0a0b0e" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Lloyd Dsouza" />
+    <meta property="og:title" content="Scamuraii: fire drills for scam calls · Case study" />
+    <meta
+      property="og:description"
+      content="A family sends a practice call; an AI caller plays the scam, stops the moment the parent gives in, coaches them, and the family sees every slip. Safety rules written in code, not left to the model."
+    />
+    <!--seo:absolute-->
+    <script>
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (t !== 'light' && t !== 'dark') {
+          t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        document.documentElement.dataset.theme = t;
+        try { if (localStorage.getItem('motion') === 'reduce') document.documentElement.dataset.motion = 'reduce'; } catch (e) {}
+        if (t === 'light') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f1f1ec');
+      })();
+    </script>
+    <!-- Render-blocking, so the first paint (and a cross-page view transition) shows the finished page. -->
+    <script type="module" blocking="render" src="/src/main-scamuraii.tsx"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="padding: 2rem">
+        Scamuraii case study by Lloyd Dsouza. This page needs JavaScript. The source is at
+        https://github.com/lloydaq/Scamuraii.
+      </p>
+    </noscript>
+  </body>
+</html>

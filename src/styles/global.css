@@ -27,7 +27,7 @@
   /* Status ("open to internships", done). */
   --moss: #c6f36d;
   /* Project colours: TND cyan, DataSentry acid lime, FlowCast electric blue, CampusSignal
-     violet, Inkshift rose. Text-safe on the ground (all above 7:1). */
+     violet, Scamuraii amber, Inkshift rose. Text-safe on the ground (all above 7:1). */
   --c-cyan: #62dcec;
   --c-cyan-rgb: 98 220 236;
   --c-lime: #c6f36d;
@@ -36,6 +36,8 @@
   --c-blue-rgb: 125 160 255;
   --c-violet: #b79dff;
   --c-violet-rgb: 183 157 255;
+  --c-amber: #ffb454;
+  --c-amber-rgb: 255 180 84;
   --c-rose: #ff92bd;
   --c-rose-rgb: 255 146 189;
   /* The hero's ink plume (InkField): deep indigo smoke with cyan at its edges. */
@@ -149,6 +151,8 @@
   --c-blue-rgb: 47 79 214;
   --c-violet: #6a43d6;
   --c-violet-rgb: 106 67 214;
+  --c-amber: #8a5300;
+  --c-amber-rgb: 138 83 0;
   --c-rose: #b42a63;
   --c-rose-rgb: 180 42 99;
   --ink-field: #b9bde0;
@@ -1987,6 +1991,10 @@ html.theme-switching *::after {
   --pc: var(--c-violet);
   --pc-rgb: var(--c-violet-rgb);
 }
+[data-hue='amber'] {
+  --pc: var(--c-amber);
+  --pc-rgb: var(--c-amber-rgb);
+}
 [data-hue='rose'] {
   --pc: var(--c-rose);
   --pc-rgb: var(--c-rose-rgb);
@@ -2020,6 +2028,12 @@ html.theme-switching *::after {
   --accent: var(--c-violet);
   --accent-rgb: var(--c-violet-rgb);
   --accent-ink: var(--c-violet);
+}
+:root[data-project='scamuraii'] {
+  --pc: var(--c-amber);
+  --accent: var(--c-amber);
+  --accent-rgb: var(--c-amber-rgb);
+  --accent-ink: var(--c-amber);
 }
 
 /* The registered colour lets the ambient wash fade from one project to the next. */

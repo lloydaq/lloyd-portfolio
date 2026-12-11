@@ -306,6 +306,7 @@
 .hero:has(.channel[data-hue='lime']:is(:hover, :focus-visible)) .trace__burst[data-hue='lime'],
 .hero:has(.channel[data-hue='blue']:is(:hover, :focus-visible)) .trace__burst[data-hue='blue'],
 .hero:has(.channel[data-hue='violet']:is(:hover, :focus-visible)) .trace__burst[data-hue='violet'],
+.hero:has(.channel[data-hue='amber']:is(:hover, :focus-visible)) .trace__burst[data-hue='amber'],
 .hero:has(.channel[data-hue='rose']:is(:hover, :focus-visible)) .trace__burst[data-hue='rose'] {
   opacity: 1;
   stroke-width: 2.75;
@@ -1582,7 +1583,7 @@
   box-shadow: var(--shadow);
 }
 
-/* The edge of the sheet carries the five project colours, like a print's register marks. */
+/* The edge of the sheet carries the six project colours, like a print's register marks. */
 .resume-card::before {
   content: '';
   position: absolute;
@@ -1590,11 +1591,12 @@
   height: 3px;
   background: linear-gradient(
     90deg,
-    var(--c-cyan) 0 20%,
-    var(--c-lime) 20% 40%,
-    var(--c-blue) 40% 60%,
-    var(--c-violet) 60% 80%,
-    var(--c-rose) 80%
+    var(--c-cyan) 0 16.66%,
+    var(--c-lime) 16.66% 33.33%,
+    var(--c-blue) 33.33% 50%,
+    var(--c-violet) 50% 66.66%,
+    var(--c-amber) 66.66% 83.33%,
+    var(--c-rose) 83.33%
   );
 }
 
@@ -1670,7 +1672,7 @@
   line-height: 1.05;
   overflow-wrap: anywhere;
   text-decoration: none;
-  background: linear-gradient(90deg, var(--c-cyan), var(--c-blue), var(--c-violet), var(--c-rose)) 0 100% / 0 3px no-repeat;
+  background: linear-gradient(90deg, var(--c-cyan), var(--c-blue), var(--c-violet), var(--c-amber), var(--c-rose)) 0 100% / 0 3px no-repeat;
   transition: background-size var(--duration-very-slow) var(--ease-expo);
 }
 

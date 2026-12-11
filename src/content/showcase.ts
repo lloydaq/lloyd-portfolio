@@ -1,5 +1,6 @@
-// The five approved projects as the home page, the explorer and the terminal present them
-// (owner, 2026-12-11: TND, DataSentry, FlowCast, CampusSignal and Inkshift, nothing else).
+// The approved projects as the home page, the explorer and the terminal present them
+// (owner, 2026-12-11: TND, DataSentry, FlowCast, CampusSignal and Inkshift; Scamuraii added
+// back by the owner the same day; nothing else).
 // Every figure and claim comes from a project content file, which was checked against its
 // repository, or from the repositories' own history (first and latest commit dates, read
 // on 2026-12-11). Problem and approach lines restate those files in fewer words.
@@ -7,16 +8,29 @@ import * as cs from './campussignal';
 import * as ds from './datasentry';
 import * as fc from './flowcast';
 import * as ink from './inkshift';
+import * as sc from './scamuraii';
 import type { Summary } from './summary';
 import * as tndContent from './tnd';
-import { campusSignalPath, campusSignalRepo, caseStudyPath, dataSentryPath, dataSentryRepo, flowCastPath, flowCastRepo, tndRepo, type Screenshot } from './site';
+import {
+  campusSignalPath,
+  campusSignalRepo,
+  caseStudyPath,
+  dataSentryPath,
+  dataSentryRepo,
+  flowCastPath,
+  flowCastRepo,
+  scamuraiiPath,
+  scamuraiiRepo,
+  tndRepo,
+  type Screenshot,
+} from './site';
 
-export type ShowcaseId = 'tnd' | 'datasentry' | 'flowcast' | 'campussignal' | 'inkshift';
+export type ShowcaseId = 'tnd' | 'datasentry' | 'flowcast' | 'campussignal' | 'scamuraii' | 'inkshift';
 
 /** Each project's colour on the page: a token in global.css (--c-<hue>). */
-export type Hue = 'cyan' | 'lime' | 'blue' | 'violet' | 'rose';
+export type Hue = 'cyan' | 'lime' | 'blue' | 'violet' | 'amber' | 'rose';
 
-export type Category = 'Applied AI' | 'ML tooling' | 'Forecasting' | 'Platform' | 'Open source';
+export type Category = 'Applied AI' | 'ML tooling' | 'Forecasting' | 'Platform' | 'Voice AI' | 'Open source';
 export type Kind = 'Full-stack app' | 'Web tool' | 'Library';
 
 export interface Project extends Summary {
@@ -154,6 +168,34 @@ export const projects: Project[] = [
     features: cs.features,
     caseStudy: campusSignalPath,
     repo: campusSignalRepo,
+  },
+  {
+    id: 'scamuraii',
+    title: sc.scamuraii.name,
+    short: 'Scamuraii',
+    hue: 'amber',
+    tagline: sc.scamuraii.tagline,
+    kicker: 'Voice AI · ForgeX 2026',
+    pitch: 'Consented practice scam calls for elderly parents, in Kannada, Hindi and English, that stop at the first slip and coach.',
+    problem:
+      'Scam calls pressure elderly people in their own language, and the first real call is the worst moment to learn the warning signs.',
+    approach:
+      'A family member sends a practice call to a parent’s phone; an AI caller plays a scam script, records each risky reply as a slip, switches to coaching at the first major slip, and the family sees the slips, the hang-up time and tips.',
+    decisions: sc.decisions.slice(0, 3).map((d) => d.title),
+    tech: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Supabase', 'Claude (OpenRouter)', 'Hey Koala'],
+    category: 'Voice AI',
+    kind: 'Full-stack app',
+    featured: true,
+    proof: { figure: 'Top 10', label: 'at the ForgeX 2026 hackathon, of 25 shortlisted teams of two' },
+    status: 'Live · ready-made calls',
+    shots: [sc.screenshots[0]!, sc.screenshots[1]!],
+    built: { first: '2026-11-25', latest: '2026-12-11' },
+    summary: sc.scamuraii.summary,
+    features: sc.features,
+    caseStudy: scamuraiiPath,
+    repo: scamuraiiRepo,
+    demo: sc.scamuraii.site,
+    demoLabel: 'Live site',
   },
   {
     id: 'inkshift',

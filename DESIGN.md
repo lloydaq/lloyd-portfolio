@@ -17,6 +17,7 @@ colors:
   project-lime: "#c6f36d"
   project-blue: "#7da0ff"
   project-violet: "#b79dff"
+  project-amber: "#ffb454"
   project-rose: "#ff92bd"
   paper-ground: "#f1f1ec"
   paper-sheet: "#fafaf6"
@@ -108,9 +109,9 @@ components:
 
 **Creative North Star: "Signal"** (owner brief "Portfolio Overdrive", 2026-12-11; replaces "Ink" / "Linen & clay")
 
-The site reads as an instrument: a near-black panel at night, a printed spec sheet by day. One electric-blue accent carries focus and the primary action; each project has its own signal colour (TND cyan, DataSentry lime, FlowCast blue, CampusSignal violet, Inkshift rose) that tints its chapter, its sigil, its timeline node, its explorer card and, on its case study, the whole page's accent. The ink theme switch stays the site's signature.
+The site reads as an instrument: a near-black panel at night, a printed spec sheet by day. One electric-blue accent carries focus and the primary action; each project has its own signal colour (TND cyan, DataSentry lime, FlowCast blue, CampusSignal violet, Scamuraii amber, Inkshift rose) that tints its chapter, its sigil, its timeline node, its explorer card and, on its case study, the whole page's accent. The ink theme switch stays the site's signature.
 
-The home page runs: hero (name, role, the statement "Building intelligence *that shows its work.*", actions, availability, a featured-projects channel strip and a five-burst signal trace) → projects (marquee, a tally of verified figures, an index, one full-bleed stage per project with problem / approach / decisions / stack) → explore (search and filters) → skills (constellation) → journey (timeline) → terminal → résumé → contact.
+The home page runs: hero (name, role, the statement "Building intelligence *that shows its work.*", actions, availability, a featured-projects channel strip and a six-burst signal trace) → projects (marquee, a tally of verified figures, an index, one full-bleed stage per project with problem / approach / decisions / stack) → explore (search and filters) → skills (constellation) → journey (timeline) → terminal → résumé → contact.
 
 Neon is allowed by this brief and kept tasteful: glow (`--bloom`) is a soft halo at night only, never on body text, and switches off entirely on paper, where offset shadows take its place. Still rejected: stock photos, fake data, fake forms, skill percentages, animation without a purpose.
 
@@ -118,14 +119,14 @@ Neon is allowed by this brief and kept tasteful: glow (`--bloom`) is a soft halo
 - Huge expanded type (Archivo at 112–125% width) against vast dark ground.
 - Instrument Serif italic for the one phrase in a line that carries the voice and for proof figures.
 - JetBrains Mono for meta, the terminal, and statuses.
-- Original SVG only: per-project sigils (`Sigil.tsx`), the hero signal trace, the constellation lines.
+- Original SVG only: per-project sigils (`Sigil.tsx`; Scamuraii's is a voice line inside a shield), the hero signal trace, the constellation lines.
 
 ## Colors
 
 "Signal" (2026-12-11). Tokens in `src/styles/global.css`; ratios below are against the ground and all text pairs meet WCAG AA (lowest pair in use: paper lime on the raised sheet, 4.5:1).
 
-- **Night** — ground #0a0b0e; sheets #111318 / #181b22; ink #eceef3 (17.0:1); muted #a5aab7 (8.5:1); faint #868c9a (5.8:1); hairlines #1d2029 / #343946; accent #8b97ff (7.5:1, #07080c on it at 7.6:1), as text #a5aeff (9.5:1); status lime #c6f36d (15.4:1). Project signals: cyan #62dcec (12.2:1), lime #c6f36d (15.4:1), blue #7da0ff (7.8:1), violet #b79dff (8.7:1), rose #ff92bd (9.5:1). Hero plume #20254a with #1f7f93 edges.
-- **Paper** — ground #f1f1ec; sheets #fafaf6 / #e6e6df; ink #0e1016 (16.8:1); muted #464b57 (7.7:1); faint #5a5f6b (5.6:1); hairlines #d9d9d1 / #a3a59d; accent #3141d4 (6.5:1, #f7f7ff on it at 6.9:1), as text #2b39c0 (7.6:1); status moss #3f6b00 (5.6:1). Project signals: cyan #00707f (5.1:1), lime #477300 (5.0:1), blue #2f4fd6 (5.8:1), violet #6a43d6 (5.5:1), rose #b42a63 (5.4:1). No glow (`--bloom: 0`).
+- **Night** — ground #0a0b0e; sheets #111318 / #181b22; ink #eceef3 (17.0:1); muted #a5aab7 (8.5:1); faint #868c9a (5.8:1); hairlines #1d2029 / #343946; accent #8b97ff (7.5:1, #07080c on it at 7.6:1), as text #a5aeff (9.5:1); status lime #c6f36d (15.4:1). Project signals: cyan #62dcec (12.2:1), lime #c6f36d (15.4:1), blue #7da0ff (7.8:1), violet #b79dff (8.7:1), amber #ffb454 (11.2:1), rose #ff92bd (9.5:1). Hero plume #20254a with #1f7f93 edges.
+- **Paper** — ground #f1f1ec; sheets #fafaf6 / #e6e6df; ink #0e1016 (16.8:1); muted #464b57 (7.7:1); faint #5a5f6b (5.6:1); hairlines #d9d9d1 / #a3a59d; accent #3141d4 (6.5:1, #f7f7ff on it at 6.9:1), as text #2b39c0 (7.6:1); status moss #3f6b00 (5.6:1). Project signals: cyan #00707f (5.1:1), lime #477300 (5.0:1), blue #2f4fd6 (5.8:1), violet #6a43d6 (5.5:1), amber #8a5300 (5.6:1), rose #b42a63 (5.4:1). No glow (`--bloom: 0`).
 - Each project colour has an `-rgb` triple; `[data-hue]` maps it to `--pc` / `--pc-rgb` for any element, and `:root[data-project]` makes it the case study's accent (ink trail included).
 - The projects section's ambient wash (`--amb`, a registered `<color>`) eases to the colour of the stage in view.
 - `theme-color`: #0a0b0e / #f1f1ec. Print and PDF use white paper with #3141d4 / #2b39c0.
@@ -142,11 +143,11 @@ Neon is allowed by this brief and kept tasteful: glow (`--bloom`) is a soft halo
 
 **Per-section motion language (2026-12-11).** No scroll hijacking: everything is scroll-*linked* (`animation-timeline: view()`) or plays once, and all of it is removed with reduced motion or the site switch.
 
-- **Hero** — letters rise into place; the signal trace draws its five bursts (one per project colour) and a pulse runs along it; on leaving, the name sinks back.
+- **Hero** — letters rise into place; the signal trace draws its six bursts (one per project colour) and a pulse runs along it; on leaving, the name sinks back.
 - **Projects** — the ambient wash changes colour stage by stage; each stage's name band wipes across, its number grows, its title unmasks, its proof figure is hand-written, the first plate tilts up from the page and the second rides against the scroll, the spec rows rise.
 - **Explore** — filtering re-flows cards with an in-page View Transition.
 - **Skills** — choosing a field draws lines out from the core and the skills fly out along them, then float.
-- **Journey** — the spine fills in the five project colours as it is read; cards slide in from alternate sides; nodes grow.
+- **Journey** — the spine fills in the six project colours as it is read; cards slide in from alternate sides; nodes grow.
 - **Résumé / contact** — the card rises as a sheet; the email grows to full size.
 
 The list below records the motion inherited from earlier rounds; anything not listed above that still applies keeps working the same way.

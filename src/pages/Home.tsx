@@ -112,11 +112,12 @@ function Marquee() {
  */
 function SignalTrace() {
   const bursts = [
-    'M150 80 l14 -30 l12 58 l12 -74 l14 82 l12 -50 l10 14',
-    'M430 80 l10 -14 l10 26 l12 -46 l10 52 l12 -30 l10 12',
-    'M700 80 l14 -40 l14 70 l12 -58 l14 44 l12 -16',
-    'M970 80 l10 -22 l12 36 l12 -52 l12 64 l12 -40 l10 14',
-    'M1230 80 l12 -34 l12 50 l12 -24 l14 18',
+    'M110 80 l14 -30 l12 58 l12 -74 l14 82 l12 -50 l10 14',
+    'M340 80 l10 -14 l10 26 l12 -46 l10 52 l12 -30 l10 12',
+    'M570 80 l14 -40 l14 70 l12 -58 l14 44 l12 -16',
+    'M800 80 l10 -22 l12 36 l12 -52 l12 64 l12 -40 l10 14',
+    'M1030 80 l8 -18 l10 44 l10 -66 l12 70 l10 -38 l10 8',
+    'M1260 80 l12 -34 l12 50 l12 -24 l14 18',
   ];
   return (
     <svg className="trace" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -208,7 +209,7 @@ function ProjectIndex() {
 
 /** One project, on a stage of its own colour, introduced by its name running across the page. */
 function Stage({ project, index }: { project: Project; index: number }) {
-  const { id, title, subtitle, kicker, pitch, proof, shots, caseStudy, repo, demo, npm, problem, approach, decisions, tech } = project;
+  const { id, title, subtitle, kicker, pitch, proof, shots, caseStudy, repo, demo, demoLabel, npm, problem, approach, decisions, tech } = project;
   const titleId = `${id}-title`;
   const hasCase = caseStudy.startsWith('/work/');
   const [state, copy] = useCopy();
@@ -276,8 +277,8 @@ function Stage({ project, index }: { project: Project; index: number }) {
               <GitHub /> Code
             </a>
             {demo && (
-              <a className="button" href={demo} rel="noopener" aria-label={`Open the live demo: ${title}`}>
-                Demo <ArrowUpRight />
+              <a className="button" href={demo} rel="noopener" aria-label={`Open the live ${demoLabel ? 'site' : 'demo'}: ${title}`}>
+                {demoLabel ?? 'Demo'} <ArrowUpRight />
               </a>
             )}
             {npm && (
@@ -468,7 +469,7 @@ export function Home() {
               </div>
               <nav className="channels" aria-label="Featured projects">
                 <p className="channels__label" aria-hidden="true">
-                  Five signals
+                  Six signals
                 </p>
                 <ol className="channels__list">
                   {projects.map((p, i) => (
@@ -509,16 +510,17 @@ export function Home() {
                 <Split text="Projects" />
               </h2>
               <p className="section__lede">
-                Four applications built end to end, and one open-source library. Each has its own colour on this page, and each
-                application opens into a case study with the architecture, the decisions and the limits.
+                Five applications built end to end (one of them at a hackathon, in a team of two) and one open-source library.
+                Each has its own colour on this page, and each application opens into a case study with the architecture, the
+                decisions and the limits.
               </p>
             </div>
             <ul className="tally" aria-label="In numbers">
               <li>
                 <span className="tally__n">
-                  <Count text="4" />
+                  <Count text="5" />
                 </span>
-                <span className="tally__l">applications, solo, end to end</span>
+                <span className="tally__l">applications built end to end</span>
               </li>
               <li>
                 <span className="tally__n">
@@ -557,7 +559,7 @@ export function Home() {
               <h2 id="explore-title" className="section__title">
                 <Split text="Explore" />
               </h2>
-              <p className="section__lede">Search the five projects, or filter them by technology, category or kind.</p>
+              <p className="section__lede">Search the six projects, or filter them by technology, category or kind.</p>
             </div>
             <LabSlot height="34rem">
               <Explorer />
@@ -627,7 +629,7 @@ export function Home() {
                 applications.
               </p>
               <p>
-                Across TND, DataSentry, FlowCast and CampusSignal the habit is the same: measure honestly, say where a result stops,
+                Across TND, DataSentry, FlowCast, CampusSignal and Scamuraii the habit is the same: measure honestly, say where a result stops,
                 and test it before claiming it.
               </p>
             </div>

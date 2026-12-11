@@ -14,17 +14,20 @@ export const tndRepo = 'https://github.com/lloydaq/TND-The-News-Detector';
 export const dataSentryRepo = 'https://github.com/lloydaq/DataSentry';
 export const flowCastRepo = 'https://github.com/lloydaq/flowcast';
 export const campusSignalRepo = 'https://github.com/lloydaq/CampusSignal-pro';
+export const scamuraiiRepo = 'https://github.com/lloydaq/Scamuraii';
 
 export const caseStudyPath = '/work/tnd/';
 export const dataSentryPath = '/work/datasentry/';
 export const flowCastPath = '/work/flowcast/';
 export const campusSignalPath = '/work/campussignal/';
+export const scamuraiiPath = '/work/scamuraii/';
 
-export type ProjectId = 'tnd' | 'datasentry' | 'flowcast' | 'campussignal';
+export type ProjectId = 'tnd' | 'datasentry' | 'flowcast' | 'campussignal' | 'scamuraii';
 
 /**
- * The four case studies in reading order. The site shows only the owner's approved projects
- * (2026-12-11): these four and Inkshift, which has no case study. See PRODUCT.md. Kept here (not imported from each project's
+ * The five case studies in reading order. The site shows only the owner's approved projects:
+ * these five and Inkshift, which has no case study (owner, 2026-12-11; Scamuraii added back
+ * the same day). See PRODUCT.md. Kept here (not imported from each project's
  * content file) so a case study can link to the next one without bundling its content.
  * Taglines must match the content files; content.test.ts checks that.
  */
@@ -33,6 +36,7 @@ export const projectOrder: readonly { id: ProjectId; name: string; tagline: stri
   { id: 'datasentry', name: 'DataSentry', tagline: 'Dataset diagnostics for machine learning', path: dataSentryPath },
   { id: 'flowcast', name: 'FlowCast', tagline: 'Traffic speed forecasting for Los Angeles highways', path: flowCastPath },
   { id: 'campussignal', name: 'CampusSignal', tagline: 'One platform for many colleges', path: campusSignalPath },
+  { id: 'scamuraii', name: 'Scamuraii', tagline: 'Fire drills for scam calls', path: scamuraiiPath },
 ];
 
 /** The project after `id`, wrapping from the last back to the first. */
@@ -116,6 +120,8 @@ export const skills: { name: string; items: Skill[] }[] = [
       { name: 'PyTorch' },
       { name: 'Graph neural networks (DCRNN)', match: 'DCRNN' },
       { name: 'Label review (Cleanlab)', match: 'Cleanlab' },
+      { name: 'Voice agents (Hey Koala)', match: 'Hey Koala' },
+      { name: 'Claude via OpenRouter', match: 'OpenRouter' },
     ],
   },
   {
@@ -140,6 +146,7 @@ export const skills: { name: string; items: Skill[] }[] = [
       { name: 'HTTPX' },
       { name: 'Trafilatura' },
       { name: 'Multi-tenant isolation', match: 'tenant' },
+      { name: 'Supabase' },
     ],
   },
   {
@@ -148,6 +155,7 @@ export const skills: { name: string; items: Skill[] }[] = [
       { name: 'React', portfolio: true },
       { name: 'Vite', portfolio: true },
       { name: 'TanStack Query' },
+      { name: 'Next.js', match: 'Next\\.js' },
       { name: 'Tailwind CSS' },
       { name: 'Leaflet' },
       { name: 'View Transitions API', match: 'View Transitions', portfolio: true },
