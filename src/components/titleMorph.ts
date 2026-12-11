@@ -26,12 +26,25 @@ function name(el: HTMLElement | null | undefined): void {
 
 function clear(): void {
   for (const el of cards()) el.style.viewTransitionName = '';
+  header(false);
+}
+
+/**
+ * The header holds still across a page change, so it is named for the transition only. A
+ * permanent view-transition-name would make it a backdrop root: its frosted bar and the
+ * phone menu's glass would blur nothing but the header, and the page would show through.
+ */
+function header(on: boolean): void {
+  const el = document.querySelector<HTMLElement>('.site-header');
+  if (el) el.style.viewTransitionName = on ? 'site-header' : '';
 }
 
 export function initTitleMorph(): void {
   window.addEventListener('pageswap', (event) => {
     const { viewTransition, activation } = event as NavigationTransitionEvent;
-    if (!viewTransition || !activation?.entry?.url) return;
+    if (!viewTransition) return;
+    header(true);
+    if (!activation?.entry?.url) return;
     const path = new URL(activation.entry.url).pathname;
     name([...cards()].find((el) => el.dataset.morphHref === path));
   });
@@ -39,8 +52,14 @@ export function initTitleMorph(): void {
   window.addEventListener('pagereveal', (event) => {
     const { viewTransition } = event as NavigationTransitionEvent;
     if (!viewTransition) return;
+    header(true);
     const id = decodeURIComponent(window.location.hash.slice(1));
     name([...cards()].find((el) => el.dataset.morph === `title-${id}`));
     viewTransition.finished.finally(clear);
+  });
+
+  // Coming back from the back/forward cache, the old page's names are still set.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) clear();
   });
 }

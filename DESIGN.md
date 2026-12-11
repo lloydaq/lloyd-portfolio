@@ -144,7 +144,7 @@ Neon is allowed by this brief and kept tasteful: glow (`--bloom`) is a soft halo
 **Per-section motion language (2026-12-11).** No scroll hijacking: everything is scroll-*linked* (`animation-timeline: view()`) or plays once, and all of it is removed with reduced motion or the site switch.
 
 - **Hero** — letters rise into place; the signal trace draws its six bursts (one per project colour) and a pulse runs along it; on leaving, the name sinks back.
-- **Projects** — the ambient wash changes colour stage by stage; each stage's name band wipes across, its number grows, its title unmasks, its proof figure is hand-written, the first plate tilts up from the page and the second rides against the scroll, the spec rows rise.
+- **Projects** — the ambient wash changes colour stage by stage; each stage's name band wipes in and then runs continuously (alternating direction, speed matched across names), its number grows, its title unmasks, its proof figure is hand-written, the first plate tilts up from the page and the second rides against the scroll, the spec rows rise.
 - **Explore** — filtering re-flows cards with an in-page View Transition.
 - **Skills** — choosing a field draws lines out from the core and the skills fly out along them, then float.
 - **Journey** — the spine fills in the six project colours as it is read; cards slide in from alternate sides; nodes grow.
@@ -187,7 +187,7 @@ One language: things rise out of masks, open from slits, and ink floods. Easing 
 
 ## Components
 
-- **Header**: sticky, frosted ground, an ink-drop mark beside the name (turns on hover), links, a rounded-square theme toggle; on phones the menu is the button grown into a glass card (unchanged behaviour).
+- **Header**: sticky, frosted ground (it is named for view transitions only during a page change, so its blur and the phone menu's glass see the page), an ink-drop mark beside the name (turns on hover), links, a rounded-square theme toggle; on phones the menu is the button grown into a glass card (unchanged behaviour).
 - **Buttons**: pill, 1px strong hairline, ink flood on hover; primary clay; text buttons underline.
 - **Chapter**: number (light, huge) / of-total (mono), kicker (mono clay), title, pitch, proof (serif figure + label over a strong rule), tags (mono with slashes), actions (case study, code, demo, copy summary).
 - **Plate**: screenshot frame (12px radius, hairline, deep soft shadow, clay ring on hover) with a mono "Fig. n.m" caption.

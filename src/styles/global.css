@@ -54,8 +54,8 @@
   --glass-highlight: inset 0 1px 0 rgb(225 232 255 / 0.08), 0 6px 18px -10px rgb(0 0 0 / 0.7);
   --header-bg: rgb(10 11 14 / 0.82);
   --menu-bg: radial-gradient(120% 55% at 100% 0%, rgb(var(--accent-rgb) / 0.14), transparent 60%),
-    linear-gradient(160deg, rgb(24 27 36 / 0.72), rgb(10 11 14 / 0.62));
-  --scrim: rgb(3 4 8 / 0.6);
+    linear-gradient(160deg, rgb(24 27 36 / 0.8), rgb(10 11 14 / 0.72));
+  --scrim: rgb(3 4 8 / 0.55);
   /* How light the signal is: bloom behind lit things, and the ambient wash of the project
      in view. Day prints instead, so it turns these down and uses offset shadows. */
   --bloom: 1;
@@ -166,8 +166,8 @@
   --glass-highlight: inset 0 1px 0 rgb(255 255 252 / 0.95), 0 6px 18px -12px rgb(14 16 22 / 0.25);
   --header-bg: rgb(241 241 236 / 0.86);
   --menu-bg: radial-gradient(120% 55% at 100% 0%, rgb(var(--accent-rgb) / 0.08), transparent 60%),
-    linear-gradient(160deg, rgb(252 252 248 / 0.86), rgb(230 230 223 / 0.7));
-  --scrim: rgb(14 16 22 / 0.18);
+    linear-gradient(160deg, rgb(252 252 248 / 0.78), rgb(236 236 230 / 0.66));
+  --scrim: rgb(14 16 22 / 0.22);
   --bloom: 0;
   --wash: 0.07;
   --print: 1;
@@ -611,15 +611,15 @@ code,
     overflow: hidden;
   }
 
-  /* The page behind dims and softens. */
+  /* The page behind dims and blurs. */
   .site-nav__scrim {
     display: block;
     position: fixed;
     inset: 0;
     z-index: 0;
     background: var(--scrim);
-    -webkit-backdrop-filter: blur(4px) saturate(0.9);
-    backdrop-filter: blur(4px) saturate(0.9);
+    -webkit-backdrop-filter: blur(10px) saturate(0.85);
+    backdrop-filter: blur(10px) saturate(0.85);
     opacity: 0;
     visibility: hidden;
     transition:
@@ -651,9 +651,11 @@ code,
     border: 1px solid var(--glass-border);
     border-radius: 1.75rem;
     background: var(--menu-bg);
-    -webkit-backdrop-filter: blur(28px) saturate(1.8);
-    backdrop-filter: blur(28px) saturate(1.8);
-    box-shadow: var(--glass-highlight);
+    -webkit-backdrop-filter: blur(36px) saturate(1.6);
+    backdrop-filter: blur(36px) saturate(1.6);
+    box-shadow:
+      var(--glass-highlight),
+      0 30px 60px -24px rgb(0 0 0 / 0.45);
     clip-path: inset(0 0 calc(100% - var(--menu-btn)) calc(100% - var(--menu-btn)) round var(--radius));
     visibility: hidden;
     pointer-events: none;
@@ -1837,9 +1839,7 @@ kbd {
   }
 }
 
-.site-header {
-  view-transition-name: site-header;
-}
+/* .site-header is named site-header only during a page change (titleMorph.ts). */
 
 .kinetic-grid {
   view-transition-name: page-grid;
@@ -2221,4 +2221,11 @@ svg[class*='sigil'] {
 svg[class*='sigil'] .sigil__fill {
   fill: currentColor;
   stroke: none;
+}
+
+/* Without backdrop blur, the phone menu is a solid sheet so the page never shows through. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-nav {
+    --menu-bg: var(--sheet);
+  }
 }
