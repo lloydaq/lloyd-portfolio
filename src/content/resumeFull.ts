@@ -110,17 +110,6 @@ export const fullProjects: FullProject[] = [
       'Follows the system theme, remembers the choice, avoids a flash on load and switches instantly with reduced motion; about 6 kB gzipped, with no runtime dependencies.',
     ],
   },
-  {
-    id: 'portfolio',
-    name: 'This portfolio',
-    links: 'lloyd-portfolio-sand.vercel.app · github.com/lloydaq/lloyd-portfolio',
-    context: 'Solo project · deployed on Vercel',
-    stack: 'React 19, TypeScript, Vite; Vitest, Playwright, axe',
-    points: [
-      'Built a static multi-page site with a case study per project, no backend, no analytics and no third-party requests at runtime.',
-      'Tested in Chromium, Firefox, WebKit and mobile Chromium, including WCAG 2.2 AA accessibility checks in both themes, with a performance budget enforced at build time.',
-    ],
-  },
 ];
 
 
