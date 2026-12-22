@@ -1,8 +1,8 @@
 import { Fragment } from 'react';
 
-/** Paths break only after "/"; identifiers never split. */
+/** Paths and names break only after "/" and "_". */
 export function Breakable({ text }: { text: string }) {
-  const parts = text.split(/(?<=\/)/);
+  const parts = text.split(/(?<=[/_])/);
   return (
     <>
       {parts.map((part, i) => (

@@ -18,7 +18,7 @@ import {
   fullSkills,
   fullSummary,
 } from '../content/resumeFull';
-import { profile, RESUME_FULL_PAGE, RESUME_FULL_PDF, RESUME_PAGE, RESUME_PDF } from '../content/site';
+import { availability, profile, RESUME_FULL_PAGE, RESUME_FULL_PDF, RESUME_PAGE, RESUME_PDF, shortDate } from '../content/site';
 
 const strip = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
 
@@ -87,7 +87,7 @@ export function ResumePage({ variant = 'short' }: { variant?: Variant }) {
               </h1>
               <p className="cv-sheet__headline">{resume.headline}</p>
               <p className="cv-sheet__open">
-                {profile.lookingFor} · {profile.workWhere}
+                {availability.detail} · {availability.where} <span className="nowrap">(Last confirmed {shortDate(availability.asOf)})</span>
               </p>
               <p className="cv-sheet__contact">
                 <span>{resume.location}</span>

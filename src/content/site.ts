@@ -139,6 +139,8 @@ export const homeSections: readonly { id: string; label: string; key: string }[]
 export interface Skill {
   name: string;
   match?: string;
+  /** The works that use it, listed by hand: tools show in a work's test tables, not its summary. */
+  works?: readonly WorkId[];
   /** This portfolio's own code uses it (package.json, src/). */
   portfolio?: boolean;
   source?: 'resume';
@@ -210,11 +212,11 @@ export const skills: { name: string; items: Skill[] }[] = [
   {
     name: 'Tools',
     items: [
-      { name: 'pytest' },
-      { name: 'Playwright', portfolio: true },
-      { name: 'Vitest', portfolio: true },
-      { name: 'axe accessibility checks', match: 'axe', portfolio: true },
-      { name: 'GitHub Actions', match: 'CI' },
+      { name: 'pytest', works: ['tnd', 'datasentry', 'flowcast', 'campussignal'] },
+      { name: 'Playwright', works: ['tnd', 'flowcast', 'campussignal'], portfolio: true },
+      { name: 'Vitest', works: ['flowcast', 'campussignal'], portfolio: true },
+      { name: 'axe accessibility checks', works: ['campussignal'], portfolio: true },
+      { name: 'GitHub Actions', works: ['tnd'] },
       { name: 'GitHub Pages' },
       { name: 'npm publishing', match: 'npm' },
     ],

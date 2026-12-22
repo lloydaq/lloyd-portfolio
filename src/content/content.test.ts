@@ -222,6 +222,10 @@ describe('Wall labels', () => {
   it('names a work beside a skill only if the skill is not from the résumé alone', () => {
     const all = skills.flatMap((g) => g.items);
     expect(usedIn(all.find((s) => s.name === 'Java')!)).toEqual([]);
+    const ids = (name: string) => usedIn(all.find((s) => s.name === name)!).map((p) => p.id);
+    expect(ids('pytest')).toEqual(['tnd', 'datasentry', 'flowcast', 'campussignal']);
+    expect(ids('Playwright')).toEqual(['tnd', 'flowcast', 'campussignal']);
+    expect(ids('GitHub Actions')).toEqual(['tnd']);
     expect(usedIn(all.find((s) => s.name === 'PyTorch')!).map((p) => p.id)).toEqual(['flowcast']);
     // Nothing in the index goes unexplained.
     for (const s of all) expect(usedIn(s).length > 0 || s.portfolio || s.source === 'resume', s.name).toBe(true);

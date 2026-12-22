@@ -139,3 +139,11 @@
     transform: translateY(-12px);
   }
 }
+
+@media (forced-colors: active) {
+  .palette__item[aria-selected='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

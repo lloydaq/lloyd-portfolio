@@ -179,8 +179,9 @@ button {
   outline-offset: 3px;
 }
 
-/* Programmatic focus only (the skip link's target). */
-main:focus {
+/* Programmatic focus only (the skip link's target, a section jumped to). */
+main:focus,
+[tabindex='-1']:focus {
   outline: none;
 }
 
@@ -205,7 +206,7 @@ pre {
 }
 
 code {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .visually-hidden {
@@ -435,6 +436,23 @@ kbd {
   gap: 0.5rem;
   min-height: 2.75rem;
   font-size: var(--small);
+}
+
+/* Links that are pictures: the ring is drawn on top, in two tones to hold on any colour. */
+.plate__link:focus-visible,
+.next-work__link:focus-visible {
+  outline: none;
+}
+
+.plate__link:focus-visible::after,
+.next-work__link:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  z-index: 3;
+  border: 3px solid var(--ground);
+  outline: 3px solid var(--ink);
+  pointer-events: none;
 }
 
 /* ---------- Artwork ---------- */

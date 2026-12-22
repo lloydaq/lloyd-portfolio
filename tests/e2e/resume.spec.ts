@@ -32,3 +32,16 @@ test('the two versions link to each other and to their own PDF', async ({ page }
   await expect(page).toHaveURL(/\/resume\/full\/$/);
   await expect(page.getByRole('link', { name: 'Download PDF' })).toHaveAttribute('href', '/lloyd-dsouza-resume-detailed.pdf');
 });
+
+test('both say when availability was confirmed, and carry every caveat', async ({ page }) => {
+  for (const path of ['/resume/', '/resume/full/']) {
+    await open(page, path);
+    const sheet = page.locator('.cv-sheet');
+    await expect(sheet).toContainText(/Last confirmed \d+ \w+ 2026/);
+    expect((await sheet.innerText()).match(/not deployed/g), path).toHaveLength(3);
+    await expect(sheet).toContainText('Om Patkar');
+    await expect(sheet).toContainText(/key expired on 6 Dec/);
+    await expect(sheet).toContainText('ready-made English calls');
+    await expect(sheet).toContainText('live voice calls are offline');
+  }
+});

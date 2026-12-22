@@ -1,13 +1,13 @@
-import { useEffect, useRef, useState, type ComponentType, type MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type MouseEvent } from 'react';
 import { homeSections, RESUME_PAGE } from '../content/site';
 import { Drop, Search, Still, Waves } from './Icons';
 import { celebrate, createKonamiReader } from './konami';
-import { createKeyReader, isTyping, run } from './keyShortcuts';
-import { setSiteMotionReduced, useSiteMotionReduced } from './motionPref';
+import { createKeyReader, focusSection, isTyping, run, shortcutsOff } from './keyShortcuts';
+import { setSiteMotionReduced, useReducedMotion, useSiteMotionReduced } from './motionPref';
 import { applyTheme, readStoredTheme, systemTheme, useTheme } from './theme';
 import { switchTheme } from './themeSwitch';
 
-type PaletteType = ComponentType<{ initial: string; onClose: () => void }>;
+type PaletteType = ComponentType<{ initial: string; onClose: (went?: string) => void }>;
 const loadPalette = () => import('./Palette').then((m) => m.Palette as PaletteType);
 
 /** The sections worth a place in the bar; the palette lists every one. */
@@ -16,6 +16,8 @@ const inBar = homeSections.filter((s) => ['projects', 'about', 'engineering', 'c
 export function Header({ base }: { base: '' | '/' }) {
   const theme = useTheme();
   const still = useSiteMotionReduced();
+  /** Already still because the system asks for it, whatever the switch says. */
+  const allStill = useReducedMotion();
   const [Palette, setPalette] = useState<PaletteType | null>(null);
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
@@ -34,6 +36,11 @@ export function Header({ base }: { base: '' | '/' }) {
       () => (typed.current = null),
     );
   };
+
+  // Open, with the keyboard in its field: keys are nobody's to hold back any more.
+  useLayoutEffect(() => {
+    if (open) typed.current = null;
+  }, [open]);
 
   // Follow the system theme until the visitor picks one.
   useEffect(() => {
@@ -64,6 +71,7 @@ export function Header({ base }: { base: '' | '/' }) {
         if (event.key.length === 1 || event.key === 'Enter') event.preventDefault();
         return;
       }
+      if (shortcutsOff()) return;
       if (konami(event.key)) celebrate();
       const action = press(event.key, performance.now());
       if (!action) return;
@@ -120,11 +128,11 @@ export function Header({ base }: { base: '' | '/' }) {
           type="button"
           className="tool motion-toggle"
           onClick={() => setSiteMotionReduced(!still)}
-          aria-pressed={still}
+          aria-pressed={allStill}
           aria-label="Reduce motion"
-          title={still ? 'Motion reduced: press to allow it again' : 'Reduce motion'}
+          title={allStill && !still ? 'Your system already asks for reduced motion' : still ? 'Motion reduced: press to allow it again' : 'Reduce motion'}
         >
-          {still ? <Still /> : <Waves />}
+          {allStill ? <Still /> : <Waves />}
         </button>
         <button
           type="button"
@@ -141,10 +149,10 @@ export function Header({ base }: { base: '' | '/' }) {
       {Palette && open && (
         <Palette
           initial={typed.current ?? ''}
-          onClose={() => {
-            typed.current = null;
+          onClose={(went) => {
             setOpen(false);
-            opener.current?.focus({ preventScroll: true });
+            if (went) focusSection(went);
+            else opener.current?.focus({ preventScroll: true });
           }}
         />
       )}

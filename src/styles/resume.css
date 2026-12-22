@@ -201,7 +201,9 @@
   }
 
   .cv-sheet__name {
-    font-size: 20pt;
+    font-size: 21pt;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
 
   .cv-sheet__headline,
@@ -233,6 +235,9 @@
   .cv-section__title {
     margin-bottom: 3pt;
     padding-bottom: 1pt;
+    border-bottom: 0.5pt solid #999;
+    font-size: 11pt;
+    font-weight: 700;
     break-after: avoid;
   }
 

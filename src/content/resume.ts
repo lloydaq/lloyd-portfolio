@@ -88,18 +88,18 @@ export const resumeProjects: ResumeProject[] = [
   {
     id: 'scamuraii',
     name: 'Scamuraii',
-    stack: 'Next.js, TypeScript, Supabase, Claude (OpenRouter), Hey Koala voice agent · ForgeX 2026, top 10, team of 2',
+    stack: 'Next.js, TypeScript, Supabase, Claude (OpenRouter), Hey Koala voice agent · with Om Patkar · ForgeX 2026, top 10',
     status: 'github.com/lloydaq/Scamuraii',
     points: [
       'Built AI practice scam calls for elderly users in Kannada, Hindi and English that stop and coach at the first slip.',
-      'Wired a voice agent to HMAC-signed tools; families see each slip live, with fallbacks when the AI is down.',
+      'Wired a voice agent to HMAC-signed tools. The ForgeX AI key expired on 6 Dec 2026: the site plays ready-made English calls; live voice calls are offline.',
     ],
   },
   {
     id: 'tnd',
     name: 'Trustworthy News Detector (TND)',
     stack: 'Python, FastAPI, Pydantic, Ollama, Trafilatura, HTTPX; HTML, CSS, JavaScript',
-    status: 'github.com/lloydaq/TND-The-News-Detector',
+    status: 'runs locally, not deployed · github.com/lloydaq/TND-The-News-Detector',
     points: [
       'Built a fact-checker: a local LLM pulls up to 5 claims per article and checks each against GNews and GDELT.',
       'Designed a deterministic 0–100 risk score; failed runs are marked DEGRADED; 159 pytest tests, Playwright CI.',
@@ -109,7 +109,7 @@ export const resumeProjects: ResumeProject[] = [
     id: 'datasentry',
     name: 'DataSentry',
     stack: 'Python, FastAPI, pandas, NumPy, scikit-learn; HTML, CSS, JavaScript',
-    status: 'github.com/lloydaq/DataSentry',
+    status: 'runs locally, not deployed · github.com/lloydaq/DataSentry',
     points: [
       'Built a tool screening CSVs of up to 200,000 rows for target leakage, label conflicts and quality issues.',
       'Caught a near-perfect leaking column and 20 of 180 test rows copied from training on its churn sample.',
@@ -129,10 +129,10 @@ export const resumeProjects: ResumeProject[] = [
     id: 'campussignal',
     name: 'CampusSignal',
     stack: 'Python, FastAPI, SQLAlchemy, Alembic, PostgreSQL; React, TypeScript, Tailwind CSS',
-    status: 'github.com/lloydaq/CampusSignal-pro',
+    status: 'demo data, not deployed · github.com/lloydaq/CampusSignal-pro',
     points: [
       'Built a multi-tenant campus platform; the server enforces college isolation on every request, with tests.',
-      'Implemented server-side sessions, CSRF checks and Argon2id password hashing; runs on demo data.',
+      'Implemented server-side sessions, CSRF checks and Argon2id password hashing.',
     ],
   },
 ];

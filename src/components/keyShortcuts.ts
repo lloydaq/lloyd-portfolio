@@ -15,6 +15,34 @@ export const GO_TO: Record<string, string> = {
   ...Object.fromEntries(homeSections.map((s) => [s.key, s.id])),
 };
 
+const OFF_KEY = 'shortcuts';
+
+/** Single keys can fire by accident, from speech input above all, so they can be turned off. */
+export function shortcutsOff(): boolean {
+  try {
+    return localStorage.getItem(OFF_KEY) === 'off';
+  } catch {
+    return false;
+  }
+}
+
+export function setShortcutsOff(off: boolean): void {
+  try {
+    if (off) localStorage.setItem(OFF_KEY, 'off');
+    else localStorage.removeItem(OFF_KEY);
+  } catch {
+    // Storage unavailable (private mode): the keys stay as they are.
+  }
+}
+
+/** Puts the keyboard in a section, so the next Tab goes on from there. */
+export function focusSection(id: string): void {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (!el.hasAttribute('tabindex')) el.tabIndex = -1;
+  el.focus({ preventScroll: true });
+}
+
 /** A second key must follow `g` within this long (ms). */
 const SEQUENCE_MS = 1000;
 
@@ -55,8 +83,10 @@ export function createKeyReader() {
 
 /** Goes to a home page section: a jump on the home page, a page change elsewhere. */
 export function goTo(id: string): void {
-  if (document.getElementById(id)) window.location.hash = id;
-  else window.location.href = id === 'top' ? '/' : `/#${id}`;
+  if (document.getElementById(id)) {
+    window.location.hash = id;
+    focusSection(id);
+  } else window.location.href = id === 'top' ? '/' : `/#${id}`;
 }
 
 /** Carries out an action on the current page. */

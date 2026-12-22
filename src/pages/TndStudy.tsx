@@ -202,7 +202,7 @@ export function TndStudy() {
                 <td data-label="Module">
                   {stage.files.map((f) => (
                     <code key={f} className="file">
-                      {f.replace(/^backend\/app\/|^frontend\//, '')}
+                      <Breakable text={f.replace(/^backend\/app\/|^frontend\//, '')} />
                     </code>
                   ))}
                 </td>

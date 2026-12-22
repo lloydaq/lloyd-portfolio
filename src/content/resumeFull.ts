@@ -37,14 +37,14 @@ export const fullProjects: FullProject[] = [
       'Built the family report: slips with their time into the call, pass or not, score, hang-up time, weak-spot tactic, belt levels (White, Orange, Green, Black), and AI-written tips for the family and the parent, with rule-based tips as fallback.',
       'Wrote the safety rules into code, not the prompt: a fixed practice-call notice opens every call, organisations are fictional, the caller never asks for an OTP, PIN or ID number, digits are redacted from stored slips, and no audio is stored.',
       'Cut the wait to answer a call from 5–10 s to 0.5 s by writing the script in the background when the call is sent; a failed live call falls back to talk mode in 0.1 s instead of a 25 s timeout.',
-      'Tested the accounts flow end to end with real tokens (22 checks, such as a stranger being unable to send a call to someone else’s parent). After the event’s AI key expired, the site keeps working with ready-made calls and the browser’s own voice.',
+      'Tested the accounts flow end to end with real tokens (22 checks, such as a stranger being unable to send a call to someone else’s parent). The ForgeX AI key expired on 6 December 2026: the site now plays ready-made English calls with the browser’s own voice, and live voice calls are offline.',
     ],
   },
   {
     id: 'tnd',
     name: 'Trustworthy News Detector (TND)',
     links: 'github.com/lloydaq/TND-The-News-Detector',
-    context: 'Solo project · v1.0.0, released 19 October 2026 · runs locally',
+    context: 'Solo project · v1.0.0, released 19 October 2026 · runs locally, not deployed',
     stack: 'Python, FastAPI, Pydantic, Ollama (llama3.2:3b), Trafilatura, HTTPX; HTML, CSS, JavaScript; pytest, Playwright',
     points: [
       'Built a misinformation risk assessment tool: paste a news article or its URL, and a local LLM extracts up to five checkable claims and three content signals.',
@@ -59,7 +59,7 @@ export const fullProjects: FullProject[] = [
     id: 'datasentry',
     name: 'DataSentry',
     links: 'github.com/lloydaq/DataSentry',
-    context: 'Solo project · version 0.1.0, all twelve planned phases complete · runs locally',
+    context: 'Solo project · version 0.1.0, all twelve planned phases complete · runs locally, not deployed',
     stack: 'Python, FastAPI, Pydantic, pandas, NumPy, scikit-learn, optional Cleanlab; HTML, CSS, JavaScript',
     points: [
       'Built a local-first diagnostics tool for machine-learning datasets: CSVs of up to 10 MB, 200,000 rows and 500 columns are profiled and screened for exact and near-duplicate rows, column quality, consistency, target problems and leakage.',

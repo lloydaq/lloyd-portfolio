@@ -13,7 +13,7 @@ import {
 } from '../content/site';
 import { projectSummaryText } from '../content/summary';
 import { Close, Search } from './Icons';
-import { goTo } from './keyShortcuts';
+import { goTo, setShortcutsOff, shortcutsOff } from './keyShortcuts';
 import { setSiteMotionReduced, useSiteMotionReduced } from './motionPref';
 import { useTheme } from './theme';
 import { switchTheme } from './themeSwitch';
@@ -32,6 +32,8 @@ interface Command {
   /** Only listed once something has been typed. */
   quiet?: boolean;
   /** Runs it. Returning text keeps the palette open and says it. */
+  /** The section of this page it goes to: the keyboard goes there too. */
+  to?: string;
   run: () => string | void | Promise<string>;
 }
 
@@ -58,7 +60,7 @@ function matches(command: Command, query: string): boolean {
  * combobox whose list is always open: focus stays in the field, arrow keys move the active
  * option, Enter runs it. A native modal <dialog> keeps focus in and closes on Escape.
  */
-export function Palette({ initial = '', onClose }: { initial?: string; onClose: () => void }) {
+export function Palette({ initial = '', onClose }: { initial?: string; onClose: (went?: string) => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -68,6 +70,8 @@ export function Palette({ initial = '', onClose }: { initial?: string; onClose: 
   const [query, setQuery] = useState(initial);
   const [at, setAt] = useState(0);
   const [said, setSaid] = useState('');
+  const [keysOff, setKeysOff] = useState(shortcutsOff);
+  const went = useRef<string | undefined>(undefined);
 
   const commands = useMemo<Command[]>(() => {
     const toggle = () => document.querySelector<HTMLElement>('.theme-toggle');
@@ -79,6 +83,7 @@ export function Palette({ initial = '', onClose }: { initial?: string; onClose: 
         about: `The ${s.label.toLowerCase()} section of the home page.`,
         words: { projects: 'projects ls list work', about: 'journey timeline history', engineering: 'skills stack', contact: 'hire' }[s.id],
         keys: `g ${s.key}`,
+        to: s.id,
         run: () => goTo(s.id),
       })),
       ...projects.map((p) => ({
@@ -87,6 +92,7 @@ export function Palette({ initial = '', onClose }: { initial?: string; onClose: 
         label: p.title,
         about: `${p.tagline}. ${catalogue[p.id].status}.`,
         words: `open cat project case study ${p.subtitle ?? ''} ${p.tech.join(' ')}`,
+        to: p.caseStudy.startsWith('/work/') ? undefined : p.id,
         run: p.caseStudy.startsWith('/work/') ? follow(p.caseStudy) : () => goTo(p.id),
       })),
       { id: 'resume', group: 'Résumé', label: 'Read the résumé', words: 'resume cv', about: 'One page.', keys: 'g r', run: follow(RESUME_PAGE) },
@@ -115,6 +121,18 @@ export function Palette({ initial = '', onClose }: { initial?: string; onClose: 
         run: () => {
           setSiteMotionReduced(!still);
           return still ? 'Motion allowed again.' : 'Motion reduced across the site.';
+        },
+      },
+      {
+        id: 'keys',
+        group: 'This page',
+        label: keysOff ? 'Turn single-key shortcuts on' : 'Turn single-key shortcuts off',
+        words: 'keyboard speech',
+        about: 'Ctrl or ⌘ and K opens this list either way.',
+        run: () => {
+          setShortcutsOff(!keysOff);
+          setKeysOff(!keysOff);
+          return keysOff ? 'Single-key shortcuts are on.' : 'Single-key shortcuts are off, here and on your next visit.';
         },
       },
       {
@@ -163,7 +181,7 @@ export function Palette({ initial = '', onClose }: { initial?: string; onClose: 
           ),
       })),
     ];
-  }, [theme, still]);
+  }, [theme, still, keysOff]);
 
   const shown = useMemo(
     () => commands.filter((c) => (query.trim() ? matches(c, query) : !c.quiet)),
@@ -186,7 +204,10 @@ export function Palette({ initial = '', onClose }: { initial?: string; onClose: 
   const choose = (command: Command) => {
     const words = command.run();
     if (words) void Promise.resolve(words).then(setSaid);
-    else dialog.current?.close();
+    else {
+      went.current = command.to;
+      dialog.current?.close();
+    }
   };
 
   const onKey = (event: KeyboardEvent) => {
@@ -209,7 +230,7 @@ export function Palette({ initial = '', onClose }: { initial?: string; onClose: 
       ref={dialog}
       className="palette"
       aria-label="Find anything"
-      onClose={onClose}
+      onClose={() => onClose(went.current)}
       // A press on the backdrop lands on the dialog itself; the panel fills the rest.
       onClick={(event) => event.target === dialog.current && dialog.current.close()}
     >

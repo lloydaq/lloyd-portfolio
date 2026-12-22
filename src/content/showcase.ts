@@ -109,7 +109,7 @@ export const projects: Project[] = [
       'One shared PostgreSQL schema keyed by college. The college comes from the signed-in member’s session, never from the request, and a tenant-isolation test suite checks every route.',
     decisions: cs.decisions.slice(0, 3).map((d) => d.title),
     tech: ['Python', 'FastAPI', 'SQLAlchemy', 'Alembic', 'PostgreSQL', 'React', 'TypeScript', 'Tailwind CSS'],
-    proof: { figure: 'Isolated', label: 'every request scoped to one college by the server, with tests' },
+    proof: { figure: '1,410', label: 'pytest runs passed, including a suite that keeps colleges apart' },
     shots: [cs.screenshots[0]!, cs.screenshots[1]!],
     summary: cs.campusSignal.summary,
     features: cs.features,
@@ -157,6 +157,7 @@ export const projects: Project[] = [
 /** The works that use a skill: those whose own content mentions it (none, for résumé-only ones). */
 export function usedIn(skill: Skill): Project[] {
   if (skill.source === 'resume') return [];
+  if (skill.works) return projects.filter((p) => skill.works!.includes(p.id));
   const pattern = new RegExp(skill.match ?? skill.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
   return projects.filter((p) =>
     pattern.test([p.summary, p.approach, ...p.tech, ...p.features.map(([, v]) => v), ...p.decisions].join(' ')),

@@ -21,6 +21,8 @@
   font-size: clamp(3.25rem, 0.75rem + 12vw, 14rem);
   letter-spacing: -0.045em;
   line-height: 0.88;
+  /* Room for descenders, which reach below so tight a line. */
+  padding-bottom: 0.08em;
 }
 
 .case-cover__subtitle {
@@ -565,6 +567,7 @@
 /* ---------- Next work ---------- */
 
 .next-work__link {
+  position: relative;
   display: grid;
   text-decoration: none;
 }
@@ -614,6 +617,3 @@
   }
 }
 
-.next-work__link:focus-visible {
-  outline-offset: -4px;
-}

@@ -183,6 +183,31 @@ test.describe('command palette', () => {
 });
 
 test.describe('keys', () => {
+  test('single keys can be turned off, and Ctrl+K still works', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+    await open(page, '/resume/');
+    await page.keyboard.press('/');
+    await page.getByRole('combobox').fill('shortcuts');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog').getByRole('status')).toContainText('shortcuts are off');
+    await open(page, '/');
+    await page.keyboard.press('t');
+    await page.keyboard.press('/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.keyboard.press('Control+k');
+    await expect(page.getByRole('combobox')).toBeFocused();
+  });
+
+  test('a palette jump takes the keyboard to the section', async ({ page }) => {
+    await open(page, '/');
+    await page.keyboard.press('/');
+    await expect(page.getByRole('combobox')).toBeFocused();
+    await page.keyboard.type('contact');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#contact')).toBeFocused();
+  });
+
   test('t, m and g + a letter work anywhere, and not in a field', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
     await open(page, '/work/tnd/');

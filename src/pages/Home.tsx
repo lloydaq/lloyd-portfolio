@@ -237,7 +237,15 @@ function milestones(): Milestone[] {
 
 function Chronology() {
   const track = useRef<HTMLOListElement>(null);
-  const items = milestones();
+  // The latest first, so the row opens on the work and not on school.
+  const items = milestones().reverse();
+  const [ends, setEnds] = useState({ start: true, end: false });
+  const onScroll = () => {
+    const el = track.current!;
+    const start = el.scrollLeft < 4;
+    const end = el.scrollLeft + el.clientWidth > el.scrollWidth - 4;
+    if (start !== ends.start || end !== ends.end) setEnds({ start, end });
+  };
   /** One milestone along, whatever its width. */
   const step = (dir: 1 | -1) => {
     const el = track.current;
@@ -260,16 +268,16 @@ function Chronology() {
       <div className="section-head">
         <h2 id="chronology-h">Chronology</h2>
         <div className="chronology__steps">
-          <button type="button" className="tool" aria-label="Earlier" onClick={() => step(-1)}>
+          <button type="button" className="tool" aria-label="Later" aria-disabled={ends.start} onClick={() => step(-1)}>
             <ArrowLeft />
           </button>
-          <button type="button" className="tool" aria-label="Later" onClick={() => step(1)}>
+          <button type="button" className="tool" aria-label="Earlier" aria-disabled={ends.end} onClick={() => step(1)}>
             <ArrowRight />
           </button>
         </div>
       </div>
       {/* Focusable, so the keyboard can scroll it: arrows, Home and End. */}
-      <ol ref={track} className="track" tabIndex={0} aria-label="Milestones, oldest first" onKeyDown={onKey}>
+      <ol ref={track} className="track" tabIndex={0} aria-label="Milestones, latest first" onScroll={onScroll} onKeyDown={onKey}>
         {items.map((m) => (
           <li key={m.title} className="track__item" data-art={m.work}>
             <p className="meta">{m.when}</p>
@@ -396,7 +404,7 @@ const EVIDENCE: Record<WorkId, string> = {
   tnd: '/work/tnd/#testing',
   datasentry: '/work/datasentry/#checks',
   flowcast: '/work/flowcast/#results',
-  campussignal: '/work/campussignal/#isolation',
+  campussignal: '/work/campussignal/#testing',
   scamuraii: '/work/scamuraii/',
   inkshift: inkshiftRepo,
 };

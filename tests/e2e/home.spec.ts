@@ -133,17 +133,18 @@ test('each figure leads to the place it was measured', async ({ page }) => {
 
 test('the chronology is in order and scrolls from the keyboard', async ({ page }) => {
   await open(page, '/');
-  const track = page.getByRole('list', { name: 'Milestones, oldest first' });
+  const track = page.getByRole('list', { name: 'Milestones, latest first' });
   const titles = await track.getByRole('heading').allInnerTexts();
   expect(titles).toHaveLength(12);
-  expect(titles[0]).toContain('SSLC');
-  expect(titles.at(-1)).toBe('ForgeX 2026: top 10');
+  expect(titles[0]).toBe('ForgeX 2026: top 10');
+  expect(titles.at(-1)).toContain('SSLC');
   await track.focus();
   await page.keyboard.press('End');
-  await expect(track.getByRole('heading', { name: 'ForgeX 2026: top 10' })).toBeInViewport();
-  await page.keyboard.press('Home');
   await expect(track.getByRole('heading', { name: /SSLC/ })).toBeInViewport();
-  await page.getByRole('button', { name: 'Later' }).click();
+  await page.keyboard.press('Home');
+  await expect(track.getByRole('heading', { name: 'ForgeX 2026: top 10' })).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Later' })).toHaveAttribute('aria-disabled', 'true');
+  await page.getByRole('button', { name: 'Earlier' }).click();
   await expect.poll(() => track.evaluate((e) => e.scrollLeft)).toBeGreaterThan(100);
 });
 
@@ -234,4 +235,26 @@ test.describe('without moving art', () => {
     await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
     await expect(cover).toHaveAttribute('data-running', 'false');
   });
+});
+
+test('keyboard focus shows on every plate, with motion on', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Keyboard focus, checked on desktop.');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await open(page, '/');
+  const ring = (selector: string) =>
+    page.locator(selector).evaluate((e) => {
+      const s = getComputedStyle(e, '::after');
+      return `${s.content} ${s.borderTopWidth} ${s.outlineWidth} ${s.zIndex}`;
+    });
+  for (const id of WORKS) {
+    await page.locator(`#${id} .plate__link`).focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    expect(await ring(`#${id} .plate__link`), id).toBe('"" 3px 3px 3');
+  }
+  await open(page, '/work/tnd/');
+  await page.locator('.next-work__link').focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  expect(await ring('.next-work__link')).toBe('"" 3px 3px 3');
 });
