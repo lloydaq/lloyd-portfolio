@@ -15,6 +15,8 @@ import type { ArtId, Make, Piece, Pointer, Stage, Tones } from './types';
 /** 45 frames a second at most, 30 on small screens, fewer on a machine that cannot keep up. */
 const frameFor = (width: number) => 1000 / (width < 700 ? 30 : 45);
 const SLOWEST_MS = 1000 / 15;
+/** The art holds still this long after a press, so that the press is answered first. */
+const PRESS_MS = 300;
 
 interface ArtModule {
   make: Make;
@@ -85,6 +87,7 @@ export async function hang(canvas: HTMLCanvasElement, id: ArtId): Promise<(() =>
   const pointer: Pointer = { x: 0, y: 0, on: 0 };
   let over = false;
   let rushUntil = 0;
+  let holdUntil = 0;
 
   const paint = () => {
     if (!piece || !stage) return;
@@ -115,6 +118,10 @@ export async function hang(canvas: HTMLCanvasElement, id: ArtId): Promise<(() =>
 
   const tick = (now: number) => {
     raf = requestAnimationFrame(tick);
+    if (now < holdUntil) {
+      last = now;
+      return;
+    }
     const dt = now - last;
     if (dt < frame - 2) return;
     last = now;
@@ -164,6 +171,10 @@ export async function hang(canvas: HTMLCanvasElement, id: ArtId): Promise<(() =>
     piece?.press?.(event.clientX - box.left, event.clientY - box.top, clock);
   };
 
+  const onHold = () => {
+    holdUntil = performance.now() + PRESS_MS;
+  };
+
   const onRush = () => {
     rushUntil = performance.now() + RUSH_MS;
     if (stage) piece?.press?.(stage.w / 2, stage.h / 2, clock);
@@ -190,6 +201,7 @@ export async function hang(canvas: HTMLCanvasElement, id: ArtId): Promise<(() =>
   surface.addEventListener('pointerleave', onLeave);
   surface.addEventListener('click', onPress);
   window.addEventListener(RUSH_EVENT, onRush);
+  window.addEventListener('pointerdown', onHold, { capture: true, passive: true });
 
   return () => {
     cancelAnimationFrame(raf);
@@ -202,5 +214,6 @@ export async function hang(canvas: HTMLCanvasElement, id: ArtId): Promise<(() =>
     surface.removeEventListener('pointerleave', onLeave);
     surface.removeEventListener('click', onPress);
     window.removeEventListener(RUSH_EVENT, onRush);
+    window.removeEventListener('pointerdown', onHold, { capture: true });
   };
 }

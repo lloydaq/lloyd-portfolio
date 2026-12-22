@@ -54,9 +54,13 @@ function entryAndFonts(): Plugin {
         // added with the script instead.
         const preload = /\s*<link rel="modulepreload" crossorigin href="([^"]+)">/g;
         const chunks = [...html.matchAll(preload)].map((m) => m[1]);
+        // Ahead of the fonts, which would otherwise take the first connections.
+        const sheet = /\s*<link rel="stylesheet"[^>]*>/g;
+        const sheets = (html.match(sheet) ?? []).map((l) => l.trim()).join('\n    ');
         // Inline, because an opt-in that arrives with the stylesheet can be too late for the page's
         // first frame, and the browser then drops the transition.
         const start = `<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+    ${sheets}
     ${fonts}
     <script>
       (function () {
@@ -84,7 +88,7 @@ function entryAndFonts(): Plugin {
         else requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(start, 0); }); });
       })();
     </script>`;
-        return html.replace(preload, '').replace(entry, () => start);
+        return html.replace(preload, '').replace(sheet, '').replace(entry, () => start);
       },
     },
   };

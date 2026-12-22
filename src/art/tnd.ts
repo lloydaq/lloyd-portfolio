@@ -69,7 +69,7 @@ export const make: Make = (stage) => {
   return {
     still: 1,
     draw(pen, t, p) {
-      pen.lineCap = 'round';
+      pen.lineCap = 'butt';
       pen.strokeStyle = tones.line;
       pen.lineWidth = Math.max(1, unit * 0.0032);
       pass(pen, t, false, p.x, p.y, p.on);
