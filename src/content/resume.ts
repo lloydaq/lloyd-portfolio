@@ -7,10 +7,6 @@
 // listed: see PRODUCT.md. Project lines restate facts already verified in the project content
 // files; keep them in step. No phone number or street address: the site is public.
 
-export const RESUME_PDF = '/lloyd-dsouza-resume.pdf';
-export const RESUME_PAGE = '/resume/';
-export const RESUME_FULL_PDF = '/lloyd-dsouza-resume-detailed.pdf';
-
 export const resume = {
   headline: 'AI & ML engineer (student)',
   location: 'Karkala, Karnataka, India',

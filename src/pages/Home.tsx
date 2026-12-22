@@ -1,758 +1,432 @@
-import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
-import { Count } from '../components/Count';
+import { useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { Artwork } from '../components/Artwork';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
-import { InkCursor } from '../components/InkCursor';
-import { InkField } from '../components/InkField';
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, Copy, Download, GitHub, LinkedIn, Mail } from '../components/Icons';
-import { armLab, openTerminal, useLabReady } from '../components/labReady';
-import { Sigil } from '../components/Sigil';
+import { ArrowLeft, ArrowRight } from '../components/Icons';
 import { ThemedShot } from '../components/ThemedShot';
 import { switchTheme } from '../components/themeSwitch';
-import { useActiveSection } from '../components/useActiveSection';
 import { useCopy } from '../components/useCopy';
-import { useFollower, useInkRead, useLocalTime, useMagnetic, useWeightWave } from '../components/motion';
-import { certifications, education, RESUME_FULL_PDF, RESUME_PAGE, RESUME_PDF } from '../content/resume';
-import { projects, shortDate, type Project } from '../content/showcase';
-import { availability, caseStudyPath, homeSections, profile } from '../content/site';
-import { projectSummaryText } from '../content/summary';
+import { certifications, education, leadership } from '../content/resume';
+import { inkshiftRepo } from '../content/inkshift';
+import { projects, usedIn, type Project } from '../content/showcase';
+import {
+  availability,
+  catalogue,
+  profile,
+  RESUME_FULL_PAGE,
+  RESUME_PAGE,
+  RESUME_PDF,
+  shortDate,
+  skills,
+  type WorkId,
+} from '../content/site';
 
-// The interactive sections load in their own chunk (labReady.ts); their headings and
-// anchors are here, so navigation, the outline and deep links work before it arrives.
-const Explorer = lazy(() => import('../lab/Lab').then((m) => ({ default: m.Explorer })));
-const Constellation = lazy(() => import('../lab/Lab').then((m) => ({ default: m.Constellation })));
-const Timeline = lazy(() => import('../lab/Lab').then((m) => ({ default: m.Timeline })));
-const Terminal = lazy(() => import('../lab/Lab').then((m) => ({ default: m.Terminal })));
+const PORTFOLIO_REPO = 'https://github.com/lloydaq/lloyd-portfolio';
 
-const sectionIds = homeSections.map((s) => s.id);
-const pad = (n: number) => String(n).padStart(2, '0');
+/* ---------- Cover ---------- */
 
-/** The three rules on the home page; the full table, with where to check each in TND, is in its case study. */
-const principles = [
-  ['Evidence over assumptions.', 'Every result says what it was based on, and missing evidence is never treated as proof.'],
-  ['Honest about incompleteness.', 'When part of a system fails, the output says what is missing instead of looking complete.'],
-  ['Tests before claims.', 'Nothing goes in a README, or on this page, unless the code or a test backs it.'],
-] as const;
-
-/** A line of display type whose letters rise out of a mask one after another. */
-function Rise({ text, delay = 0 }: { text: string; delay?: number }) {
+export function Cover() {
   return (
-    <span className="rise" aria-hidden="true">
-      {[...text].map((ch, i) => (
-        <span key={i} className="rise__mask">
-          <span className="rise__ch" style={{ '--d': `${delay + i * 45}ms`, '--i': i } as CSSProperties}>
-            {ch}
+    <section id="top" className="cover" data-art-surface aria-labelledby="name">
+      {/* The strokes part around [data-letters] and [data-clear]: see art/coverStage.ts. */}
+      <Artwork id="cover" />
+      <h1 id="name" className="cover__name" aria-label={profile.name}>
+        {profile.name.split(' ').map((word) => (
+          <span key={word} className="cover__line" aria-hidden="true">
+            <span data-letters>{word}</span>
           </span>
-        </span>
-      ))}
-    </span>
+        ))}
+      </h1>
+      <div className="cover__foot">
+        <p className="cover__line-of-work" data-clear>
+          {profile.role}, building intelligence that shows its work.
+        </p>
+        <p className="cover__open" data-clear>
+          {availability.detail}. {availability.where}. <span className="nowrap">Last confirmed {shortDate(availability.asOf)}.</span>
+        </p>
+        <div className="cover__actions" data-clear>
+          <a className="button button--primary" href="#projects">
+            See the work
+          </a>
+          <a className="button" href={RESUME_PAGE}>
+            Résumé
+          </a>
+          <a className="cover__email" href={`mailto:${profile.email}`}>
+            {profile.email}
+          </a>
+        </div>
+      </div>
+    </section>
   );
 }
 
-/** A heading's words rise out of masks as the heading scrolls into view (CSS, home.css). */
-function Split({ text }: { text: string }) {
-  const words = text.split(' ');
-  return (
-    <span className="split">
-      {/* The space sits between the masks: inside an inline-block it would collapse. */}
-      {words.map((w, i) => (
-        <Fragment key={i}>
-          <span className="split__w" style={{ '--i': i } as CSSProperties}>
-            <span>{w}</span>
-          </span>
-          {i < words.length - 1 ? ' ' : ''}
-        </Fragment>
-      ))}
-    </span>
-  );
+/* ---------- The works ---------- */
+
+/** "Oct 2026", or "Oct–Nov 2026" when the commits span two months of one year. */
+function made(id: WorkId): string {
+  const [, m1, y1] = shortDate(catalogue[id].first).split(' ');
+  const [, m2, y2] = shortDate(catalogue[id].latest).split(' ');
+  if (m1 === m2 && y1 === y2) return `${m1} ${y1}`;
+  return y1 === y2 ? `${m1}–${m2} ${y1}` : `${m1} ${y1} – ${m2} ${y2}`;
 }
 
-/** Words that fill with ink as the statement scrolls into reading position (useInkRead). */
-function InkWords({ text }: { text: string }) {
-  const words = text.split(' ');
-  return (
+/** Rendered widths of the plates, for the screenshots' `sizes`. */
+const PLATE_SIZES: Record<WorkId, string> = {
+  tnd: '(min-width: 56rem) 64vw, 94vw',
+  datasentry: '(min-width: 56rem) 55vw, 94vw',
+  flowcast: '100vw',
+  campussignal: '(min-width: 56rem) 47vw, 94vw',
+  scamuraii: '(min-width: 56rem) 39vw, 94vw',
+  inkshift: '(min-width: 56rem) 55vw, 94vw',
+};
+
+function Work({ work }: { work: Project }) {
+  const [shown, setShown] = useState(false);
+  const about = catalogue[work.id];
+  const isStudy = work.caseStudy.startsWith('/work/');
+  const plate = (
     <>
-      {words.map((w, i) => (
-        <span key={i} className="inkw" style={{ '--i': i / words.length } as CSSProperties}>
-          {w}
-          {i < words.length - 1 ? ' ' : ''}
-        </span>
-      ))}
-    </>
-  );
-}
-
-/** Two rows of project names that run in opposite directions, each in its project's colour. */
-function Marquee() {
-  const row = (outline: boolean) => (
-    <div className={outline ? 'marquee__row marquee__row--outline' : 'marquee__row'}>
-      {[0, 1, 2].map((copy) => (
-        <span key={copy} className="marquee__run">
-          {projects.map((p) => (
-            <span key={p.id} className="marquee__item" data-hue={p.hue}>
-              {p.short}
-              <Sigil id={p.id} className="marquee__sigil" />
-            </span>
-          ))}
-        </span>
-      ))}
-    </div>
-  );
-  return (
-    <div className="marquee" aria-hidden="true">
-      {row(false)}
-      {row(true)}
-    </div>
-  );
-}
-
-/**
- * The hero's signal: a flat line with one burst per project, in its colour. Pointing at a
- * project in the hero lights its burst. Drawn in at load, then a faint pulse runs along it.
- */
-function SignalTrace() {
-  const bursts = [
-    'M110 80 l14 -30 l12 58 l12 -74 l14 82 l12 -50 l10 14',
-    'M340 80 l10 -14 l10 26 l12 -46 l10 52 l12 -30 l10 12',
-    'M570 80 l14 -40 l14 70 l12 -58 l14 44 l12 -16',
-    'M800 80 l10 -22 l12 36 l12 -52 l12 64 l12 -40 l10 14',
-    'M1030 80 l8 -18 l10 44 l10 -66 l12 70 l10 -38 l10 8',
-    'M1260 80 l12 -34 l12 50 l12 -24 l14 18',
-  ];
-  return (
-    <svg className="trace" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <path className="trace__base" d="M0 80 H1440" />
-      {bursts.map((d, i) => (
-        <path key={i} className="trace__burst" data-hue={projects[i]!.hue} d={d} pathLength={1} style={{ '--i': i } as CSSProperties} />
-      ))}
-      <path className="trace__pulse" d="M0 80 H1440" pathLength={1} />
-    </svg>
-  );
-}
-
-function Availability({ compact = false }: { compact?: boolean }) {
-  const asOf = shortDate(availability.asOf);
-  return (
-    <p className={compact ? 'status status--compact' : 'status'}>
-      <span className="status__dot" data-open={availability.open} aria-hidden="true" />
-      <span className="status__label">{availability.open ? availability.label : 'Not looking right now'}</span>
-      {!compact && (
-        <span className="status__detail">
-          {availability.detail}. {availability.where}. <span className="status__asof">Set by hand, last confirmed {asOf}.</span>
-        </span>
-      )}
-    </p>
-  );
-}
-
-function CopyEmail() {
-  const [state, copy] = useCopy();
-  return (
-    <>
-      <button type="button" className="icon-button" onClick={() => copy(profile.email)} aria-label="Copy email address">
-        {state === 'copied' ? <Check /> : <Copy />}
-      </button>
-      <span className="contact__status" role="status">
-        {state === 'copied' && 'Email address copied.'}
-        {state === 'failed' && 'Copy failed. Select the address instead.'}
+      <Artwork id={work.id} />
+      <span className="plate__shot" data-shown={shown}>
+        <ThemedShot shot={work.shots[0]!} sizes={PLATE_SIZES[work.id]} />
       </span>
     </>
   );
-}
-
-/** A section's interactive body: a reserved space until the chunk is in, then the real thing. */
-function LabSlot({ children, height }: { children: ReactNode; height: string }) {
-  const ready = useLabReady();
-  const hold = <div className="lab-wait" style={{ minHeight: height }} aria-hidden="true" />;
-  return ready ? <Suspense fallback={hold}>{children}</Suspense> : hold;
-}
-
-function ProjectIndex() {
-  const area = useRef<HTMLOListElement>(null);
-  const follower = useFollower(area);
-  // The previews are only fetched once the pointer first comes near the list.
-  const [armed, setArmed] = useState(false);
-  return (
-    <div className="pindex">
-      <ol className="pindex__list" ref={area} onPointerEnter={(e) => e.pointerType === 'mouse' && setArmed(true)}>
-        {projects.map((p, i) => (
-          <li key={p.id} className="pindex__row" data-hue={p.hue} style={{ '--n': i } as CSSProperties}>
-            <a className="pindex__link" href={`#${p.id}`} data-preview={i}>
-              <span className="pindex__num" aria-hidden="true">
-                {pad(i + 1)}
-              </span>
-              <span className="pindex__name">
-                <Sigil id={p.id} className="pindex__sigil" />
-                {p.title}
-              </span>
-              <span className="pindex__tagline">{p.tagline}</span>
-              <span className="pindex__status">{p.status}</span>
-              <ArrowDown />
-            </a>
-          </li>
-        ))}
-      </ol>
-      {/* Desktop only: the hovered project's screenshot follows the pointer. */}
-      <div className="pindex__follower" ref={follower} aria-hidden="true">
-        <div className="pindex__stack">
-          {armed &&
-            projects.map((p, i) => (
-              <div key={p.id} className="pindex__card" data-card={i} data-hue={p.hue}>
-                <ThemedShot shot={p.shots[0]!} sizes="360px" loading="eager" />
-              </div>
-            ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** One project, on a stage of its own colour, introduced by its name running across the page. */
-function Stage({ project, index }: { project: Project; index: number }) {
-  const { id, title, subtitle, kicker, pitch, proof, shots, caseStudy, repo, demo, demoLabel, npm, problem, approach, decisions, tech } = project;
-  const titleId = `${id}-title`;
-  const hasCase = caseStudy.startsWith('/work/');
-  const [state, copy] = useCopy();
-  const tryIt = (event: MouseEvent<HTMLButtonElement>) =>
+  // Inkshift's plate is the library itself: press it and the page turns from that point.
+  const ink = (event: MouseEvent<HTMLButtonElement>) =>
     switchTheme(event.currentTarget, event.detail === 0 ? undefined : { x: event.clientX, y: event.clientY });
 
   return (
-    <article className="stage" id={id} data-hue={project.hue} aria-labelledby={titleId}>
-      <div className="stage__band" aria-hidden="true">
-        {/* Eight copies: half of them (one loop) is wider than any screen, even for "TND". */}
-        {/* Duration grows with the name, so every band runs at about the same speed. */}
-        <span className="stage__band-run" style={{ '--band-s': `${(subtitle ?? title).length * 2.6}s` } as CSSProperties}>
-          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-            <span key={i}>
-              {subtitle ?? title}
-              <Sigil id={id} className="stage__band-sigil" />
-            </span>
-          ))}
-        </span>
+    <article id={work.id} className={`work work--${work.id}`} aria-labelledby={`${work.id}-title`}>
+      <div className="plate" data-art-surface data-morph={`art-${work.id}`} data-morph-href={work.caseStudy}>
+        {isStudy ? (
+          // The label beside it carries the same link in words; this one is for the pointer.
+          <a className="plate__link" href={work.caseStudy} aria-label={`${work.title}: open the case study`}>
+            {plate}
+          </a>
+        ) : (
+          <button type="button" className="plate__link" onClick={ink} aria-label="Try Inkshift: switch the theme from here">
+            <Artwork id={work.id} />
+          </button>
+        )}
+        {isStudy && (
+          <button type="button" className="plate__peek" aria-pressed={shown} onClick={() => setShown(!shown)}>
+            {shown ? 'Show artwork' : 'Show screenshot'}
+            <span className="visually-hidden"> of {work.title}</span>
+          </button>
+        )}
       </div>
-      <div className="container stage__grid">
-        <header className="stage__head">
-          <p className="stage__num">
-            <span aria-hidden="true">{pad(index + 1)}</span>
-            <span className="stage__of" aria-hidden="true">
-              / {pad(projects.length)}
-            </span>
-            <span className="stage__status">{project.status}</span>
-          </p>
-          <p className="stage__kicker">
-            <Sigil id={id} className="stage__sigil" />
-            {kicker}
-          </p>
-          {/* Morphs into the case study's headline when its case study is opened (titleMorph.ts). */}
-          <h3
-            id={titleId}
-            className="stage__title"
-            {...(hasCase ? { 'data-morph': `title-${id}`, 'data-morph-href': caseStudy } : {})}
-          >
-            {title}
-          </h3>
-          {subtitle && <p className="stage__subtitle">{subtitle}</p>}
-          <p className="stage__pitch">{pitch}</p>
-          <p className="proof">
-            <span className="proof__figure">
-              <Count text={proof.figure} />
-            </span>
-            <span className="proof__label">{proof.label}</span>
-          </p>
-          <div className="stage__actions">
-            {hasCase ? (
-              <a className="button button--primary" href={caseStudy} aria-label={`Read the case study: ${title}`} data-magnetic="0.2">
-                Case study <ArrowRight />
-              </a>
-            ) : (
-              <button
-                type="button"
-                className="button button--primary"
-                onClick={tryIt}
-                aria-label="Try it: switch the theme with Inkshift's ink"
-                data-magnetic="0.25"
-              >
-                Try it
-              </button>
-            )}
-            <a className="button" href={repo} rel="noopener" aria-label={`View code: ${title}`}>
-              <GitHub /> Code
-            </a>
-            {demo && (
-              <a className="button" href={demo} rel="noopener" aria-label={`Open the live ${demoLabel ? 'site' : 'demo'}: ${title}`}>
-                {demoLabel ?? 'Demo'} <ArrowUpRight />
-              </a>
-            )}
-            {npm && (
-              <a className="button" href={npm} rel="noopener" aria-label={`Open on npm: ${title}`}>
-                npm <ArrowUpRight />
-              </a>
-            )}
-            {hasCase && (
-              <button
-                type="button"
-                className="icon-button stage__copy"
-                onClick={() => copy(projectSummaryText(project, window.location.origin))}
-                aria-label={`Copy summary: ${title}`}
-                title="Copy a text summary"
-              >
-                {state === 'copied' ? <Check /> : <Copy />}
-              </button>
-            )}
+      <div className="work__label" data-art={work.id}>
+        <p className="meta">No. {about.no}</p>
+        <h3 id={`${work.id}-title`} className="work__title" data-morph={`title-${work.id}`} data-morph-href={work.caseStudy}>
+          {work.title}
+        </h3>
+        <p className="work__subtitle">{work.subtitle ?? work.tagline}</p>
+        <p className="work__pitch">{work.pitch}</p>
+        <dl className="terms">
+          <div>
+            <dt>Made</dt>
+            <dd>{made(work.id)}</dd>
           </div>
-          <span className="project__copy-status" role="status">
-            {state === 'copied' && `Summary of ${title} copied.`}
-            {state === 'failed' && 'Copy failed. Open the case study to select the text instead.'}
-          </span>
-        </header>
-
-        <div className={shots.length > 1 ? 'stage__media' : 'stage__media stage__media--single'}>
-          {shots.map((shot, i) => (
-            <figure key={shot.dark} className={i === 0 ? 'plate' : 'plate plate--second'}>
-              {hasCase ? (
-                // A shortcut for the pointer; keyboard and screen readers use "Case study" above.
-                <a className="plate__frame project__shot" href={caseStudy} tabIndex={-1} aria-hidden="true" data-cursor="Open">
-                  <ThemedShot shot={shot} sizes="(min-width: 64rem) 52vw, 94vw" />
-                </a>
-              ) : (
-                <div className="plate__frame project__shot">
-                  <ThemedShot shot={shot} sizes="(min-width: 64rem) 52vw, 94vw" />
-                </div>
-              )}
-              <figcaption>
-                <span aria-hidden="true">
-                  Fig. {index + 1}.{i + 1}
-                </span>{' '}
-                {shot.caption}
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-
-        <dl className="stage__spec">
-          <div className="spec">
-            <dt>Problem</dt>
-            <dd>{problem}</dd>
+          <div>
+            <dt>Medium</dt>
+            <dd>{about.medium}</dd>
           </div>
-          <div className="spec">
-            <dt>Approach</dt>
-            <dd>{approach}</dd>
-          </div>
-          <div className="spec">
-            <dt>Decisions</dt>
+          <div>
+            <dt>Proof</dt>
             <dd>
-              <ul className="spec__list">
-                {decisions.map((d) => (
-                  <li key={d}>{d}</li>
-                ))}
-              </ul>
+              <b>{work.proof.figure}</b> {work.proof.label}
             </dd>
           </div>
-          <div className="spec">
-            <dt>Stack</dt>
+          <div>
+            <dt>Status</dt>
             <dd>
-              <ul className="chips">
-                {tech.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
+              <b>{about.status}.</b> {about.caveat}
             </dd>
           </div>
         </dl>
+        <p className="work__links">
+          {isStudy && (
+            <a href={work.caseStudy}>
+              Case study<span className="visually-hidden">: {work.title}</span>
+            </a>
+          )}
+          <a href={work.repo} rel="noopener">
+            Code<span className="visually-hidden">: {work.title}</span>
+          </a>
+          {work.demo && (
+            <a href={work.demo} rel="noopener">
+              {work.demoLabel ?? 'Demo'}
+              <span className="visually-hidden">: {work.title}</span>
+            </a>
+          )}
+          {work.npm && (
+            <a href={work.npm} rel="noopener">
+              npm<span className="visually-hidden">: {work.title}</span>
+            </a>
+          )}
+        </p>
       </div>
     </article>
   );
 }
 
-/** Tints the work section with the colour of the project in view (a registered --amb, so it fades). */
-function useAmbient(root: React.RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const host = root.current;
-    if (!host || !('IntersectionObserver' in window)) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const hue = (entry.target as HTMLElement).dataset.hue;
-          host.style.setProperty('--amb', hue ? `var(--c-${hue})` : 'var(--accent)');
-        }
-      },
-      { rootMargin: '-45% 0px -45% 0px' },
-    );
-    host.querySelectorAll('[data-ambient]').forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, [root]);
+/* ---------- Chronology ---------- */
+
+interface Milestone {
+  when: string;
+  title: string;
+  detail: string;
+  work?: WorkId;
 }
 
+function milestones(): Milestone[] {
+  const [be, pu, sslc] = education;
+  const vr = certifications[0]!;
+  const aivibex = leadership[0]!;
+  const start = (id: WorkId, title: string, detail: string): Milestone => ({
+    when: shortDate(catalogue[id].first),
+    title,
+    detail,
+    work: id,
+  });
+  return [
+    { when: 'School', title: sslc!.title, detail: `${sslc!.school}, ${sslc!.detail}` },
+    { when: 'Pre-university', title: pu!.title, detail: `${pu!.school}, ${pu!.detail}` },
+    { when: 'Now, until 2028', title: 'BE in AI and ML', detail: `${be!.school}. ${be!.detail.split(' · ')[0]}` },
+    { when: 'At MITE', title: `Helped run ${aivibex.title}`, detail: aivibex.role! },
+    { when: vr.when.split(',')[0]!, title: vr.name, detail: `${vr.issuer}. ${vr.detail}` },
+    start('tnd', 'TND begins', 'First commit. v1.0.0 followed on 19 October.'),
+    start('datasentry', 'DataSentry begins', 'First commit.'),
+    start('campussignal', 'CampusSignal begins', 'First commit.'),
+    start('flowcast', 'FlowCast begins', 'First commit. v1.0.0 has a public demo.'),
+    start('inkshift', 'Inkshift begins', 'First commit. v0.1.0 is on npm.'),
+    start('scamuraii', 'Scamuraii begins', 'First commit, with Om Patkar.'),
+    {
+      when: '5–6 Dec 2026',
+      title: 'ForgeX 2026: top 10',
+      detail: 'Scamuraii, of 25 shortlisted teams of two. Run by Pace Wisdom.',
+      work: 'scamuraii',
+    },
+  ];
+}
+
+function Chronology() {
+  const track = useRef<HTMLOListElement>(null);
+  const items = milestones();
+  /** One milestone along, whatever its width. */
+  const step = (dir: 1 | -1) => {
+    const el = track.current;
+    const item = el?.firstElementChild;
+    if (el && item) el.scrollBy({ left: dir * item.getBoundingClientRect().width });
+  };
+  const onKey = (event: KeyboardEvent) => {
+    const el = track.current;
+    if (event.target !== el || !el) return;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      step(event.key === 'ArrowRight' ? 1 : -1);
+    } else if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      el.scrollTo({ left: event.key === 'Home' ? 0 : el.scrollWidth });
+    }
+  };
+  return (
+    <section id="about" className="chronology" aria-labelledby="chronology-h">
+      <div className="section-head">
+        <h2 id="chronology-h">Chronology</h2>
+        <div className="chronology__steps">
+          <button type="button" className="tool" aria-label="Earlier" onClick={() => step(-1)}>
+            <ArrowLeft />
+          </button>
+          <button type="button" className="tool" aria-label="Later" onClick={() => step(1)}>
+            <ArrowRight />
+          </button>
+        </div>
+      </div>
+      {/* Focusable, so the keyboard can scroll it: arrows, Home and End. */}
+      <ol ref={track} className="track" tabIndex={0} aria-label="Milestones, oldest first" onKeyDown={onKey}>
+        {items.map((m) => (
+          <li key={m.title} className="track__item" data-art={m.work}>
+            <p className="meta">{m.when}</p>
+            <h3>{m.title}</h3>
+            <p>{m.detail}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/* ---------- Materials ---------- */
+
+function Materials() {
+  return (
+    <section id="engineering" className="materials" aria-labelledby="materials-h">
+      <div className="section-head">
+        <h2 id="materials-h">Materials</h2>
+        <p>An index, like the one at the back of a catalogue. The numbers are the works each thing was used in.</p>
+      </div>
+      <div className="materials__groups">
+        {skills.map((group) => (
+          <div key={group.name} className="materials__group">
+            <h3>{group.name}</h3>
+            <ul>
+              {group.items.map((skill) => {
+                const works = usedIn(skill);
+                return (
+                  <li key={skill.name}>
+                    <span>{skill.name}</span>
+                    <span className="materials__refs">
+                      {works.map((w) => (
+                        <a key={w.id} href={w.caseStudy.startsWith('/work/') ? w.caseStudy : `#${w.id}`} aria-label={`${skill.name} in ${w.title}`}>
+                          {Number(catalogue[w.id].no)}
+                        </a>
+                      ))}
+                      {skill.portfolio && (
+                        <a href={PORTFOLIO_REPO} aria-label={`${skill.name} in this site’s code`}>
+                          site
+                        </a>
+                      )}
+                      {skill.source === 'resume' && (
+                        <a href={RESUME_PAGE} aria-label={`${skill.name} on the résumé; no work here uses it`}>
+                          résumé
+                        </a>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Contact and colophon ---------- */
+
+function Contact() {
+  const [state, copy] = useCopy();
+  return (
+    <section id="contact" className="contact" aria-labelledby="contact-h">
+      <h2 id="contact-h">Contact</h2>
+      <p className="contact__email">
+        <a href={`mailto:${profile.email}`}>{profile.email}</a>
+      </p>
+      <div className="actions">
+        <button type="button" className="button" onClick={() => void copy(profile.email)}>
+          Copy email address
+        </button>
+        <a className="button" href={profile.github} rel="me noopener">
+          GitHub
+        </a>
+        <a className="button" href={profile.linkedin} rel="me noopener">
+          LinkedIn
+        </a>
+        <span className="contact__status" role="status">
+          {state === 'copied' ? 'Email address copied.' : state === 'failed' ? 'Could not copy. Select the address above.' : ''}
+        </span>
+      </div>
+      <div className="contact__columns">
+        <div id="resume">
+          <h3>Résumé</h3>
+          <ul className="links">
+            <li>
+              <a href={RESUME_PAGE}>One page, on the web</a>
+            </li>
+            <li>
+              <a href={RESUME_PDF} download="Lloyd-Dsouza-Resume.pdf">
+                One page, as a PDF
+              </a>
+            </li>
+            <li>
+              <a href={RESUME_FULL_PAGE}>Detailed résumé</a>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h3>Availability</h3>
+          <p>
+            {availability.detail}. {availability.where}. Set by hand, last confirmed {shortDate(availability.asOf)}.
+          </p>
+        </div>
+        <div>
+          <h3>Colophon</h3>
+          <p>
+            Set in Fraunces, Inter Tight and JetBrains Mono. The artworks are drawn live by a small canvas engine written for this
+            site; they are pictures, not data. No tracking, no cookies, no third-party requests.{' '}
+            <a href={PORTFOLIO_REPO}>Read the source</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Page ---------- */
+
+/** Where each figure was measured: a section of its case study, or the repository. */
+const EVIDENCE: Record<WorkId, string> = {
+  tnd: '/work/tnd/#testing',
+  datasentry: '/work/datasentry/#checks',
+  flowcast: '/work/flowcast/#results',
+  campussignal: '/work/campussignal/#isolation',
+  scamuraii: '/work/scamuraii/',
+  inkshift: inkshiftRepo,
+};
+
 export function Home() {
-  const active = useActiveSection(sectionIds);
-  const page = useRef<HTMLElement>(null);
-  const work = useRef<HTMLElement>(null);
-  const time = useLocalTime();
-  const nameRef = useRef<HTMLHeadingElement>(null);
-  const rulesRef = useRef<HTMLOListElement>(null);
-
-  // On narrower screens the rules scroll sideways, so keyboards need to be able to reach them.
-  useEffect(() => {
-    const list = rulesRef.current;
-    const query = window.matchMedia?.('(max-width: 63.99rem)');
-    if (!list || !query) return;
-    const sync = () => (query.matches ? list.setAttribute('tabindex', '0') : list.removeAttribute('tabindex'));
-    sync();
-    query.addEventListener('change', sync);
-    return () => query.removeEventListener('change', sync);
-  }, []);
-  useEffect(() => armLab(), []);
-  useMagnetic(page);
-  useWeightWave(nameRef, '.rise__ch');
-  useInkRead(page);
-  useAmbient(work);
-
-  // The page is rendered by script, after the browser's own jump to a #fragment, so a link
-  // such as /#flowcast (each case study's back link) would land at the top. Jump once on load,
-  // before the first paint, so a page transition back from a case study lands on its chapter.
-  useLayoutEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1));
-    if (id) document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' });
-  }, []);
-
-  const mite = education[0]!;
-  const nptel = certifications[0]!;
-
   return (
     <>
-      <Header base="" activeId={active} />
-      <div className="read-progress" aria-hidden="true" />
-      <InkCursor />
-      <main id="main" className="home" ref={page}>
-        {/* ---------- Hero ---------- */}
-        <section className="hero" id="top" aria-labelledby="hero-name">
-          <InkField />
-          <div className="hero__inner container">
-            <div className="hero__meta" aria-label="At a glance">
-              <span>{profile.role}</span>
-              <span>MITE · Karkala, India{time && <span className="hero__time"> · {time} IST</span>}</span>
-              <Availability compact />
-            </div>
+      <Header base="" />
+      <main id="main">
+        <Cover />
 
-            <h1 id="hero-name" className="hero__name" aria-label={profile.name} ref={nameRef}>
-              <Rise text="Lloyd" delay={80} />{' '}
-              <span className="hero__line2">
-                <Rise text="Dsouza" delay={300} />
-              </span>
-            </h1>
-
-            <div className="hero__foot">
-              <div className="hero__lead">
-                <p className="hero__statement">
-                  Building intelligence <em>that shows its&nbsp;work.</em>
-                </p>
-                <p className="hero__desc">
-                  AI/ML engineering student. I build applied AI, ML tooling and backends that say plainly what they found, and
-                  what they could not check.
-                </p>
-                <p className="hero__seeking">
-                  <strong>{profile.lookingFor}.</strong> {profile.workWhere}.
-                </p>
-                <div className="actions hero__actions">
-                  <a className="button button--primary" href="#projects" data-magnetic="0.25">
-                    Explore projects <ArrowDown />
-                  </a>
-                  <a className="button" href={profile.github} rel="me noopener">
-                    <GitHub /> GitHub
-                  </a>
-                  <a className="button" href={profile.linkedin} rel="me noopener">
-                    <LinkedIn /> LinkedIn
-                  </a>
-                  <a className="button button--text" href="#contact">
-                    Contact me
-                  </a>
-                </div>
-              </div>
-              <nav className="channels" aria-label="Featured projects">
-                <p className="channels__label" aria-hidden="true">
-                  Six signals
-                </p>
-                <ol className="channels__list">
-                  {projects.map((p, i) => (
-                    <li key={p.id} style={{ '--i': i } as CSSProperties}>
-                      <a className="channel" href={`#${p.id}`} data-hue={p.hue}>
-                        <span className="channel__num" aria-hidden="true">
-                          {pad(i + 1)}
-                        </span>
-                        <Sigil id={p.id} className="channel__sigil" />
-                        <span className="channel__name">{p.title}</span>
-                        <span className="channel__tag">{p.category}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ol>
-                <button type="button" className="channels__terminal" onClick={openTerminal}>
-                  <span aria-hidden="true" className="kbd">
-                    `
-                  </span>
-                  Open the terminal
-                </button>
-              </nav>
-            </div>
-          </div>
-          <SignalTrace />
-          <p className="hero__hint" aria-hidden="true">
-            Move to stir the ink · click to drop some
-          </p>
-        </section>
-
-        {/* ---------- Work ---------- */}
-        <section className="section work" id="projects" aria-labelledby="projects-title" ref={work}>
-          <div className="ambient" aria-hidden="true" />
-          <Marquee />
-          <div className="container" data-ambient>
-            <div className="section__head">
-              <h2 id="projects-title" className="section__title">
-                <Split text="Projects" />
-              </h2>
-              <p className="section__lede">
-                Five applications built end to end (one of them at a hackathon, in a team of two) and one open-source library.
-                Each has its own colour on this page, and each application opens into a case study with the architecture, the
-                decisions and the limits.
-              </p>
-            </div>
-            <ul className="tally" aria-label="In numbers">
-              <li>
-                <span className="tally__n">
-                  <Count text="5" />
-                </span>
-                <span className="tally__l">applications built end to end</span>
-              </li>
-              <li>
-                <span className="tally__n">
-                  <Count text="1" />
-                </span>
-                <span className="tally__l">open-source library on npm</span>
-              </li>
-              <li>
-                <span className="tally__n">
-                  <Count text="159" />
-                </span>
-                <span className="tally__l">backend tests in TND alone</span>
-              </li>
-              <li>
-                <span className="tally__n">
-                  <Count text="207" />
-                </span>
-                <span className="tally__l">road sensors FlowCast forecasts</span>
-              </li>
-            </ul>
-            <ProjectIndex />
-          </div>
-          <div className="stages">
-            {projects.map((p, i) => (
-              <div key={p.id} data-ambient data-hue={p.hue} className="stage-wrap">
-                <Stage project={p} index={i} />
-              </div>
+        <section id="projects" className="works" aria-labelledby="works-h">
+          <h2 id="works-h">The works</h2>
+          <div className="works__wall">
+            {projects.map((p) => (
+              <Work key={p.id} work={p} />
             ))}
           </div>
         </section>
 
-        {/* ---------- Explore ---------- */}
-        <section className="section explore" id="explore" aria-labelledby="explore-title">
-          <div className="container">
-            <div className="section__head">
-              <h2 id="explore-title" className="section__title">
-                <Split text="Explore" />
-              </h2>
-              <p className="section__lede">Search the six projects, or filter them by technology, category or kind.</p>
-            </div>
-            <LabSlot height="34rem">
-              <Explorer />
-            </LabSlot>
+        <section id="evidence" className="evidence" aria-labelledby="evidence-h">
+          <div className="section-head">
+            <h2 id="evidence-h">The evidence</h2>
+            <p>One checked figure for each work. Follow it to where it was measured.</p>
           </div>
-        </section>
-
-        {/* ---------- How I work, and the skills ---------- */}
-        <section className="section principles-home" id="engineering" aria-labelledby="engineering-title">
-          <div className="container">
-            <div className="section__head">
-              <h2 id="engineering-title" className="section__title">
-                <Split text="How I work" />
-              </h2>
-              <p className="section__lede">
-                Three rules I hold myself to. <a href={`${caseStudyPath}#principles`}>See where to check them in TND</a>.
-              </p>
-            </div>
-          </div>
-          {/* Pinned on wide screens: scrolling down slides the three rules sideways. */}
-          <div className="hs">
-            <div className="hs__sticky">
-              <ol className="rules hs__track" ref={rulesRef} aria-label="Three rules">
-                {principles.map(([name, line], i) => (
-                  <li key={name} className="rule" data-ink-read>
-                    <span className="rule__num" aria-hidden="true">
-                      {pad(i + 1)}
-                    </span>
-                    <h3 className="rule__name">
-                      <InkWords text={name} />
-                    </h3>
-                    <p className="rule__line">{line}</p>
-                  </li>
-                ))}
-              </ol>
-              <div className="hs__bar" aria-hidden="true" />
-            </div>
-          </div>
-          <div className="container skills">
-            <div className="skills__head">
-              <h3 className="sub-title">Skills constellation</h3>
-              <p className="skills__note">
-                Pick a field, then a skill, to see which projects use it. Only skills with code to point at, plus the languages on
-                the résumé.
-              </p>
-            </div>
-            <LabSlot height="40rem">
-              <Constellation />
-            </LabSlot>
-          </div>
-        </section>
-
-        {/* ---------- About and journey ---------- */}
-        <section className="section journey" id="about" aria-labelledby="about-title">
-          <div className="container about">
-            <div className="about__lead">
-              <h2 id="about-title" className="section__title">
-                <Split text="Journey" />
-              </h2>
-              <p className="about__big" data-ink-read>
-                <InkWords text="Not just a model: the input handling, the checks around it, and the interface that explains what it found." />
-              </p>
-            </div>
-            <div className="prose about__body">
-              <p>
-                I’m an AI/ML engineering student at MITE, interested in applied AI, backend systems, and building complete
-                applications.
-              </p>
-              <p>
-                Across TND, DataSentry, FlowCast, CampusSignal and Scamuraii the habit is the same: measure honestly, say where a result stops,
-                and test it before claiming it.
-              </p>
-            </div>
-          </div>
-          <div className="container">
-            <LabSlot height="60rem">
-              <Timeline />
-            </LabSlot>
-          </div>
-        </section>
-
-        {/* ---------- Terminal ---------- */}
-        <section className="section terminal-section" id="terminal" aria-labelledby="terminal-title">
-          <div className="container">
-            <div className="section__head">
-              <h2 id="terminal-title" className="section__title">
-                <Split text="Terminal" />
-              </h2>
-              <p className="section__lede">
-                The same portfolio, for the keyboard. Type <code>help</code> to start; press <kbd>`</kbd> anywhere on the site to come
-                back here.
-              </p>
-            </div>
-            <LabSlot height="30rem">
-              <Terminal />
-            </LabSlot>
-          </div>
-        </section>
-
-        {/* ---------- Résumé ---------- */}
-        <section className="section resume-home" id="resume" aria-labelledby="resume-title">
-          <div className="container resume-home__grid">
-            <div>
-              <h2 id="resume-title" className="section__title">
-                <Split text="Résumé" />
-              </h2>
-              <p className="section__lede">On one page, in full, or as a page you can read here.</p>
-            </div>
-            <div className="resume-card">
-              <dl className="resume-card__facts">
-                <div>
-                  <dt>Studying</dt>
-                  <dd>BE, AI &amp; ML · MITE</dd>
-                </div>
-                <div>
-                  <dt>CGPA</dt>
-                  <dd>{mite.detail.split(' · ')[0]!.replace('CGPA ', '')}</dd>
-                </div>
-                <div>
-                  <dt>Graduating</dt>
-                  <dd>{mite.detail.split(' · ')[1]!.replace('expected graduation ', '')} (expected)</dd>
-                </div>
-                <div>
-                  <dt>Certificate</dt>
-                  <dd>
-                    {nptel.name} · {nptel.detail}
-                  </dd>
-                </div>
-              </dl>
-              <div className="actions resume__actions">
-                <a className="button button--primary" href={RESUME_PDF} download="Lloyd-Dsouza-Resume.pdf">
-                  <Download /> Download résumé (PDF)
+          <ul className="evidence__list">
+            {projects.map((p) => (
+              <li key={p.id}>
+                <a href={EVIDENCE[p.id]}>
+                  <span className="evidence__figure">{p.proof.figure}</span>
+                  <span className="evidence__label">
+                    <b>{p.title}</b> {p.proof.label}
+                  </span>
+                  <ArrowRight />
                 </a>
-                <a className="button" href={RESUME_FULL_PDF} download="Lloyd-Dsouza-Resume-Detailed.pdf">
-                  <Download /> Detailed résumé (PDF)
-                </a>
-                <a className="button" href={RESUME_PAGE}>
-                  View the full résumé <ArrowUpRight />
-                </a>
-              </div>
-            </div>
-          </div>
+              </li>
+            ))}
+          </ul>
         </section>
 
-        {/* ---------- Contact ---------- */}
-        <section className="section contact" id="contact" aria-labelledby="contact-title">
-          <div className="container">
-            <h2 id="contact-title" className="contact__title">
-              Contact
-            </h2>
-            <p className="contact__invite">
-              Building something that should <em>show its work</em>? Email is the quickest way to reach me.
-            </p>
-            <div className="contact__mail">
-              <a className="contact__big" href={`mailto:${profile.email}`} data-magnetic="0.12">
-                {profile.email}
-              </a>
-              <CopyEmail />
-            </div>
-            <div className="contact__grid">
-              <ul className="contact__list">
-                <li className="contact__row">
-                  <Mail />
-                  <span className="contact__kind">Email</span>
-                  <a className="contact__link" href={`mailto:${profile.email}`}>
-                    Write an email
-                  </a>
-                </li>
-                <li className="contact__row">
-                  <GitHub />
-                  <span className="contact__kind">GitHub</span>
-                  <a className="contact__link" href={profile.github} rel="me noopener">
-                    github.com/lloydaq
-                  </a>
-                </li>
-                <li className="contact__row">
-                  <LinkedIn />
-                  <span className="contact__kind">LinkedIn</span>
-                  <a className="contact__link" href={profile.linkedin} rel="me noopener">
-                    linkedin.com/in/lloyddso
-                  </a>
-                </li>
-              </ul>
-              <div className="contact__status-card">
-                <Availability />
-              </div>
-            </div>
-          </div>
+        <section id="practice" className="practice" aria-labelledby="practice-h">
+          <h2 id="practice-h">Practice</h2>
+          <ol>
+            <li>Every claim is traceable to code, tests or the repository.</li>
+            <li>What is implemented and what is planned are always kept apart.</li>
+            <li>What is missing is left out and said so, never filled in.</li>
+          </ol>
         </section>
+
+        <Chronology />
+        <Materials />
+        <Contact />
       </main>
-      <Footer signature />
+      <Footer />
     </>
   );
 }

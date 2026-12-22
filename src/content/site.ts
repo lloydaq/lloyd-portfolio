@@ -22,6 +22,11 @@ export const flowCastPath = '/work/flowcast/';
 export const campusSignalPath = '/work/campussignal/';
 export const scamuraiiPath = '/work/scamuraii/';
 
+export const RESUME_PAGE = '/resume/';
+export const RESUME_FULL_PAGE = '/resume/full/';
+export const RESUME_PDF = '/lloyd-dsouza-resume.pdf';
+export const RESUME_FULL_PDF = '/lloyd-dsouza-resume-detailed.pdf';
+
 export type ProjectId = 'tnd' | 'datasentry' | 'flowcast' | 'campussignal' | 'scamuraii';
 
 /**
@@ -43,6 +48,49 @@ export const projectOrder: readonly { id: ProjectId; name: string; tagline: stri
 export function nextProject(id: ProjectId) {
   const i = projectOrder.findIndex((p) => p.id === id);
   return projectOrder[(i + 1) % projectOrder.length]!;
+}
+
+export type WorkId = ProjectId | 'inkshift';
+
+/**
+ * What a wall label states about each work, shared by the home page and the case studies.
+ * `first` and `latest` are commit dates read from each repository on 2026-12-11. `caveat` is
+ * the sentence that must appear wherever the work does (PRODUCT.md).
+ */
+export const catalogue: Record<WorkId, { no: string; first: string; latest: string; status: string; caveat: string; medium: string }> = {
+  tnd: {
+    no: '01', first: '2026-10-11', latest: '2026-10-23',
+    status: 'Runs locally', caveat: 'Not deployed, so there is no live demo.', medium: 'Python, FastAPI, Ollama',
+  },
+  datasentry: {
+    no: '02', first: '2026-10-20', latest: '2026-11-15',
+    status: 'Runs locally', caveat: 'Not deployed, so there is no live demo.', medium: 'Python, pandas, scikit-learn',
+  },
+  flowcast: {
+    no: '03', first: '2026-11-08', latest: '2026-11-19',
+    status: 'Public demo', caveat: 'A replay of June 2012 on GitHub Pages, not live traffic.', medium: 'PyTorch, LightGBM, React',
+  },
+  campussignal: {
+    no: '04', first: '2026-10-20', latest: '2026-11-14',
+    status: 'Demo data only', caveat: 'Runs locally with fictional demo colleges. Not deployed, so there is no live demo.', medium: 'FastAPI, PostgreSQL, React',
+  },
+  scamuraii: {
+    no: '05', first: '2026-11-25', latest: '2026-12-11',
+    status: 'Live, with ready-made calls',
+    caveat: 'The ForgeX AI key expired on 6 December 2026: the site plays ready-made English calls, and live voice calls are offline. Built with Om Patkar.',
+    medium: 'Next.js, Supabase, Claude',
+  },
+  inkshift: {
+    no: '06', first: '2026-11-11', latest: '2026-11-13',
+    status: 'v0.1.0 on npm', caveat: 'MIT licence. It runs this site’s own theme switch.', medium: 'TypeScript, View Transitions API',
+  },
+};
+
+/** "2026-10-11" → "11 Oct 2026". */
+export function shortDate(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  const month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m! - 1];
+  return `${d} ${month} ${y}`;
 }
 
 /**
@@ -72,20 +120,18 @@ export const availability = {
   asOf: '2026-11-19',
 } as const;
 
-// Section anchors on the home page, in page order. `short` is the label in the header.
-/** Home sections in page order. `secondary` links step out of the header on tablet widths,
- * where six do not fit beside the theme and motion buttons; the phone menu lists them all. */
-export const homeSections: readonly { id: string; label: string; secondary?: true }[] = [
-  { id: 'projects', label: 'Projects' },
-  { id: 'explore', label: 'Explore', secondary: true },
-  { id: 'engineering', label: 'Skills' },
-  { id: 'about', label: 'Journey' },
-  { id: 'terminal', label: 'Terminal', secondary: true },
-  { id: 'contact', label: 'Contact' },
+/** Home sections in page order. The ids predate this design, so old links still land. */
+export const homeSections: readonly { id: string; label: string; key: string }[] = [
+  { id: 'projects', label: 'Works', key: 'p' },
+  { id: 'evidence', label: 'Evidence', key: 'e' },
+  { id: 'practice', label: 'Practice', key: 'w' },
+  { id: 'about', label: 'Chronology', key: 'j' },
+  { id: 'engineering', label: 'Materials', key: 's' },
+  { id: 'contact', label: 'Contact', key: 'c' },
 ];
 
 /**
- * The skills constellation. Every item has something to point at: a project's content file
+ * The materials index. Every item has something to point at: a project's content file
  * (checked against its repository), this portfolio's own source, or the owner's résumé
  * (`source: 'resume'`, languages from his coursework). `match` finds the projects whose
  * content mentions the item; it defaults to the item's name.

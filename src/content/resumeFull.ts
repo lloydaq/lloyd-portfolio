@@ -1,14 +1,11 @@
 // The detailed résumé: nothing compressed to fit a page. Every figure here is already
 // verified in a project content file (scamuraii.ts, tnd.ts, datasentry.ts, flowcast.ts,
 // campussignal.ts, inkshift.ts) or was supplied by the owner (see resume.ts). ForgeX
-// details (25 teams shortlisted a day before, teams of two, top 10) were supplied by the
+// details (25 teams of two shortlisted, top 10) were supplied by the
 // owner on 2026-12-09. Keep it in step with those files and with the one-page résumé. The
 // portfolio shows only the owner's approved projects (2026-12-11): see PRODUCT.md before
 // adding any other project or hackathon.
 import type { Entry } from './resume';
-
-export { RESUME_FULL_PDF } from './resume';
-export const RESUME_FULL_PAGE = '/resume/full/';
 
 export const fullSummary =
   'AI/ML engineering student at MITE (CGPA 8.43) who builds complete applications around AI and data: the model, the input handling and checks around it, the backend, and an interface that says plainly what was found and what could not be checked. Five applications built end to end and an open-source library: a voice-AI app that placed in the top 10 at the ForgeX 2026 hackathon, a fact-checking pipeline on a local LLM, a dataset diagnostics tool, a traffic forecaster comparing a graph neural network with gradient boosting, a multi-tenant campus platform, and an ink theme-transition library on npm.';
@@ -131,7 +128,7 @@ export const fullHackathons: Entry[] = [
   {
     title: 'ForgeX 2026 · Scamuraii',
     context: 'Pace Wisdom, a service-based software company · 5–6 December 2026 · Top 10',
-    role: '25 teams of two shortlisted the day before the event; built with Om Patkar as team Monolith',
+    role: '25 teams of two were shortlisted; built with Om Patkar as team Monolith',
     points: [
       'Built and presented Scamuraii (see Projects): consented practice scam calls for elderly people, with live coaching and a family dashboard.',
       'Met the event’s required technologies: the Hey Koala voice API and AWS Bedrock.',

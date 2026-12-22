@@ -4,6 +4,7 @@ import { dataSentry, screenshots as dataSentryShots } from './datasentry';
 import { flowCast, features as flowCastFeatures, results, screenshots as flowCastShots } from './flowcast';
 import {
   campusSignalRepo,
+  catalogue,
   dataSentryRepo,
   flowCastPath,
   flowCastRepo,
@@ -18,13 +19,13 @@ import { projectSummaryText } from './summary';
 import { inkshift, inkshiftNpm, inkshiftRepo, screenshot as inkshiftShot } from './inkshift';
 import { scamuraii, screenshots as scamuraiiShots } from './scamuraii';
 import { edges, screenshots as tndShots, stages, tnd } from './tnd';
-import { projects } from './showcase';
+import { projects, usedIn } from './showcase';
 import { fullProjects } from './resumeFull';
 import { resumeProjects } from './resume';
 
 // Every source file, read raw, so the exclusion and honesty checks cover
 // components and pages as well as content.
-const sources = import.meta.glob(['/src/**/*.{ts,tsx,css}', '/index.html', '/work/*/index.html'], {
+const sources = import.meta.glob(['/src/**/*.{ts,tsx,css}', '/index.html', '/work/*/index.html', '/resume/**/index.html', '/public/art/*.svg'], {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -47,7 +48,7 @@ describe('content integrity', () => {
 
   it('links CampusSignal only through its current repository, never the older one', () => {
     for (const [file, text] of Object.entries(sources)) {
-      if (file.endsWith('.test.ts')) continue;
+      if (/\.test\.tsx?$/.test(file)) continue;
       for (const url of text.match(/github\.com\/lloydaq\/campussignal[\w-]*/gi) ?? []) {
         expect(url, file).toBe('github.com/lloydaq/CampusSignal-pro');
       }
@@ -56,7 +57,7 @@ describe('content integrity', () => {
 
   it('never claims a database TND does not have', () => {
     for (const [file, text] of Object.entries(sources)) {
-      if (file.endsWith('.test.ts')) continue;
+      if (/\.test\.tsx?$/.test(file)) continue;
       expect(text, file).not.toMatch(/sqlite/i);
     }
   });
@@ -64,7 +65,7 @@ describe('content integrity', () => {
   it('spells the name as the owner does: Lloyd Dsouza', () => {
     expect(profile.name).toBe('Lloyd Dsouza');
     for (const [file, text] of Object.entries(sources)) {
-      if (file.endsWith('.test.ts')) continue;
+      if (/\.test\.tsx?$/.test(file)) continue;
       expect(text, file).not.toMatch(/D['’]Souza|DSouza/);
     }
   });
@@ -179,13 +180,13 @@ describe('approved projects only (owner, 2026-12-11)', () => {
 
   it('never mentions an excluded project anywhere in the site', () => {
     for (const [file, text] of Object.entries(sources)) {
-      if (file.endsWith('.test.ts')) continue;
+      if (/\.test\.tsx?$/.test(file)) continue;
       expect(text, file).not.toMatch(/jal\s*setu|focus\s*cut/i);
     }
   });
 
-  it('gives each showcased project a distinct colour, and a repository on GitHub', () => {
-    expect(new Set(projects.map((p) => p.hue)).size).toBe(projects.length);
+  it('gives each work its own catalogue number, and a repository on GitHub', () => {
+    expect(projects.map((p) => catalogue[p.id].no)).toEqual(['01', '02', '03', '04', '05', '06']);
     for (const p of projects) expect(p.repo).toMatch(/^https:\/\/github\.com\/lloydaq\//);
   });
 });
@@ -200,7 +201,30 @@ describe('Scamuraii', () => {
   it('says on the home page that the live site plays ready-made calls', () => {
     const p = projects.find((x) => x.id === 'scamuraii')!;
     expect(p.demo).toBe(scamuraii.site);
-    expect(p.status).toMatch(/ready-made/);
+    expect(`${catalogue.scamuraii.status} ${catalogue.scamuraii.caveat}`).toMatch(/ready-made/);
+    expect(catalogue.scamuraii.caveat).toMatch(/expired on 6 December 2026/);
+    expect(catalogue.scamuraii.caveat).toContain('Om Patkar');
+  });
+
+  it('says how many teams were shortlisted, and never when', () => {
+    for (const [file, text] of Object.entries(sources)) {
+      if (/\.test\.tsx?$/.test(file)) continue;
+      expect(text, file).not.toMatch(/shortlisted[^.]{0,40}\b(in|on|by|before|during)\b[^.]{0,20}(november|december|week|day)/i);
+    }
+  });
+});
+
+describe('Wall labels', () => {
+  it('says beside every work that is not deployed that it is not', () => {
+    for (const id of ['tnd', 'datasentry', 'campussignal'] as const) expect(catalogue[id].caveat).toMatch(/not deployed/i);
+  });
+
+  it('names a work beside a skill only if the skill is not from the résumé alone', () => {
+    const all = skills.flatMap((g) => g.items);
+    expect(usedIn(all.find((s) => s.name === 'Java')!)).toEqual([]);
+    expect(usedIn(all.find((s) => s.name === 'PyTorch')!).map((p) => p.id)).toEqual(['flowcast']);
+    // Nothing in the index goes unexplained.
+    for (const s of all) expect(usedIn(s).length > 0 || s.portfolio || s.source === 'resume', s.name).toBe(true);
   });
 });
 
