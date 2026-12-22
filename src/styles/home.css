@@ -296,6 +296,7 @@ main > section > h2,
 .work__links a {
   display: flex;
   align-items: center;
+  min-width: 2.75rem;
   min-height: 2.75rem;
   font-weight: 540;
 }
@@ -597,6 +598,8 @@ main > section > h2,
 
 .materials__refs {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   font: 400 var(--tiny) / 1 var(--mono);
 }
 

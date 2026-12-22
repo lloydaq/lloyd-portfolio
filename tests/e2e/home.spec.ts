@@ -51,14 +51,14 @@ test.describe('the works', () => {
     await expect(page.locator('#scamuraii')).toContainText('live voice calls are offline');
     await expect(page.locator('#inkshift')).toContainText('v0.1.0 on npm');
     for (const [name, href] of [
-      ['Code: TND', 'https://github.com/lloydaq/TND-The-News-Detector'],
-      ['Code: DataSentry', 'https://github.com/lloydaq/DataSentry'],
-      ['Code: FlowCast', 'https://github.com/lloydaq/flowcast'],
-      ['Demo: FlowCast', 'https://lloydaq.github.io/flowcast/'],
-      ['Code: CampusSignal', 'https://github.com/lloydaq/CampusSignal-pro'],
-      ['Code: Scamuraii', 'https://github.com/lloydaq/Scamuraii'],
-      ['Code: Inkshift', 'https://github.com/lloydaq/inkshift'],
-      ['npm: Inkshift', 'https://www.npmjs.com/package/inkshift'],
+      ['Code for TND', 'https://github.com/lloydaq/TND-The-News-Detector'],
+      ['Code for DataSentry', 'https://github.com/lloydaq/DataSentry'],
+      ['Code for FlowCast', 'https://github.com/lloydaq/flowcast'],
+      ['Demo for FlowCast', 'https://lloydaq.github.io/flowcast/'],
+      ['Code for CampusSignal', 'https://github.com/lloydaq/CampusSignal-pro'],
+      ['Code for Scamuraii', 'https://github.com/lloydaq/Scamuraii'],
+      ['Code for Inkshift', 'https://github.com/lloydaq/inkshift'],
+      ['npm for Inkshift', 'https://www.npmjs.com/package/inkshift'],
     ] as const)
       await expect(page.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
   });
@@ -66,7 +66,7 @@ test.describe('the works', () => {
   test('open their case studies, which lead back to them', async ({ page }) => {
     for (const [id, name] of [['tnd', 'TND'], ['datasentry', 'DataSentry'], ['flowcast', 'FlowCast'], ['campussignal', 'CampusSignal'], ['scamuraii', 'Scamuraii']] as const) {
       await open(page, '/');
-      await page.getByRole('link', { name: `Case study: ${name}`, exact: true }).click();
+      await page.getByRole('link', { name: `Case study of ${name}`, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(`/work/${id}/$`));
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
       await page.getByRole('link', { name: 'Back to the works' }).click();
@@ -150,9 +150,9 @@ test('the chronology is in order and scrolls from the keyboard', async ({ page }
 test('the index of materials points at the works that use them', async ({ page }) => {
   await open(page, '/');
   const index = page.locator('#engineering');
-  await expect(index.getByRole('link', { name: 'PyTorch in FlowCast' })).toHaveAttribute('href', '/work/flowcast/');
+  await expect(index.getByRole('link', { name: /: PyTorch in FlowCast$/ })).toHaveAttribute('href', '/work/flowcast/');
   await expect(index.getByRole('link', { name: /^Java on the résumé/ })).toHaveAttribute('href', '/resume/');
-  await expect(index.getByRole('link', { name: /^Java in/ })).toHaveCount(0);
+  await expect(index.getByRole('link', { name: /: Java in/ })).toHaveCount(0);
   // No levels, no percentages.
   expect(await index.innerText()).not.toMatch(/%|expert|advanced|beginner/i);
 });
@@ -220,7 +220,7 @@ test.describe('without moving art', () => {
     await page.waitForTimeout(1200);
     await expect(page.locator('.cover .art')).not.toHaveAttribute('data-hung');
     // The poster paints something: the drawing has a size, so its file was found.
-    const poster = page.locator('.cover .art__poster:visible use');
+    const poster = page.locator('.cover .art__poster').filter({ visible: true }).locator('use');
     expect(await poster.evaluate((u: SVGUseElement) => u.getBBox().width)).toBeGreaterThan(200);
     await page.getByRole('button', { name: /Switch to/ }).click();
     expect(errors).toEqual([]);

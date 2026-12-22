@@ -427,6 +427,9 @@ kbd {
 }
 
 .back-link {
+  /* Above the large title below it, whose letters reach further up than its line. */
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -490,6 +493,7 @@ kbd {
 .site-footer li a {
   display: flex;
   align-items: center;
+  min-width: 2.75rem;
   min-height: 2.75rem;
 }
 
@@ -515,11 +519,7 @@ kbd {
 
 /* ---------- Moving between pages ---------- */
 
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-}
+/* The opt-in, @view-transition, is inline in each page's HTML (vite.config.ts). */
 
 ::view-transition-group(site-header) {
   animation: none;

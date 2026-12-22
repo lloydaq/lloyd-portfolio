@@ -54,7 +54,10 @@ function entryAndFonts(): Plugin {
         // added with the script instead.
         const preload = /\s*<link rel="modulepreload" crossorigin href="([^"]+)">/g;
         const chunks = [...html.matchAll(preload)].map((m) => m[1]);
-        const start = `${fonts}
+        // Inline, because an opt-in that arrives with the stylesheet can be too late for the page's
+        // first frame, and the browser then drops the transition.
+        const start = `<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+    ${fonts}
     <script>
       (function () {
         var n = window.navigation;

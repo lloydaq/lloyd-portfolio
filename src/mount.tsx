@@ -12,6 +12,10 @@ export function mount(page: ReactNode): void {
   const root = createRoot(el);
   flushSync(() => root.render(<StrictMode>{page}</StrictMode>));
   el.dataset.live = 'true';
+  // The browser looked for the address's #section before the script had built it.
+  const type = (performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
+  const id = decodeURIComponent(window.location.hash.slice(1));
+  if (id && (!type || type === 'navigate')) document.getElementById(id)?.scrollIntoView({ behavior: 'instant', block: 'start' });
   // A button pressed before this script arrived does its work now.
   const early = window.__early;
   window.__early = undefined;

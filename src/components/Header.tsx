@@ -7,7 +7,7 @@ import { setSiteMotionReduced, useSiteMotionReduced } from './motionPref';
 import { applyTheme, readStoredTheme, systemTheme, useTheme } from './theme';
 import { switchTheme } from './themeSwitch';
 
-type PaletteType = ComponentType<{ onClose: () => void }>;
+type PaletteType = ComponentType<{ initial: string; onClose: () => void }>;
 const loadPalette = () => import('./Palette').then((m) => m.Palette as PaletteType);
 
 /** The sections worth a place in the bar; the palette lists every one. */
@@ -20,12 +20,19 @@ export function Header({ base }: { base: '' | '/' }) {
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
 
+  /** What was typed while the palette's code was still on its way; null when it is not. */
+  const typed = useRef<string | null>(null);
+
   const warm = () => void loadPalette().catch(() => undefined);
   const openPalette = () => {
-    void loadPalette().then((C) => {
-      setPalette(() => C);
-      setOpen(true);
-    });
+    typed.current ??= '';
+    void loadPalette().then(
+      (C) => {
+        setPalette(() => C);
+        setOpen(true);
+      },
+      () => (typed.current = null),
+    );
   };
 
   // Follow the system theme until the visitor picks one.
@@ -51,6 +58,12 @@ export function Header({ base }: { base: '' | '/' }) {
         return;
       }
       if (event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target)) return;
+      if (typed.current !== null) {
+        // The palette is opening: this belongs in its field, not to a shortcut or a link.
+        if (event.key.length === 1) typed.current += event.key;
+        if (event.key.length === 1 || event.key === 'Enter') event.preventDefault();
+        return;
+      }
       if (konami(event.key)) celebrate();
       const action = press(event.key, performance.now());
       if (!action) return;
@@ -73,7 +86,7 @@ export function Header({ base }: { base: '' | '/' }) {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <a className="site-header__name" href={base === '' ? '#top' : '/'} aria-label="Lloyd Dsouza, home">
+      <a className="site-header__name" href={base === '' ? '#top' : '/'} aria-label="LD: Lloyd Dsouza, home">
         LD
       </a>
       <nav className="site-nav" aria-label="Main">
@@ -127,7 +140,9 @@ export function Header({ base }: { base: '' | '/' }) {
       </div>
       {Palette && open && (
         <Palette
+          initial={typed.current ?? ''}
           onClose={() => {
+            typed.current = null;
             setOpen(false);
             opener.current?.focus({ preventScroll: true });
           }}

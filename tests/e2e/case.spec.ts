@@ -29,7 +29,7 @@ test.describe('pipeline diagram', () => {
 test.describe('case study', () => {
   test('is reachable from the home page and covers every required section', async ({ page }) => {
     await open(page, '/');
-    await page.getByRole('link', { name: 'Case study: TND' }).click();
+    await page.getByRole('link', { name: 'Case study of TND' }).click();
     await expect(page).toHaveURL(/\/work\/tnd\/$/);
     for (const heading of [
       'The problem',
@@ -172,4 +172,11 @@ test('phones get a link to the full-size screenshot, wider screens do not', asyn
   await expect(links.first()).toHaveAttribute('href', '/tnd/tnd-results-light.png');
   await page.setViewportSize({ width: 1024, height: 800 });
   await expect(links.first()).toBeHidden();
+});
+
+test('an address with a #section opens there, on a cold load too', async ({ page }) => {
+  for (const at of ['/work/campussignal/#testing', '/work/tnd/#principles', '/#materials-h', '/#inkshift']) {
+    await open(page, at);
+    await expect(page.locator(`#${at.split('#')[1]}`)).toBeInViewport();
+  }
 });

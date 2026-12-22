@@ -149,7 +149,7 @@ test.describe('command palette', () => {
     await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduce');
     await field(page).fill('whoami');
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('status')).toContainText('Last confirmed');
+    await expect(page.getByRole('dialog').getByRole('status')).toContainText('Last confirmed');
   });
 
   test('is accessible, open', async ({ page }) => {
@@ -175,10 +175,10 @@ test.describe('command palette', () => {
     await page.keyboard.press('/');
     await field(page).fill('copy summary flowcast');
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('status')).toHaveText('Summary of FlowCast copied.');
+    await expect(page.getByRole('dialog').getByRole('status')).toHaveText('Summary of FlowCast copied.');
     const text = await page.evaluate(() => navigator.clipboard.readText());
     expect(text).toContain(`Case study: ${new URL(page.url()).origin}/work/flowcast/`);
-    expect(text).toContain('Code: https://github.com/lloydaq/flowcast');
+    expect(text).toContain('Code for https://github.com/lloydaq/flowcast');
   });
 });
 
@@ -193,8 +193,10 @@ test.describe('keys', () => {
     await expect(html).toHaveAttribute('data-motion', 'reduce');
     await page.keyboard.press('m');
     await expect(html).not.toHaveAttribute('data-motion');
+    // Typed at once, before the palette's code has arrived: it is a search, not the shortcut.
     await page.keyboard.press('/');
-    await page.keyboard.type('t');
+    await page.keyboard.type('tnd');
+    await expect(page.getByRole('combobox')).toHaveValue('tnd');
     await expect(html).toHaveAttribute('data-theme', 'dark');
     await page.keyboard.press('Escape');
     await page.keyboard.press('g');
@@ -259,7 +261,7 @@ test.describe('page transitions', () => {
         sessionStorage.setItem('named-on-swap', String(named));
       }),
     );
-    await page.getByRole('link', { name: 'Case study: DataSentry' }).click();
+    await page.getByRole('link', { name: 'Case study of DataSentry' }).click();
     await expect(page).toHaveURL(/\/work\/datasentry\/$/);
     await expect.poll(() => page.evaluate(() => (window as unknown as { __reveal: string }).__reveal)).toBe('transition');
     // Only the work that was opened carried shared names as the page left: its title and plate.
@@ -285,7 +287,7 @@ test.describe('page transitions', () => {
       });
     });
     await open(page, '/#projects');
-    await page.getByRole('link', { name: 'Case study: DataSentry' }).click();
+    await page.getByRole('link', { name: 'Case study of DataSentry' }).click();
     await expect(page).toHaveURL(/\/work\/datasentry\/$/);
     await expect.poll(() => page.evaluate(() => (window as unknown as { __reveal?: string }).__reveal)).toBe('plain');
   });

@@ -58,14 +58,14 @@ function matches(command: Command, query: string): boolean {
  * combobox whose list is always open: focus stays in the field, arrow keys move the active
  * option, Enter runs it. A native modal <dialog> keeps focus in and closes on Escape.
  */
-export function Palette({ onClose }: { onClose: () => void }) {
+export function Palette({ initial = '', onClose }: { initial?: string; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const uid = useId();
   const theme = useTheme();
   const still = useSiteMotionReduced();
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initial);
   const [at, setAt] = useState(0);
   const [said, setSaid] = useState('');
 

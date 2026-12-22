@@ -8,6 +8,8 @@ for (const { name, path } of pages) {
       const errors = collectErrors(page);
       await open(page, path);
       // Bring each lazy image into view and wait until it has decoded.
+      // Screenshots on the home page arrive as their work comes near.
+      for (const work of await page.locator('.work').all()) await work.scrollIntoViewIfNeeded();
       await page.waitForLoadState('networkidle');
       const images = page.locator('img');
       for (let i = 0; i < (await images.count()); i++) {

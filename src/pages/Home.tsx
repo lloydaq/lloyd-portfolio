@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { Artwork } from '../components/Artwork';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
@@ -82,15 +82,30 @@ const PLATE_SIZES: Record<WorkId, string> = {
 
 function Work({ work }: { work: Project }) {
   const [shown, setShown] = useState(false);
-  // Where there is no hover the screenshot is fetched only when asked for.
-  const [wanted, setWanted] = useState(() => window.matchMedia?.('(hover: hover)').matches ?? true);
+  // The screenshot is fetched as the work comes near, ready for the wipe; where there is no
+  // hover, only when asked for. (Hidden by its clip, it would never lazy-load by itself.)
+  const [wanted, setWanted] = useState(false);
+  const root = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!root.current || typeof IntersectionObserver === 'undefined' || !window.matchMedia?.('(hover: hover)').matches) return;
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry!.isIntersecting) return;
+        near.disconnect();
+        setWanted(true);
+      },
+      { rootMargin: '200px' },
+    );
+    near.observe(root.current);
+    return () => near.disconnect();
+  }, []);
   const about = catalogue[work.id];
   const isStudy = work.caseStudy.startsWith('/work/');
   const plate = (
     <>
       <Artwork id={work.id} />
       <span className="plate__shot" data-shown={shown}>
-        {wanted && <ThemedShot shot={work.shots[0]!} sizes={PLATE_SIZES[work.id]} />}
+        {wanted && <ThemedShot loading="eager" shot={work.shots[0]!} sizes={PLATE_SIZES[work.id]} />}
       </span>
     </>
   );
@@ -99,7 +114,7 @@ function Work({ work }: { work: Project }) {
     switchTheme(event.currentTarget, event.detail === 0 ? undefined : { x: event.clientX, y: event.clientY });
 
   return (
-    <article id={work.id} className={`work work--${work.id}`} aria-labelledby={`${work.id}-title`}>
+    <article ref={root} id={work.id} className={`work work--${work.id}`} aria-labelledby={`${work.id}-title`}>
       <div className="plate" data-art-surface data-morph={`art-${work.id}`} data-morph-href={work.caseStudy}>
         {isStudy ? (
           // The label beside it carries the same link in words; this one is for the pointer.
@@ -157,21 +172,21 @@ function Work({ work }: { work: Project }) {
         <p className="work__links">
           {isStudy && (
             <a href={work.caseStudy}>
-              Case study<span className="visually-hidden">: {work.title}</span>
+              Case study<span className="visually-hidden"> of {work.title}</span>
             </a>
           )}
           <a href={work.repo} rel="noopener">
-            Code<span className="visually-hidden">: {work.title}</span>
+            Code<span className="visually-hidden"> for {work.title}</span>
           </a>
           {work.demo && (
             <a href={work.demo} rel="noopener">
               {work.demoLabel ?? 'Demo'}
-              <span className="visually-hidden">: {work.title}</span>
+              <span className="visually-hidden"> for {work.title}</span>
             </a>
           )}
           {work.npm && (
             <a href={work.npm} rel="noopener">
-              npm<span className="visually-hidden">: {work.title}</span>
+              npm<span className="visually-hidden"> for {work.title}</span>
             </a>
           )}
         </p>
@@ -288,7 +303,7 @@ function Materials() {
                     <span>{skill.name}</span>
                     <span className="materials__refs">
                       {works.map((w) => (
-                        <a key={w.id} href={w.caseStudy.startsWith('/work/') ? w.caseStudy : `#${w.id}`} aria-label={`${skill.name} in ${w.title}`}>
+                        <a key={w.id} href={w.caseStudy.startsWith('/work/') ? w.caseStudy : `#${w.id}`} aria-label={`${Number(catalogue[w.id].no)}: ${skill.name} in ${w.title}`}>
                           {Number(catalogue[w.id].no)}
                         </a>
                       ))}
