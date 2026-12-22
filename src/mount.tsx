@@ -3,9 +3,9 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 
 /**
- * Renders a page synchronously. Each page's script is render-blocking (`blocking="render"`
- * in its HTML), so the browser paints, and a cross-page view transition snapshots, the
- * finished page rather than an empty root.
+ * Renders a page in one synchronous step, over the first screen that is already in its HTML:
+ * the same markup, so nothing moves. On a move between pages this script blocks rendering
+ * (see vite.config.ts), and the view transition's picture is of the finished page.
  */
 export function mount(page: ReactNode): void {
   const root = createRoot(document.getElementById('root')!);

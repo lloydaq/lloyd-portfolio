@@ -29,15 +29,40 @@ function absoluteSeo(): Plugin {
 }
 
 /**
- * Vite rewrites each page's entry <script> and drops `blocking="render"`. Put it back on the
- * built entry, so the first paint, and a cross-page view transition, show the finished page.
+ * How a built page starts. The first screen is already in its HTML (scripts/prerender.mjs), so
+ * on arrival from elsewhere the words paint at once and the script follows. Coming from another
+ * page of this site, or to a #section, the script blocks rendering instead, so a cross-page
+ * view transition (or the jump) has the finished page to work with.
  */
-function renderBlockingEntry(): Plugin {
+function entryAndFonts(): Plugin {
   return {
-    name: 'render-blocking-entry',
+    name: 'entry-and-fonts',
     transformIndexHtml: {
       order: 'post',
-      handler: (html) => html.replace(/<script type="module" (?!blocking)/, '<script type="module" blocking="render" '),
+      handler(html, ctx) {
+        if (!ctx.bundle) return html;
+        const entry = /<script type="module" crossorigin src="([^"]+)"><\/script>/;
+        const src = entry.exec(html)?.[1];
+        if (!src) throw new Error(`${ctx.path}: entry script not found`);
+        // The two faces on every first screen.
+        const fonts = Object.keys(ctx.bundle)
+          .filter((f) => /(fraunces-latin-full|inter-tight-latin-wght)-normal.*\.woff2$/.test(f))
+          .map((f) => `<link rel="preload" href="/${f}" as="font" type="font/woff2" crossorigin />`)
+          .join('\n    ');
+        const start = `<link rel="modulepreload" crossorigin href="${src}" />
+    ${fonts}
+    <script>
+      (function () {
+        var n = window.navigation, s = document.createElement('script');
+        s.type = 'module';
+        s.crossOrigin = '';
+        s.src = '${src}';
+        if (location.hash || document.referrer.indexOf(location.origin + '/') === 0 || (n && n.activation && n.activation.from)) s.setAttribute('blocking', 'render');
+        document.head.append(s);
+      })();
+    </script>`;
+        return html.replace(entry, () => start);
+      },
     },
   };
 }
@@ -45,7 +70,7 @@ function renderBlockingEntry(): Plugin {
 // Static pages (multi-page build), so every /work/<project>/ page deep-links on any static
 // host without rewrite rules, and in-page #anchors keep working.
 export default defineConfig({
-  plugins: [react(), absoluteSeo(), renderBlockingEntry()],
+  plugins: [react(), absoluteSeo(), entryAndFonts()],
   build: {
     rollupOptions: {
       input: {
