@@ -24,7 +24,7 @@ export function isTyping(target: EventTarget | null): boolean {
   return target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
 }
 
-export type Action = { type: 'palette' } | { type: 'theme' } | { type: 'motion' } | { type: 'go'; id: string } | { type: 'next' };
+type Action = { type: 'palette' } | { type: 'theme' } | { type: 'motion' } | { type: 'go'; id: string } | { type: 'next' };
 
 /**
  * Turns key presses into actions. Kept free of the DOM so it can be tested directly:

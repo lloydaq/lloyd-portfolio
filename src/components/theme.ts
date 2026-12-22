@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 export type Theme = 'dark' | 'light';
 
-export const THEME_KEY = 'theme';
+const THEME_KEY = 'theme';
 
 export function readStoredTheme(): Theme | null {
   try {

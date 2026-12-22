@@ -51,7 +51,7 @@ export function noise2(seed: number): Noise {
 
 export const TAU = Math.PI * 2;
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-export const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
+const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
 export const smooth = (a: number, b: number, x: number) => {
   const t = clamp01((x - a) / (b - a));
   return t * t * (3 - 2 * t);

@@ -1,4 +1,4 @@
-// Captures every page at the five review viewports in both themes and reports
+// Captures every page at six review viewports in both themes and reports
 // horizontal overflow and console errors. Expects `npm run preview` running.
 //   node scripts/screenshots.mjs [outDir]
 import { mkdir } from 'node:fs/promises';
@@ -7,8 +7,9 @@ import { chromium } from '@playwright/test';
 const base = process.env.BASE_URL ?? 'http://127.0.0.1:4173';
 const out = process.argv[2] ?? '.impeccable/review';
 const viewports = [
+  ['wide', 1920, 1080],
   ['desktop', 1440, 900],
-  ['laptop', 1280, 800],
+  ['laptop', 1024, 768],
   ['tablet', 768, 1024],
   ['mobile', 390, 844],
   ['narrow', 360, 800],
@@ -17,11 +18,16 @@ const pages = [
   ['home', '/'],
   ['case', '/work/tnd/'],
   ['datasentry', '/work/datasentry/'],
+  ['flowcast', '/work/flowcast/'],
+  ['campussignal', '/work/campussignal/'],
+  ['scamuraii', '/work/scamuraii/'],
+  ['resume', '/resume/'],
+  ['resume-full', '/resume/full/'],
 ];
 const themes = (process.env.THEMES ?? 'dark,light').split(',');
 
 await mkdir(out, { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 let problems = 0;
 
 for (const theme of themes) {

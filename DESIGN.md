@@ -18,9 +18,9 @@ colors:
   night-hairline: "#2a2723"
   night-accent: "#ff6a4d"
 typography:
-  display: { fontFamily: "'Fraunces Variable', Georgia, serif", fontWeight: 480, lineHeight: 0.86, letterSpacing: "-0.035em", fontVariation: "'opsz' 144, 'SOFT' 0, 'WONK' 0" }
-  text: { fontFamily: "'Inter Tight Variable', system-ui, sans-serif", fontSize: "1.0625rem–1.125rem", fontWeight: 400, lineHeight: 1.6 }
-  meta: { fontFamily: "'JetBrains Mono Variable', ui-monospace, monospace", fontSize: "0.8125rem", fontWeight: 400, lineHeight: 1.5 }
+  display: { fontFamily: "'Fraunces', 'Display Stand-in', serif", fontWeight: 400, lineHeight: 0.86, letterSpacing: "-0.035em", fontVariation: "'opsz' 144, 'SOFT' 0, 'WONK' 0" }
+  text: { fontFamily: "'Inter Tight', system-ui, sans-serif", fontSize: "1.0625rem–1.125rem", fontWeight: 400, lineHeight: 1.6 }
+  meta: { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: "0.8125rem", fontWeight: 400, lineHeight: 1.5 }
 rounded: { none: "0" }
 ---
 
@@ -44,7 +44,7 @@ Three covers and two walls were sketched with the real artwork and compared as s
 | Wall B: ledger of huge titles with small plates | Fastest to scan, but it demotes the art to thumbnails and reads as a list of six equal things. |
 
 Two ideas went further than the brief: **artworks have coloured grounds** (teal, straw,
-ultramarine, blush, mustard, ink) instead of all sitting on paper, because six ink-on-cream
+ultramarine, blush, mustard, sage) instead of all sitting on paper, because six ink-on-cream
 drawings made one grey wall; and **Inkshift's plate is the library itself**: press it and the
 page changes theme from that exact point.
 
@@ -70,15 +70,20 @@ wall label. Never as text, buttons or section backgrounds.
 
 ## Type
 
-- **Display: Fraunces Variable** (`full` file, for the optical-size and soft axes). Large
+- **Display: Fraunces**, one weight, with its optical-size and soft axes. Large
   sizes use `opsz` 144 and `SOFT` 0, so hairlines go fine and the serifs stay sharp; mid-size
   headings use `opsz` 72 and a little `SOFT`. The name on the cover is the largest text on the
-  site: about 21vw, held by the viewport height. Italic (`wght` file) for subtitles only.
-- **Text: Inter Tight Variable**, 17–18px at 1.6, never wider than 66 characters.
-- **Meta: JetBrains Mono Variable**: catalogue numbers, dates, code, paths, commands. Not for
+  site: about 21vw, held by the viewport height. Italic for
+  subtitles and asides only.
+- **Text: Inter Tight**, 17–18px at 1.6, never wider than 66 characters.
+- **Meta: JetBrains Mono**: catalogue numbers, dates, code, paths, commands. Not for
   sentences.
 - Tabular lining numerals in tables and figures, real quotes, en dashes in ranges, small caps
   for the terms on a wall label.
+- The files in `src/fonts/` are cut from `@fontsource` by `npm run fonts` to the characters and
+  axes the site uses (Fraunces: 118 KB to 40 KB). A new character in the content needs adding
+  to that script. Stand-ins sized like the real faces show first, so nothing jumps and the
+  first paint is the largest one.
 
 ## Layout
 
@@ -101,7 +106,9 @@ Canvas 2D, no dependencies, no WebGL: every piece holds its frame rate without i
   a finished picture: a still, a poster and a paused animation all look complete.
 - Deterministic: a fixed seed per work, `mulberry32` and gradient noise in `noise.ts`.
 - Loaded after first paint, on idle, one chunk per piece. At most 45 frames a second,
-  resolution capped at 2× (1.5× for large canvases), fewer marks on small screens.
+  30 on
+  small screens, and fewer still on a machine whose frames arrive late. Resolution is capped at
+  2× (1.5× for large canvases and phones), with finer, fewer marks on small screens.
 - Runs only while on screen, the tab is visible and motion is welcome. With reduced motion or
   the site's switch it draws one still frame.
 - `public/art/*.svg` are posters recorded from the same code (`npm run art:posters`). They
@@ -112,7 +119,7 @@ Canvas 2D, no dependencies, no WebGL: every piece holds its frame rate without i
 
 | Work | Artwork |
 |---|---|
-| Cover | Ink strokes on a curl-noise field that part around the letters of the name. They gather into “LD” once on load, bend round the pointer, turn as the page scrolls, and a press redraws the field in a ripple. |
+| Cover | Ink strokes on a curl-noise field that part around the letters of the name. Once on load they gather into “LD”, hatched like an engraving, then let go. They bend round the pointer, turn as the page scrolls, and a press redraws the field in a ripple. |
 | TND | Loose strokes find an anchor and line up around it; some stay visibly adrift. |
 | DataSentry | A calm grid of unequal dots with a few blocks that repeat another exactly, quietly bracketed. |
 | FlowCast | Dashes streaming along curved lanes; slow waves roll back through them. |
@@ -135,7 +142,7 @@ you open become the case study's title and cover.
 ## Components
 
 - **Wall label**: 3px rule in the work's ground colour, number, title, italic subtitle, then
-  terms (Made, Medium, Status) in small caps with their values. Status always carries the
+  terms (Made, Medium, Proof, Status) in small caps with their values. Status always carries the
   project's caveat.
 - **Plate**: the artwork, linked to its case study. Hover or keyboard focus wipes in the real
   screenshot; touch gets a “Show screenshot” button, because nothing may depend on hover.
@@ -151,3 +158,9 @@ you open become the case study's title and cover.
 
 Per page, gzipped: JS 110 KB, CSS 16 KB, HTML 4 KB (`scripts/check-budget.mjs`). Lighthouse
 mobile at least 95 in every category; LCP 2.0s, CLS 0.05, INP 200ms.
+
+What keeps the first paint fast: each page's header and first screen are in its HTML
+(`scripts/prerender.mjs`), and on a cold arrival the script starts only after they have
+painted. Every link works before it, and a button pressed early does its work once the script
+is there. On a move between pages the script blocks rendering instead, so the view transition's
+picture is of the finished page.

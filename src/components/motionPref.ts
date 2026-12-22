@@ -44,11 +44,6 @@ export function onMotionChange(onChange: () => void): () => void {
   };
 }
 
-/** Whether motion is reduced now; components re-render when it changes. */
-export function useReducedMotion(): boolean {
-  return useSyncExternalStore(onMotionChange, prefersReducedMotion, () => false);
-}
-
 /** Whether the site's own switch is on (the system setting aside). */
 export function useSiteMotionReduced(): boolean {
   return useSyncExternalStore(onMotionChange, siteMotionReduced, () => false);

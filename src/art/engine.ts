@@ -43,7 +43,7 @@ export const SEEDS: Record<ArtId, number> = {
   inkshift: 3,
 };
 
-export function readTones(el: Element): Tones {
+function readTones(el: Element): Tones {
   const css = getComputedStyle(el);
   const v = (name: string) => css.getPropertyValue(name).trim();
   return {
@@ -56,13 +56,13 @@ export function readTones(el: Element): Tones {
 }
 
 /** Phones and small machines draw fewer marks. */
-export function densityFor(width: number): number {
+function densityFor(width: number): number {
   const cores = navigator.hardwareConcurrency || 4;
   return (width < 700 ? 0.62 : 1) * (cores <= 4 ? 0.8 : 1);
 }
 
 /** Fired by the Konami code: every work on screen hurries for a moment. */
-export const RUSH_EVENT = 'art:rush';
+const RUSH_EVENT = 'art:rush';
 const RUSH_MS = 2600;
 
 /** Starts an artwork; resolves to its clean-up, or null where canvas is not available. */

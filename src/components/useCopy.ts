@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-export type CopyState = 'idle' | 'copied' | 'failed';
+type CopyState = 'idle' | 'copied' | 'failed';
 
 /** Copies text with the async clipboard API, falling back to a hidden textarea where it is unavailable. */
 export async function writeText(text: string): Promise<void> {

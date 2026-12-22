@@ -164,7 +164,7 @@ export function farthestCorner(p: Point, width: number, height: number): number 
 }
 
 /** Mask size (px) at which a splat's innermost edge reaches `distance` from its centre. */
-export function coveringSize(splat: Splat, distance: number): number {
+function coveringSize(splat: Splat, distance: number): number {
   return (2 * distance * 100) / splat.minRadius;
 }
 

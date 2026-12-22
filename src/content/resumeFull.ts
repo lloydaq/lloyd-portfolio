@@ -10,7 +10,7 @@ import type { Entry } from './resume';
 export const fullSummary =
   'AI/ML engineering student at MITE (CGPA 8.43) who builds complete applications around AI and data: the model, the input handling and checks around it, the backend, and an interface that says plainly what was found and what could not be checked. Five applications built end to end and an open-source library: a voice-AI app that placed in the top 10 at the ForgeX 2026 hackathon, a fact-checking pipeline on a local LLM, a dataset diagnostics tool, a traffic forecaster comparing a graph neural network with gradient boosting, a multi-tenant campus platform, and an ink theme-transition library on npm.';
 
-export interface FullProject {
+interface FullProject {
   id: string;
   name: string;
   /** Code or demo addresses, shown as links. */

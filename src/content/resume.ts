@@ -73,7 +73,7 @@ export const certifications: Certification[] = [
   },
 ];
 
-export interface ResumeProject {
+interface ResumeProject {
   id: 'scamuraii' | 'tnd' | 'datasentry' | 'flowcast' | 'campussignal' | 'inkshift';
   name: string;
   stack: string;

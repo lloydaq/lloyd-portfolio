@@ -193,7 +193,7 @@ describe('ThemedShot', () => {
   };
 
   it('shows the screenshot for the current theme and follows theme changes', async () => {
-    render(<ThemedShot shot={shot} />);
+    render(<ThemedShot sizes="94vw" shot={shot} />);
     const img = screen.getByRole('img', { name: 'An application screen' });
     expect(img.getAttribute('src')).toBe('/shot-dark.png');
     await act(async () => applyTheme('light', false));
@@ -207,7 +207,7 @@ describe('ThemedShot', () => {
     render(
       <>
         <Header base="" />
-        <ThemedShot shot={shot} />
+        <ThemedShot sizes="94vw" shot={shot} />
       </>,
     );
     await user.click(screen.getByRole('button', { name: 'Switch to day theme' }));
