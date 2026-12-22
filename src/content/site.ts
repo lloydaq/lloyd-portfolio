@@ -117,7 +117,7 @@ export const availability = {
   label: 'Open to internships',
   detail: profile.lookingFor,
   where: profile.workWhere,
-  asOf: '2026-11-19',
+  asOf: '2026-12-22',
 } as const;
 
 /** Home sections in page order. The ids predate this design, so old links still land. */
