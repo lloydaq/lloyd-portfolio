@@ -175,7 +175,8 @@ describe('approved projects only (owner, 2026-12-11)', () => {
   it('showcases exactly the approved projects (Scamuraii added back the same day)', () => {
     expect(projects.map((p) => p.id)).toEqual(['tnd', 'datasentry', 'flowcast', 'campussignal', 'scamuraii', 'inkshift']);
     expect(resumeProjects.map((p) => p.id)).toEqual(['scamuraii', 'tnd', 'datasentry', 'flowcast', 'campussignal']);
-    expect(fullProjects.map((p) => p.id)).toContain('scamuraii');
+    // The six approved works, and nothing else (owner, 2026-12-22).
+    expect(fullProjects.map((p) => p.id).sort()).toEqual(projects.map((p) => p.id).sort());
   });
 
   it('never mentions an excluded project anywhere in the site', () => {
