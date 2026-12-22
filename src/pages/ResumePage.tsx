@@ -45,7 +45,7 @@ export function ResumeHead({ variant }: { variant: Variant }) {
   return (
     <div className="resume-page__bar">
       <a className="back-link" href="/#resume">
-        <ArrowLeft /> Back to the works
+        <ArrowLeft /> Back to the portfolio
       </a>
       <div className="actions">
         <a

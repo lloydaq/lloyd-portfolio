@@ -1,4 +1,4 @@
-import { LETTER_CELL } from './coverStage';
+import { HATCH, LETTER_CELL } from './coverStage';
 import { mix, noise2, random, smooth } from './noise';
 import type { Make, Piece, Stage } from './types';
 
@@ -18,6 +18,9 @@ export interface CoverStage extends Stage {
 }
 
 const CELL = 34;
+/** Direction of the hatching, a little off the horizontal. */
+const HATCH_X = Math.cos(-0.3);
+const HATCH_Y = Math.sin(-0.3);
 const FIELD = 1 / 520;
 /** How closely the strokes come to the letters, in px. */
 const CLEAR = 26;
@@ -108,9 +111,17 @@ export const make: Make = (base) => {
       strokes.push({
         x: px, y: py, off: rand(), pace: 0.035 + rand() * 0.05,
         len: (8 + rand() ** 2 * 22) * fine, k: shade(px, py), group: colour,
-        goal: rand() < 0.62 && stage.monogram.length ? Math.floor(rand() * stage.monogram.length) : -1,
+        goal: -1,
       });
     }
+  // One stroke for each place in the "LD", from anywhere in the field.
+  stage.monogram.forEach((_, place) => {
+    const from = Math.floor(rand() * strokes.length);
+    for (let i = 0; i < strokes.length; i++) {
+      const s = strokes[(from + i) % strokes.length]!;
+      if (s.goal < 0) return void (s.goal = place);
+    }
+  });
   const byGroup = Array.from({ length: groups }, (_, g) => strokes.filter((s) => s.group === g));
 
   let now = field(stage.seed + 7);
@@ -193,7 +204,12 @@ export const make: Make = (base) => {
             const m = monogram[s.goal]!;
             x = mix(x, mark.x + m[0] * mark.size, gather);
             y = mix(y, mark.y + m[1] * mark.size, gather);
-            len = mix(len, 8, gather);
+            len = mix(len, HATCH, gather);
+            dx = mix(dx, HATCH_X, gather);
+            dy = mix(dy, HATCH_Y, gather);
+          } else if (g > 0 && s.x > mark.x - 40 && s.x < mark.x + mark.size * 1.6 && s.y < mark.y + mark.size + 30 && s.y > mark.y - 30) {
+            // The paper behind the letters clears while they stand.
+            len *= 1 - g;
           }
           // Shorter than this is a speck of dust, not a stroke.
           if (len < 2.6) continue;

@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { projects } from '../content/showcase';
 import {
   availability,
@@ -172,7 +172,8 @@ export function Palette({ initial = '', onClose }: { initial?: string; onClose: 
   const active = shown[Math.min(at, shown.length - 1)];
   const optionId = (c: Command) => `${uid}-${c.id.replace(/\W+/g, '-')}`;
 
-  useEffect(() => {
+  // In the same step as the render, so no key typed meanwhile falls between page and field.
+  useLayoutEffect(() => {
     const el = dialog.current;
     if (el && !el.open) el.showModal();
     field.current?.focus();

@@ -178,7 +178,7 @@ test.describe('command palette', () => {
     await expect(page.getByRole('dialog').getByRole('status')).toHaveText('Summary of FlowCast copied.');
     const text = await page.evaluate(() => navigator.clipboard.readText());
     expect(text).toContain(`Case study: ${new URL(page.url()).origin}/work/flowcast/`);
-    expect(text).toContain('Code for https://github.com/lloydaq/flowcast');
+    expect(text).toContain('Code: https://github.com/lloydaq/flowcast');
   });
 });
 

@@ -1,9 +1,11 @@
 import type { CoverStage } from './cover';
-import { random } from './noise';
 import type { Stage } from './types';
 
 /** Size of one square of the letter map, in px. */
 export const LETTER_CELL = 6;
+
+/** Length of a stroke in the "LD" of the opening, in px. */
+export const HATCH = 9;
 
 /** Measures the cover's words, so the strokes can part around them. */
 export function prepare(stage: Stage, cover: HTMLElement, opening: boolean): CoverStage {
@@ -24,7 +26,7 @@ export function prepare(stage: Stage, cover: HTMLElement, opening: boolean): Cov
     ...stage,
     clear: [...cover.querySelectorAll('[data-clear]')].map(local),
     letters: face && letterMap(stage, lines, name, face),
-    monogram: opening && face ? monogram(face, 1500) : [],
+    monogram: opening && face ? monogram(face, size) : [],
     mark: beside
       ? { x: right + (stage.w - right - size * 1.5) / 2, y: stage.h * 0.24, size }
       : { x: (stage.w - size * 1.5) / 2, y: Math.max(0, (top - size) / 2), size },
@@ -52,22 +54,24 @@ function letterMap(stage: Stage, lines: HTMLElement[], boxes: { x: number; y: nu
   return Float32Array.from({ length: c.width * c.height }, (_, i) => data[i * 4 + 3]! / 255);
 }
 
-/** Points inside the letters "LD", in units of the letters' height. */
-function monogram(face: CSSStyleDeclaration, count: number): [number, number][] {
-  const size = 160;
+/** "LD" hatched like an engraving: one place per stroke, in even rows, in units of its height. */
+function monogram(face: CSSStyleDeclaration, height: number): [number, number][] {
   const c = document.createElement('canvas');
-  c.width = size * 1.6;
-  c.height = size;
+  c.width = Math.ceil(height * 1.6);
+  c.height = Math.ceil(height);
   const ctx = c.getContext('2d', { willReadFrequently: true });
   if (!ctx) return [];
-  ctx.font = `600 ${size}px ${face.fontFamily}`;
-  ctx.fillText('LD', 2, size * 0.88);
+  ctx.font = `400 ${height}px ${face.fontFamily}`;
+  // A little heavier than the type, so its hairlines are wide enough to catch a row.
+  ctx.lineWidth = height * 0.018;
+  ctx.fillText('LD', 2, height * 0.88);
+  ctx.strokeText('LD', 2, height * 0.88);
   const { data } = ctx.getImageData(0, 0, c.width, c.height);
-  const rand = random(1);
+  const row = Math.max(4.5, height / 60);
+  const step = HATCH + 2.5;
   const out: [number, number][] = [];
-  for (let tries = 0; out.length < count && tries < count * 40; tries++) {
-    const x = rand() * c.width, y = rand() * c.height;
-    if (data[(Math.floor(y) * c.width + Math.floor(x)) * 4 + 3]! > 128) out.push([x / size, y / size]);
-  }
+  for (let y = row / 2, r = 0; y < c.height; y += row, r++)
+    for (let x = r % 2 ? step / 2 : 0; x < c.width; x += step)
+      if (data[(Math.floor(y) * c.width + Math.floor(x)) * 4 + 3]! > 128) out.push([x / height, y / height]);
   return out;
 }

@@ -120,6 +120,10 @@ main > section > h2,
   gap: 1rem 3rem;
 }
 
+.chronology .section-head {
+  flex-wrap: nowrap;
+}
+
 .section-head > p {
   max-width: 24rem;
   color: var(--secondary);
