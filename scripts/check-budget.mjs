@@ -12,10 +12,10 @@ const KB = 1024;
 const BUDGET = {
   // 110 KB until 2026-12-11; Scamuraii's return as a sixth project brings its content module
   // (about 3 KB, like each other project's) to the home page.
-  js: 114 * KB,
+  js: 110 * KB,
   // 16 KB until 2026-12-11; the redesign's hero channels, project stages, journey and
   // contact need about 1.5 KB more. The interactive sections' CSS loads with them, later.
-  css: 18 * KB,
+  css: 16 * KB,
   html: 4 * KB,
 };
 /** Largest any single responsive copy may be. */
@@ -33,7 +33,7 @@ const rows = [];
 for (const page of pages) {
   const html = await readFile(join(DIST, page), 'utf8');
   const assets = new Set(
-    [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g)].map((m) => m[1]),
+    [...html.matchAll(/["'](\/assets\/[^"']+\.(?:js|css))["']/g)].map((m) => m[1]),
   );
   // Follow static imports between chunks, which the browser fetches too.
   const queue = [...assets].filter((a) => a.endsWith('.js'));

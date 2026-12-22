@@ -20,7 +20,7 @@
 
 .pipeline__loop {
   fill: none;
-  stroke: var(--rule-strong);
+  stroke: var(--faint);
   stroke-width: 1;
   stroke-dasharray: 2 4;
   vector-effect: non-scaling-stroke;
@@ -28,9 +28,9 @@
 
 .pipeline__edge {
   fill: none;
-  stroke: var(--rule-strong);
+  stroke: var(--faint);
   stroke-width: 1.5;
-  transition: stroke var(--duration-fast) var(--ease-smooth-out);
+  transition: stroke 200ms var(--settle);
 }
 
 .pipeline__edge.is-conditional {
@@ -52,15 +52,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :where(:root:not([data-motion='reduce'])) .pipeline--animate .pipeline__signal {
+  .pipeline--animate .pipeline__signal {
     animation:
-      signal-draw 420ms var(--ease-smooth-out) forwards,
-      signal-fade var(--duration-very-slow) var(--ease-in-out) forwards;
+      signal-draw 420ms var(--settle) forwards,
+      signal-fade 800ms ease-in-out forwards;
     animation-delay: calc(var(--i) * 150ms + 350ms), calc(var(--i) * 150ms + 1700ms);
   }
 
-  :where(:root:not([data-motion='reduce'])) .pipeline--animate .pipeline__graph .stage {
-    animation: stage-arrive var(--duration-very-slow) var(--ease-smooth-out) both;
+  .pipeline--animate .pipeline__graph .stage {
+    animation: stage-arrive 800ms var(--settle) both;
     animation-delay: calc(var(--i) * 150ms + 300ms);
   }
 }
@@ -89,7 +89,7 @@
 
 @keyframes stage-arrive {
   0% {
-    border-color: var(--rule-strong);
+    border-color: var(--faint);
   }
   30% {
     border-color: var(--accent);
@@ -100,9 +100,8 @@
   position: absolute;
   padding-inline: 2px;
   background: var(--ground);
-  color: var(--ink-2);
+  color: var(--secondary);
   font-size: clamp(0.6875rem, 1.9cqi, 0.8125rem);
-  font-stretch: var(--narrow);
   font-weight: 560;
   line-height: 1.2;
   white-space: nowrap;
@@ -120,17 +119,16 @@
   gap: 0.15em;
   margin: 0;
   padding: 0 0.75em;
-  border: var(--hair-strong);
-  border-radius: var(--radius);
-  background: var(--sheet);
+  border: 1px solid var(--faint);
+  background: var(--raised);
   color: var(--ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
   transition:
-    border-color var(--duration-quick) var(--ease-smooth-out),
-    background-color var(--duration-quick) var(--ease-smooth-out),
-    box-shadow var(--duration-quick) var(--ease-smooth-out);
+    border-color 200ms var(--settle),
+    background-color 200ms var(--settle),
+    box-shadow 200ms var(--settle);
 }
 
 .pipeline__graph .stage {
@@ -139,8 +137,8 @@
 }
 
 .stage:hover {
-  border-color: var(--ink-2);
-  background: var(--sheet-2);
+  border-color: var(--secondary);
+  background: var(--raised);
 }
 
 /* Selected: heavier border plus a filled marker, so selection never relies on colour. */
@@ -162,7 +160,7 @@
   flex: none;
   width: 0.5em;
   height: 0.5em;
-  border: 1.5px solid var(--ink-2);
+  border: 1.5px solid var(--secondary);
 }
 
 .stage[aria-pressed='true'] .stage__label::before {
@@ -172,54 +170,49 @@
 
 .stage__sub {
   padding-left: 0.95em;
-  color: var(--ink-2);
+  color: var(--secondary);
   font-size: 0.86em;
-  font-stretch: var(--narrow);
   line-height: 1.2;
 }
 
 /* Detail panel */
 .pipeline__detail {
   min-height: 11.5rem;
-  margin-top: var(--space-5);
-  padding-top: var(--space-4);
-  border-top: var(--hair-strong);
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--faint);
 }
 
 .pipeline__detail-title {
-  font-size: var(--step-1);
-  font-stretch: var(--wide);
-  letter-spacing: -0.01em;
+  font-size: 1.5rem;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :where(:root:not([data-motion='reduce'])) .stage-spec {
-    animation: spec-swap var(--duration-quick) var(--ease-in-out);
+  .stage-spec {
+    animation: spec-swap 200ms ease-in-out;
   }
 }
 
 @keyframes spec-swap {
   from {
     opacity: 0;
-    filter: blur(var(--blur-small));
-    transform: translateY(var(--distance-micro));
   }
 }
 
 .stage-spec__specs {
-  margin: var(--space-3) 0 0;
+  margin: 0.75rem 0 0;
   padding: 0;
   list-style: none;
-  font-size: var(--step--1);
+  font-size: 0.9375rem;
 }
 
 .stage-spec__specs li {
   position: relative;
-  padding-left: var(--space-5);
+  padding-left: 1.5rem;
 }
 
 .stage-spec__specs li + li {
-  margin-top: var(--space-2);
+  margin-top: 0.5rem;
 }
 
 .stage-spec__specs li::before {
@@ -228,15 +221,15 @@
   left: 0;
   top: 0.78em;
   width: 0.75rem;
-  border-top: 1px solid var(--ink-2);
+  border-top: 1px solid var(--secondary);
 }
 
 .stage-spec__files {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-4);
-  margin-top: var(--space-3);
-  color: var(--ink-2);
+  gap: 0.25rem 1rem;
+  margin-top: 0.75rem;
+  color: var(--secondary);
 }
 
 .stage-spec__files code {
@@ -247,28 +240,28 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--space-2) var(--space-5);
-  margin-top: var(--space-4);
-  color: var(--ink-2);
-  font-size: var(--step--1);
+  gap: 0.5rem 1.5rem;
+  margin-top: 1rem;
+  color: var(--secondary);
+  font-size: 0.9375rem;
 }
 
 .pipeline__legend {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: 0.5rem;
 }
 
 .legend-line {
   display: inline-block;
   width: 1.75rem;
-  border-top: 1.5px solid var(--ink-2);
+  border-top: 1.5px solid var(--secondary);
 }
 
 .legend-line + .legend-line,
 .pipeline__legend .legend-line:not(:first-child) {
-  margin-left: var(--space-3);
+  margin-left: 0.75rem;
 }
 
 .legend-line--dashed {
@@ -286,7 +279,7 @@
 
 .pipeline__list > li {
   position: relative;
-  padding-left: var(--space-5);
+  padding-left: 1.5rem;
 }
 
 /* The connecting rule between stages. */
@@ -295,8 +288,8 @@
   position: absolute;
   left: 0.3rem;
   top: 0;
-  bottom: calc(-1 * var(--space-2));
-  border-left: 1.5px solid var(--rule-strong);
+  bottom: calc(-1 * 0.5rem);
+  border-left: 1.5px solid var(--faint);
 }
 
 /* A tick joins the rule to each stage. It hangs from the stage itself, so it
@@ -309,10 +302,10 @@
 .pipeline__list .stage::after {
   content: '';
   position: absolute;
-  left: calc(0.3rem - var(--space-5) - 1px);
+  left: calc(0.3rem - 1.5rem - 1px);
   top: calc(1.6rem - 1px);
-  width: calc(var(--space-5) - 0.3rem);
-  border-top: 1.5px solid var(--rule-strong);
+  width: calc(1.5rem - 0.3rem);
+  border-top: 1.5px solid var(--faint);
 }
 
 .pipeline__list > li:first-child::before {
@@ -325,27 +318,27 @@
 }
 
 .pipeline__list > li + li {
-  margin-top: var(--space-2);
+  margin-top: 0.5rem;
 }
 
 .pipeline__list .stage {
   width: 100%;
   min-height: 3.25rem;
-  padding-block: var(--space-2);
-  font-size: var(--step--1);
+  padding-block: 0.5rem;
+  font-size: 0.9375rem;
 }
 
 /* Inline specs hang from the selected stage as its body, clear of the rail. */
 .pipeline__list .stage-spec {
-  margin-bottom: var(--space-2);
-  padding: var(--space-2) var(--space-4) var(--space-4);
-  border: var(--hair-strong);
+  margin-bottom: 0.5rem;
+  padding: 0.5rem 1rem 1rem;
+  border: 1px solid var(--faint);
   border-top: 0;
-  background: var(--sheet);
+  background: var(--raised);
 }
 
 .pipeline__list .is-selected .stage {
-  border-bottom-color: var(--rule);
+  border-bottom-color: var(--hairline);
 }
 
 /* Input-dependent stages get a dashed rail, matching the legend. */
@@ -360,26 +353,25 @@
 
 /* The per-claim loop: a dotted bracket, as in the diagram's loop frame. */
 .pipeline__list > li[data-loop] {
-  padding-right: var(--space-3);
-  border-right: 1px dotted var(--rule-strong);
+  padding-right: 0.75rem;
+  border-right: 1px dotted var(--faint);
 }
 
 .pipeline__list > li[data-loop='first'] {
-  padding-top: var(--space-1);
-  border-top: 1px dotted var(--rule-strong);
+  padding-top: 0.25rem;
+  border-top: 1px dotted var(--faint);
 }
 
 .pipeline__list > li[data-loop='last'] {
-  padding-bottom: var(--space-3);
-  border-bottom: 1px dotted var(--rule-strong);
+  padding-bottom: 0.75rem;
+  border-bottom: 1px dotted var(--faint);
 }
 
 .pipeline__loop-label {
   display: block;
-  margin-bottom: var(--space-2);
-  color: var(--ink-2);
+  margin-bottom: 0.5rem;
+  color: var(--secondary);
   font-size: 0.75rem;
-  font-stretch: var(--narrow);
   font-weight: 560;
 }
 

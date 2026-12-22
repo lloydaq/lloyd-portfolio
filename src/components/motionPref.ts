@@ -44,7 +44,7 @@ export function onMotionChange(onChange: () => void): () => void {
   };
 }
 
-/** Whether motion is reduced now; components re-render when it changes. */
+/** Whether motion is reduced now, for either reason; components re-render when it changes. */
 export function useReducedMotion(): boolean {
   return useSyncExternalStore(onMotionChange, prefersReducedMotion, () => false);
 }

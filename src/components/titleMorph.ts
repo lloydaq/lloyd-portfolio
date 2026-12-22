@@ -1,12 +1,12 @@
 /**
- * Title morph between a project card on the home page and its case study's headline.
+ * The title and plate of a work on the home page become its case study's title and cover.
  *
- * Only the card involved may carry the shared transition name: other named cards would have
- * no partner on the case study page and linger in place. So the name is set on demand:
- * - leaving home (`pageswap`): on the card whose case study is the destination;
- * - arriving home (`pagereveal`): on the card the URL's #fragment points at,
+ * Only the work involved may carry the shared transition names: any other named one would
+ * have no partner on the next page and linger in place. So names are set on demand:
+ * - leaving a page (`pageswap`): on the work whose case study is the destination;
+ * - arriving home (`pagereveal`): on the work the URL's #fragment points at,
  *   and cleared once the transition has finished.
- * Case study headlines carry their name statically (one per page).
+ * A case study's own title and cover carry theirs statically (one pair per page).
  *
  * Call once, from the page's entry module, before first render: `pagereveal` fires at the
  * first rendering opportunity.
@@ -18,21 +18,23 @@ interface NavigationTransitionEvent extends Event {
   activation?: { entry?: { url?: string } } | null;
 }
 
-const cards = () => document.querySelectorAll<HTMLElement>('[data-morph]');
+/** The site's own Reduce motion switch: the browser only knows about the system's. */
+const still = () => document.documentElement.dataset.motion === 'reduce';
 
-function name(el: HTMLElement | null | undefined): void {
-  if (el?.dataset.morph) el.style.viewTransitionName = el.dataset.morph;
+const parts = () => document.querySelectorAll<HTMLElement>('[data-morph]');
+
+function name(el: HTMLElement): void {
+  if (el.dataset.morph) el.style.viewTransitionName = el.dataset.morph;
 }
 
 function clear(): void {
-  for (const el of cards()) el.style.viewTransitionName = '';
+  for (const el of parts()) el.style.viewTransitionName = '';
   header(false);
 }
 
 /**
- * The header holds still across a page change, so it is named for the transition only. A
- * permanent view-transition-name would make it a backdrop root: its frosted bar and the
- * phone menu's glass would blur nothing but the header, and the page would show through.
+ * The header holds still across a page change, so it is named for the transition only: a
+ * permanent name would lift it out of the ink bleed's single picture of the page.
  */
 function header(on: boolean): void {
   const el = document.querySelector<HTMLElement>('.site-header');
@@ -43,18 +45,20 @@ export function initTitleMorph(): void {
   window.addEventListener('pageswap', (event) => {
     const { viewTransition, activation } = event as NavigationTransitionEvent;
     if (!viewTransition) return;
+    if (still()) return viewTransition.skipTransition();
     header(true);
     if (!activation?.entry?.url) return;
     const path = new URL(activation.entry.url).pathname;
-    name([...cards()].find((el) => el.dataset.morphHref === path));
+    for (const el of parts()) if (el.dataset.morphHref === path) name(el);
   });
 
   window.addEventListener('pagereveal', (event) => {
     const { viewTransition } = event as NavigationTransitionEvent;
     if (!viewTransition) return;
+    if (still()) return viewTransition.skipTransition();
     header(true);
     const id = decodeURIComponent(window.location.hash.slice(1));
-    name([...cards()].find((el) => el.dataset.morph === `title-${id}`));
+    for (const el of parts()) if (el.dataset.morph === `title-${id}` || el.dataset.morph === `art-${id}`) name(el);
     viewTransition.finished.finally(clear);
   });
 

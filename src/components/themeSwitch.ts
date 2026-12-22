@@ -21,14 +21,14 @@ const DURATION_MS = 900;
 const IMAGE_WAIT_MS = 120;
 const CSS_FADE_S = 0.45;
 
-export const otherTheme = (theme: Theme): Theme => (theme === 'dark' ? 'light' : 'dark');
+const otherTheme = (theme: Theme): Theme => (theme === 'dark' ? 'light' : 'dark');
 
 const reducedMotion = prefersReducedMotion;
 
 let fadeTimer = 0;
 
 /** Colour cross-fade for browsers without View Transitions. */
-export function crossFade(to: Theme): void {
+function crossFade(to: Theme): void {
   const root = document.documentElement;
   root.classList.add('theme-fade');
   root.style.setProperty('--theme-fade', `${CSS_FADE_S}s`);
@@ -96,7 +96,7 @@ function takeSplats(): [Prepared, Prepared] {
 }
 
 /** Warms the splats as soon as the page is idle; call again any time, it is cheap. */
-export function prepareInk(): void {
+function prepareInk(): void {
   if (!prepared) whenIdle(prepare);
 }
 

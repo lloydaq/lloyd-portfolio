@@ -7,8 +7,6 @@ import { useTheme } from './theme';
 /** Widths of the AVIF/WebP copies made for each PNG (scripts/optimize-images.mjs). */
 const variants: Record<string, number[] | undefined> = variantWidths;
 
-/** `sizes` for a screenshot as wide as the page container (the home page's projects). */
-export const SIZES_FULL = '(min-width: 90rem) 1344px, 94vw';
 /** `sizes` for a case study's lead screenshot, beside the 12rem contents column. */
 export const SIZES_GALLERY_LEAD = '(min-width: 90rem) 1080px, (min-width: 64rem) calc(100vw - 20rem), 94vw';
 /** `sizes` for a case study's half-width screenshots. */
@@ -54,7 +52,7 @@ interface ThemedShotProps {
   className?: string;
   loading?: 'lazy' | 'eager';
   /** The rendered width, so the browser downloads no more pixels than it shows. */
-  sizes?: string;
+  sizes: string;
 }
 
 /**
@@ -63,7 +61,7 @@ interface ThemedShotProps {
  * requested up front; once it has loaded, the other theme's file is fetched in the
  * background so a theme switch swaps the image without a blank frame.
  */
-export function ThemedShot({ shot, className, loading = 'lazy', sizes = SIZES_FULL }: ThemedShotProps) {
+export function ThemedShot({ shot, className, loading = 'lazy', sizes }: ThemedShotProps) {
   const theme = useTheme();
   const [loaded, setLoaded] = useState(false);
   const ref = useRef<HTMLImageElement>(null);

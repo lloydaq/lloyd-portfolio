@@ -3,11 +3,9 @@
 Personal portfolio of Lloyd Dsouza, AI/ML engineering student. It has eight
 static pages:
 
-- `/` — home: a full-screen hero (name, role, availability, featured-project channels, a signal
-  trace in the six project colours), one stage per project with problem / approach / decisions /
-  stack and its own colour, a project explorer (search and filters), a skills constellation, a
-  journey timeline, a working terminal over the site's content (press `` ` ``), the résumé and
-  contact. Depth lives in the case studies. The design system is in `DESIGN.md`.
+- `/` — home, a small gallery: a cover drawn live in ink strokes, the six works with wall labels,
+  the evidence, how he works, a chronology, an index of materials, and contact. Depth lives in
+  the case studies. The design system is in `DESIGN.md`.
 - `/work/tnd/` — case study of **TND (Trustworthy News Detector)**.
 - `/work/scamuraii/` — case study of **Scamuraii**, practice scam calls for India's
   elderly (ForgeX 2026 hackathon, top 10, team of two).
@@ -71,8 +69,10 @@ SITE_URL=https://your-domain.example npm run build
 | `npm run typecheck` | `tsc -b` over app, config and tests |
 | `npm run lint` | ESLint (TypeScript + React hooks rules) |
 | `npm test` | Vitest: content integrity and component behaviour |
-| `npm run test:e2e` | Playwright against the production build in Chromium, Firefox, WebKit and mobile Chromium: navigation, mobile menu, theme, diagram keyboard use, axe accessibility (WCAG 2.2 AA) in both themes, overflow at 5 viewports, broken images, console errors |
+| `npm run test:e2e` | Playwright against the production build in Chromium, Firefox, WebKit and mobile Chromium: navigation, command palette, theme and its ink bleed, diagram keyboard use, axe accessibility (WCAG 2.2 AA) in both themes, overflow and target sizes at 7 widths, reduced motion and no-canvas fallbacks, page transitions, broken images, console errors |
 | `npm run check:budget` | Performance budget on `dist/` (also runs at the end of `npm run build`): gzipped JS ≤ 110 KB, CSS ≤ 16 KB and HTML ≤ 4 KB per page; every screenshot has AVIF/WebP copies, none over 220 KB, phone sizes under 90 KB |
+| `npm run fonts` | Cuts the fonts to the characters and axes the site uses. Run after adding a character it does not have yet |
+| `npm run art:posters` | Records the artworks' still posters (`public/art/`) from the drawing code. Run after changing an artwork |
 | `npm run images` | Rebuilds the AVIF and WebP copies of every screenshot (640–2880px) and `src/content/imageVariants.json`. Run after adding or replacing a PNG; it takes several minutes |
 | `npm run check:links` | Requests every external link in `dist/` (run after a build) |
 | `npm run check` | typecheck, lint, unit tests, build and e2e in sequence |
@@ -84,16 +84,17 @@ full-size link.
 LinkedIn rejects automated requests (HTTP 999), so `check:links` reports that
 link as "check by hand" instead of passing or failing it.
 
-`node scripts/screenshots.mjs` captures every page at 1440, 1280, 768, 390 and
+`node scripts/screenshots.mjs` captures every page at 1920, 1440, 1024, 768, 390 and
 360 px wide in both themes (with `npm run preview` running) and reports
 overflow and console errors.
 
 ## Editing content
 
-All copy and facts live in three files:
+All copy and facts live in `src/content/`:
 
-- `src/content/site.ts` — name, contact links, section list, toolchain, and
-  the `Screenshot` type.
+- `src/content/site.ts` — name, contact links, availability, the catalogue (numbers, dates,
+  mediums, statuses), section list and skills.
+- `src/content/showcase.ts` — the six works as the home page presents them.
 - `src/content/tnd.ts` — everything about TND: pipeline stages (which also
   drive the diagram), characteristics, decisions, principles, limitations,
   roadmap, screenshots.
@@ -152,7 +153,7 @@ Delete the file to analyse again. FlowCast is captured from its static demo
 build (the `gh-pages` branch) and CampusSignal from a local run with its
 `seed-demo` data; `CHROME_PATH` points the script at an installed browser.
 
-`public/og.png` is a screenshot of the real hero, at night: run `npm run preview`, then `node scripts/make-og.mjs`.
+`public/og.png` is a screenshot of the real cover, by day: run `npm run preview`, then `node scripts/make-og.mjs`.
 
 ## Project structure
 
@@ -160,21 +161,22 @@ build (the `gh-pages` branch) and CampusSignal from a local run with its
 index.html, work/*/index.html,
 resume/index.html                 page entries with metadata
 src/
-  main-*.tsx                      page bootstraps
-  pages/                          Home, CaseStudy (TND), DataSentryStudy, FlowCastStudy,
-                                  CampusSignalStudy, ResumePage
-  components/                     Header (phone menu), Footer, PipelineDiagram, ThemedShot,
-                                  KineticGrid + inkTrail, theme + themeSwitch + inkSplat,
-                                  reveal, Shortcuts + keyShortcuts, NextProject, ResumeParts,
-                                  useCopy, icons
-  content/                        site.ts, tnd.ts, datasentry.ts, flowcast.ts, campussignal.ts,
-                                  resume.ts, summary.ts, imageVariants.json (+ content tests)
-  styles/                         global (tokens), pipeline, home, case, resume
-public/                           favicon, og image, robots.txt, résumé PDF, project screenshots
+  main-*.tsx, mount.tsx           page bootstraps
+  prerender.tsx                   each page's first screen, for its HTML (scripts/prerender.mjs)
+  pages/                          Home, CasePage (the shared layout), five studies, ResumePage
+  components/                     Header, Palette (command palette and phone menu), Artwork,
+                                  PipelineDiagram, ThemedShot, NextWork, Footer, ResumeParts,
+                                  theme + themeSwitch + inkSplat, titleMorph, keyShortcuts, ...
+  art/                            the drawing engine, the cover and six artworks
+  content/                        every fact on the site (+ content tests)
+  fonts/                          fonts cut by `npm run fonts`
+  styles/                         global (tokens), art (palettes), home, case, pipeline,
+                                  palette, resume
+public/                           favicon, social image, posters, PDFs, project screenshots
                                   (PNG + AVIF/WebP copies)
-tests/e2e/                        Playwright suite
-scripts/                          link check, performance budget, image copies, résumé PDF,
-                                  page review shots, project screenshots, og image
+tests/e2e/                        Playwright: pages, home, case, shell, résumé
+scripts/                          prerender, performance budget, fonts, posters, image copies,
+                                  PDFs, social image, link check, review and project screenshots
 ```
 
 ## Theme switch
@@ -183,8 +185,8 @@ The theme toggle bleeds ink across the page from where it was pressed
 (`src/components/themeSwitch.ts`, `src/components/inkSplat.ts`).
 
 It uses the browser's View Transitions API: the browser snapshots the whole
-screen before and after the switch, so everything (sticky header, background
-grid, screenshots) changes together and exactly as it will look. The new theme
+screen before and after the switch, so everything (sticky header, artworks,
+screenshots) changes together and exactly as it will look. The new theme
 is revealed through an ink splat, an SVG mask generated fresh for each press (an
 irregular drop with tendrils and droplets), that grows from the press point.
 Two splats grow at slightly different rates, so the outline keeps changing as it
@@ -199,31 +201,17 @@ Browsers without View Transitions get a colour cross-fade; with
 
 ## Interactions
 
-- **Page transitions**: moving between pages is a cross-document view transition (the old
-  page lifts away, the new one rises in and comes into focus; the header and grid hold still).
-  Opening a case study morphs the card's title into the case study headline, and back
-  (`titleMorph.ts`). Each page renders synchronously behind a render-blocking entry script
-  (`mount.tsx`, the `renderBlockingEntry` Vite plugin), so the transition never shows an
-  empty page. Off with reduced motion.
-- **Scroll-linked motion**: the hero eases back as you scroll past it, and project screenshots
-  settle from a slight zoom as they come into view (CSS scroll-driven animations).
-- **Scroll reveal** (`reveal.ts`): blocks fade and rise into place the first
-  time they enter the view, staggered; nothing is hidden without script, with
-  reduced motion, or in print.
-- **Phone menu** (`Header.tsx`): the 3-line button grows into a glass card
-  (a `clip-path` morph from the button's exact square) and shrinks back into it, with numbered link pills, contact bubbles and a dimmed, blurred page
-  behind it. The header's frosted bar is a pseudo-element so the menu inside it
-  can blur the page.
-- **Ink trail** (`inkTrail.ts`): hold the mouse down on empty page and drag to
-  draw ink on the background grid of a case study; it dries into the paper in about 2.5s.
-- **Ink hero** (`InkField.tsx`): a WebGL plume of ink behind the name on the home page;
-  the pointer stirs it and a click drops a ring of ink. Half resolution, paused off-screen.
-- **Keyboard shortcuts** (`keyShortcuts.ts`): `?` for the list, `t` for the
-  theme, `g` then a letter to jump to a section, `g n` for the next project, and
-  one hidden one.
-- **Copy summary** on each project, and a **next project** card at the end of
-  each case study.
+- **Page transitions**: moving between pages is a cross-document view transition. The plate and
+  title of the work you open become its case study's cover and title, and back
+  (`titleMorph.ts`). Off with reduced motion.
+- **Artwork** (`src/art/`): drawn on canvas while on screen, with a still poster before it and
+  instead of it. The pointer bends the cover's strokes and a press redraws them in a ripple.
+- **Plates** wipe to the real screenshot on hover or keyboard focus; touch screens get a button.
+- **Command palette** (`/`, `?` or Ctrl/Cmd+K): sections, works, résumé, theme, motion, contact,
+  and a plain-text summary of each work to copy. On phones it is the menu.
+- **Keyboard shortcuts** (`keyShortcuts.ts`): `t` for the theme, `m` for motion, `g` then a
+  letter to jump to a section, `g n` for the next work, and one hidden one.
 
-Design tokens (colour, type scale, spacing, motion) are CSS custom properties
-at the top of `src/styles/global.css`; the light theme overrides the colours
-under `:root[data-theme='light']`.
+Design tokens (colour, type, spacing, motion) are CSS custom properties
+at the top of `src/styles/global.css`; the night theme overrides
+the colours under `:root[data-theme='dark']`.

@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { SHORTCUTS, createKeyReader, isTyping } from './keyShortcuts';
+import { homeSections } from '../content/site';
+import { GO_TO, createKeyReader, isTyping } from './keyShortcuts';
 
 describe('createKeyReader', () => {
   it('maps single keys, case-insensitively', () => {
     const press = createKeyReader();
-    expect(press('?', 0)).toEqual({ type: 'help' });
+    expect(press('/', 0)).toEqual({ type: 'palette' });
+    expect(press('?', 1000)).toEqual({ type: 'palette' });
     expect(press('t', 2000)).toEqual({ type: 'theme' });
     expect(press('T', 4000)).toEqual({ type: 'theme' });
     expect(press('m', 5000)).toEqual({ type: 'motion' });
-    expect(press('`', 5500)).toEqual({ type: 'terminal' });
+    expect(press('`', 5500)).toEqual({ type: 'palette' });
     expect(press('x', 6000)).toBeNull();
   });
 
@@ -28,13 +30,6 @@ describe('createKeyReader', () => {
     expect(press('t', 1500)).toEqual({ type: 'theme' });
   });
 
-  it('spots the hidden ink sequence without firing anything on the way', () => {
-    const press = createKeyReader();
-    expect(press('i', 0)).toBeNull();
-    expect(press('n', 100)).toBeNull();
-    expect(press('k', 200)).toEqual({ type: 'ink' });
-  });
-
   it('ignores named keys and resets on them', () => {
     const press = createKeyReader();
     press('g', 0);
@@ -42,8 +37,10 @@ describe('createKeyReader', () => {
     expect(press('c', 100)).toBeNull();
   });
 
-  it('lists every documented shortcut, and keeps the ink one secret', () => {
-    expect(SHORTCUTS.map((s) => s.keys.join(' '))).toEqual(['?', 't', 'm', '`', 'g h', 'g p', 'g x', 'g s', 'g j', 'g r', 'g c', 'g n']);
+  it('reaches every section of the home page by its own letter', () => {
+    const letters = homeSections.map((s) => s.key);
+    expect(new Set(['h', 'r', 'n', ...letters]).size).toBe(letters.length + 3);
+    for (const s of homeSections) expect(GO_TO[s.key]).toBe(s.id);
   });
 });
 

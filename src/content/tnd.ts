@@ -155,7 +155,7 @@ export const stages: Stage[] = [
   },
 ];
 
-export interface Edge {
+interface Edge {
   from: StageId;
   to: StageId;
   /** SVG path in diagram coordinates. */

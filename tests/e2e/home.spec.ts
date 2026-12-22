@@ -1,0 +1,260 @@
+import { expect, test } from '@playwright/test';
+import { open } from './helpers';
+
+const WORKS = ['tnd', 'datasentry', 'flowcast', 'campussignal', 'scamuraii', 'inkshift'];
+
+test('the cover says who, what, whether he is available and how to reach him', async ({ page }) => {
+  await open(page, '/');
+  await expect(page).toHaveTitle(/Lloyd Dsouza/);
+  const cover = page.locator('.cover');
+  await expect(cover.getByRole('heading', { level: 1, name: 'Lloyd Dsouza' })).toBeInViewport();
+  await expect(cover).toContainText('AI/ML engineering student');
+  await expect(cover).toContainText('Open to ML and software engineering internships');
+  await expect(cover).toContainText('Remote, or on-site in Bengaluru or Mangaluru');
+  await expect(cover).toContainText(/Last confirmed \d+ \w+ 2026/);
+  for (const name of ['See the work', 'Résumé', 'lloyd25dsouza@gmail.com']) await expect(cover.getByRole('link', { name })).toBeInViewport({ ratio: 1 });
+  // The largest thing on the site is his name.
+  const sizes = await page.$$eval('body *', (els) => els.filter((e) => e.childElementCount === 0 && e.textContent).map((e) => parseFloat(getComputedStyle(e).fontSize)));
+  const name = await page.locator('.cover__line').first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  expect(Math.max(...sizes)).toBe(name);
+});
+
+test('the cover fits its screen at every width', async ({ page }) => {
+  for (const [width, height] of [[360, 740], [390, 844], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]] as const) {
+    await page.setViewportSize({ width, height });
+    await open(page, '/');
+    const bottom = await page.locator('.cover').evaluate((e) => e.getBoundingClientRect().bottom);
+    expect(bottom, `${width}x${height}`).toBeLessThanOrEqual(height + 1);
+  }
+});
+
+test('its actions go where they say', async ({ page }) => {
+  await open(page, '/');
+  await page.getByRole('link', { name: 'See the work' }).click();
+  await expect(page).toHaveURL(/#projects$/);
+  await expect(page.getByRole('heading', { name: 'The works', level: 2 })).toBeInViewport();
+  await open(page, '/');
+  await page.locator('.cover').getByRole('link', { name: 'Résumé' }).click();
+  await expect(page).toHaveURL(/\/resume\/$/);
+});
+
+test.describe('the works', () => {
+  test('are the six approved ones, each with its own artwork, label, caveat and links', async ({ page }) => {
+    await open(page, '/');
+    const works = page.locator('.work');
+    expect(await works.evaluateAll((els) => els.map((e) => e.id))).toEqual(WORKS);
+    const grounds = await works.locator('.plate .art').evaluateAll((els) => els.map((e) => getComputedStyle(e).backgroundColor));
+    expect(new Set(grounds).size).toBe(6);
+    for (const id of WORKS) for (const term of ['Made', 'Medium', 'Proof', 'Status']) await expect(page.locator(`#${id} .terms`)).toContainText(term);
+    for (const id of ['tnd', 'datasentry', 'campussignal']) await expect(page.locator(`#${id}`)).toContainText('Not deployed');
+    await expect(page.locator('#scamuraii')).toContainText('The ForgeX AI key expired on 6 December 2026');
+    await expect(page.locator('#scamuraii')).toContainText('live voice calls are offline');
+    await expect(page.locator('#inkshift')).toContainText('v0.1.0 on npm');
+    for (const [name, href] of [
+      ['Code for TND', 'https://github.com/lloydaq/TND-The-News-Detector'],
+      ['Code for DataSentry', 'https://github.com/lloydaq/DataSentry'],
+      ['Code for FlowCast', 'https://github.com/lloydaq/flowcast'],
+      ['Demo for FlowCast', 'https://lloydaq.github.io/flowcast/'],
+      ['Code for CampusSignal', 'https://github.com/lloydaq/CampusSignal-pro'],
+      ['Code for Scamuraii', 'https://github.com/lloydaq/Scamuraii'],
+      ['Code for Inkshift', 'https://github.com/lloydaq/inkshift'],
+      ['npm for Inkshift', 'https://www.npmjs.com/package/inkshift'],
+    ] as const)
+      await expect(page.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
+  });
+
+  test('open their case studies, which lead back to them', async ({ page }) => {
+    for (const [id, name] of [['tnd', 'TND'], ['datasentry', 'DataSentry'], ['flowcast', 'FlowCast'], ['campussignal', 'CampusSignal'], ['scamuraii', 'Scamuraii']] as const) {
+      await open(page, '/');
+      await page.getByRole('link', { name: `Case study of ${name}`, exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(`/work/${id}/$`));
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+      await page.getByRole('link', { name: 'Back to the works' }).click();
+      await expect(page).toHaveURL(new RegExp(`/#${id}$`));
+      await expect(page.locator(`#${id}`)).toBeInViewport();
+    }
+  });
+
+  test('show the real screenshot on keyboard focus, in the current theme', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Touch screens have a button, tested below.');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await open(page, '/');
+    const plate = page.locator('#tnd .plate__link');
+    const shot = page.locator('#tnd .plate__shot');
+    await expect(shot).toHaveCSS('clip-path', 'inset(0px 100% 0px 0px)');
+    await page.keyboard.press('Tab');
+    await plate.focus();
+    await expect(shot).toHaveCSS('clip-path', 'inset(0px)');
+    await expect(shot.locator('img')).toHaveAttribute('src', '/tnd/tnd-results-dark.png');
+    await page.keyboard.press('t');
+    await expect(shot.locator('img')).toHaveAttribute('src', '/tnd/tnd-results-light.png');
+  });
+
+  test('show it with a button where there is no hover, and only then download it', async ({ browser, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Touch emulation, checked in Chromium.');
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    const shots: { url: string; bytes: number }[] = [];
+    page.on('response', async (r) => {
+      if (/\.(avif|webp|png)$/.test(r.url())) shots.push({ url: r.url(), bytes: (await r.body()).length });
+    });
+    await open(page, '/');
+    const button = page.locator('#tnd').getByRole('button', { name: 'Show screenshot of TND' });
+    await button.scrollIntoViewIfNeeded();
+    await page.waitForLoadState('networkidle');
+    expect(shots).toEqual([]);
+    await button.tap();
+    await expect(page.locator('#tnd .plate__shot')).toHaveCSS('clip-path', 'inset(0px)');
+    await expect.poll(() => shots.length).toBeGreaterThan(0);
+    expect(shots.every((s) => s.url.endsWith('.avif') && s.bytes < 100 * 1024)).toBe(true);
+    await page.getByRole('button', { name: 'Show artwork of TND' }).tap();
+    await expect(page.locator('#tnd .plate__shot')).toHaveCSS('clip-path', 'inset(0px 100% 0px 0px)');
+    await context.close();
+  });
+
+  test('Inkshift’s plate is the library: a press turns the page', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+    await open(page, '/#inkshift');
+    await page.getByRole('button', { name: /Try Inkshift/ }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  });
+});
+
+test('each figure leads to the place it was measured', async ({ page }) => {
+  await open(page, '/');
+  const links = await page.locator('.evidence__list a').evaluateAll((els) => els.map((e) => e.getAttribute('href')!));
+  expect(links).toHaveLength(6);
+  for (const href of links.filter((h) => h.startsWith('/'))) {
+    await open(page, href);
+    const id = href.split('#')[1];
+    if (id) await expect(page.locator(`#${id}`)).toBeInViewport();
+  }
+});
+
+test('the chronology is in order and scrolls from the keyboard', async ({ page }) => {
+  await open(page, '/');
+  const track = page.getByRole('list', { name: 'Milestones, latest first' });
+  const titles = await track.getByRole('heading').allInnerTexts();
+  expect(titles).toHaveLength(12);
+  expect(titles[0]).toBe('ForgeX 2026: top 10');
+  expect(titles.at(-1)).toContain('SSLC');
+  await track.focus();
+  await page.keyboard.press('End');
+  await expect(track.getByRole('heading', { name: /SSLC/ })).toBeInViewport();
+  await page.keyboard.press('Home');
+  await expect(track.getByRole('heading', { name: 'ForgeX 2026: top 10' })).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Later' })).toHaveAttribute('aria-disabled', 'true');
+  await page.getByRole('button', { name: 'Earlier' }).click();
+  await expect.poll(() => track.evaluate((e) => e.scrollLeft)).toBeGreaterThan(100);
+});
+
+test('the index of materials points at the works that use them', async ({ page }) => {
+  await open(page, '/');
+  const index = page.locator('#engineering');
+  await expect(index.getByRole('link', { name: /: PyTorch in FlowCast$/ })).toHaveAttribute('href', '/work/flowcast/');
+  await expect(index.getByRole('link', { name: /^Java on the résumé/ })).toHaveAttribute('href', '/resume/');
+  await expect(index.getByRole('link', { name: /: Java in/ })).toHaveCount(0);
+  // No levels, no percentages.
+  expect(await index.innerText()).not.toMatch(/%|expert|advanced|beginner/i);
+});
+
+test('contact holds every way to reach him, and both résumés download', async ({ page, request }) => {
+  await open(page, '/');
+  const contact = page.locator('#contact');
+  await expect(contact.getByRole('link', { name: 'lloyd25dsouza@gmail.com' })).toHaveAttribute('href', 'mailto:lloyd25dsouza@gmail.com');
+  await expect(contact.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/lloydaq');
+  await expect(contact.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/lloyddso');
+  for (const pdf of ['/lloyd-dsouza-resume.pdf', '/lloyd-dsouza-resume-detailed.pdf']) {
+    const file = await request.get(pdf);
+    expect(file.status()).toBe(200);
+    expect((await file.body()).subarray(0, 5).toString()).toBe('%PDF-');
+  }
+});
+
+test('copy email reports the result', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Clipboard permissions are Chromium-only in Playwright.');
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await open(page, '/#contact');
+  await page.getByRole('button', { name: 'Copy email address' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'copied' })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('lloyd25dsouza@gmail.com');
+});
+
+test('the page stays short: 12 screens on a desktop, 16 on a phone, 1,200 words', async ({ browser, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Measured once, in Chromium.');
+  for (const [width, height, most, touch] of [[1440, 900, 12, false], [390, 844, 16, true]] as const) {
+    const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
+    const page = await context.newPage();
+    await open(page, '/');
+    expect(await page.evaluate(() => document.documentElement.scrollHeight / innerHeight), `${width}px`).toBeLessThanOrEqual(most);
+    expect(await page.evaluate(() => document.querySelector('main')!.innerText.split(/\s+/).length)).toBeLessThanOrEqual(1200);
+    await context.close();
+  }
+});
+
+test.describe('without moving art', () => {
+  /** Share of a plate or cover that is marked, from what is on screen. */
+  const running = (page: import('@playwright/test').Page) => page.$$eval('canvas', (cs) => cs.filter((c) => c.dataset.running === 'true').length);
+
+  test('reduced motion hangs one finished frame', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, '/');
+    const canvas = page.locator('.cover canvas');
+    await expect(page.locator('.cover .art')).toHaveAttribute('data-hung', 'true');
+    const frame = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+    const first = await frame();
+    expect(first.length).toBeGreaterThan(20_000);
+    await page.mouse.move(300, 300);
+    await page.waitForTimeout(400);
+    expect(await frame()).toBe(first);
+    expect(await running(page)).toBe(0);
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  });
+
+  test('without canvas the posters stay, and nothing breaks', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.addInitScript(() => {
+      HTMLCanvasElement.prototype.getContext = () => null;
+    });
+    await open(page, '/');
+    await page.waitForTimeout(1200);
+    await expect(page.locator('.cover .art')).not.toHaveAttribute('data-hung');
+    // The poster paints something: the drawing has a size, so its file was found.
+    const poster = page.locator('.cover .art__poster').filter({ visible: true }).locator('use');
+    expect(await poster.evaluate((u: SVGUseElement) => u.getBBox().width)).toBeGreaterThan(200);
+    await page.getByRole('button', { name: /Switch to/ }).click();
+    expect(errors).toEqual([]);
+  });
+
+  test('art off the screen does not run', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await open(page, '/');
+    const cover = page.locator('.cover canvas');
+    await expect(cover).toHaveAttribute('data-running', 'true');
+    await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await expect(cover).toHaveAttribute('data-running', 'false');
+  });
+});
+
+test('keyboard focus shows on every plate, with motion on', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Keyboard focus, checked on desktop.');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await open(page, '/');
+  const ring = (selector: string) =>
+    page.locator(selector).evaluate((e) => {
+      const s = getComputedStyle(e, '::after');
+      return `${s.content} ${s.borderTopWidth} ${s.outlineWidth} ${s.zIndex}`;
+    });
+  for (const id of WORKS) {
+    await page.locator(`#${id} .plate__link`).focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    expect(await ring(`#${id} .plate__link`), id).toBe('"" 3px 3px 3');
+  }
+  await open(page, '/work/tnd/');
+  await page.locator('.next-work__link').focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  expect(await ring('.next-work__link')).toBe('"" 3px 3px 3');
+});

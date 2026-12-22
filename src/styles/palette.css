@@ -1,0 +1,149 @@
+.palette {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: clamp(0.75rem, 10svh, 7rem) 0.75rem 0.75rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+
+.palette::backdrop {
+  background: color-mix(in srgb, var(--ground) 62%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.palette__panel {
+  display: flex;
+  flex-direction: column;
+  max-width: 40rem;
+  max-height: 100%;
+  margin-inline: auto;
+  border: 1.5px solid var(--ink);
+  background: var(--raised);
+}
+
+.palette__field {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-left: 1.25rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.palette__field:focus-within {
+  border-bottom-color: var(--accent);
+}
+
+.palette__field input {
+  flex: 1;
+  min-width: 0;
+  height: 3.75rem;
+  border: 0;
+  background: none;
+  font-size: 1.125rem;
+  caret-color: var(--accent);
+}
+
+/* The field is where focus lives; its underline and the lit option show it. */
+.palette__field input:focus {
+  outline: none;
+}
+
+.palette__field input::placeholder {
+  color: var(--faint);
+  opacity: 1;
+}
+
+.palette__close {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.75rem;
+  border: 0;
+  background: none;
+}
+
+.palette__close:focus-visible {
+  outline-offset: -4px;
+}
+
+.palette__list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block: 0.5rem;
+  scroll-padding-block: 2.5rem 0.5rem;
+}
+
+.palette__group-name {
+  padding: 0.75rem 1.25rem 0.25rem;
+  color: var(--faint);
+  font-size: var(--small);
+}
+
+.palette__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 1.25rem;
+  cursor: pointer;
+}
+
+.palette__item[aria-selected='true'] {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.palette__item[aria-selected='true'] kbd {
+  border-color: currentcolor;
+  color: inherit;
+}
+
+.palette__say {
+  min-height: 3.75rem;
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid var(--hairline);
+  color: var(--secondary);
+  font-size: var(--small);
+  line-height: 1.45;
+}
+
+@media (hover: none) {
+  .palette__item kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .palette {
+    padding-top: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .palette__panel {
+    animation: 300ms var(--settle) palette-in;
+  }
+}
+
+@keyframes palette-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@media (forced-colors: active) {
+  .palette__item[aria-selected='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

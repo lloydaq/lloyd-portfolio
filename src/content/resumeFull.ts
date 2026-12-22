@@ -1,19 +1,16 @@
 // The detailed résumé: nothing compressed to fit a page. Every figure here is already
 // verified in a project content file (scamuraii.ts, tnd.ts, datasentry.ts, flowcast.ts,
 // campussignal.ts, inkshift.ts) or was supplied by the owner (see resume.ts). ForgeX
-// details (25 teams shortlisted a day before, teams of two, top 10) were supplied by the
+// details (25 teams of two shortlisted, top 10) were supplied by the
 // owner on 2026-12-09. Keep it in step with those files and with the one-page résumé. The
 // portfolio shows only the owner's approved projects (2026-12-11): see PRODUCT.md before
 // adding any other project or hackathon.
 import type { Entry } from './resume';
 
-export { RESUME_FULL_PDF } from './resume';
-export const RESUME_FULL_PAGE = '/resume/full/';
-
 export const fullSummary =
   'AI/ML engineering student at MITE (CGPA 8.43) who builds complete applications around AI and data: the model, the input handling and checks around it, the backend, and an interface that says plainly what was found and what could not be checked. Five applications built end to end and an open-source library: a voice-AI app that placed in the top 10 at the ForgeX 2026 hackathon, a fact-checking pipeline on a local LLM, a dataset diagnostics tool, a traffic forecaster comparing a graph neural network with gradient boosting, a multi-tenant campus platform, and an ink theme-transition library on npm.';
 
-export interface FullProject {
+interface FullProject {
   id: string;
   name: string;
   /** Code or demo addresses, shown as links. */
@@ -40,14 +37,14 @@ export const fullProjects: FullProject[] = [
       'Built the family report: slips with their time into the call, pass or not, score, hang-up time, weak-spot tactic, belt levels (White, Orange, Green, Black), and AI-written tips for the family and the parent, with rule-based tips as fallback.',
       'Wrote the safety rules into code, not the prompt: a fixed practice-call notice opens every call, organisations are fictional, the caller never asks for an OTP, PIN or ID number, digits are redacted from stored slips, and no audio is stored.',
       'Cut the wait to answer a call from 5–10 s to 0.5 s by writing the script in the background when the call is sent; a failed live call falls back to talk mode in 0.1 s instead of a 25 s timeout.',
-      'Tested the accounts flow end to end with real tokens (22 checks, such as a stranger being unable to send a call to someone else’s parent). After the event’s AI key expired, the site keeps working with ready-made calls and the browser’s own voice.',
+      'Tested the accounts flow end to end with real tokens (22 checks, such as a stranger being unable to send a call to someone else’s parent). The ForgeX AI key expired on 6 December 2026: the site now plays ready-made English calls with the browser’s own voice, and live voice calls are offline.',
     ],
   },
   {
     id: 'tnd',
     name: 'Trustworthy News Detector (TND)',
     links: 'github.com/lloydaq/TND-The-News-Detector',
-    context: 'Solo project · v1.0.0, released 19 October 2026 · runs locally',
+    context: 'Solo project · v1.0.0, released 19 October 2026 · runs locally, not deployed',
     stack: 'Python, FastAPI, Pydantic, Ollama (llama3.2:3b), Trafilatura, HTTPX; HTML, CSS, JavaScript; pytest, Playwright',
     points: [
       'Built a misinformation risk assessment tool: paste a news article or its URL, and a local LLM extracts up to five checkable claims and three content signals.',
@@ -62,7 +59,7 @@ export const fullProjects: FullProject[] = [
     id: 'datasentry',
     name: 'DataSentry',
     links: 'github.com/lloydaq/DataSentry',
-    context: 'Solo project · version 0.1.0, all twelve planned phases complete · runs locally',
+    context: 'Solo project · version 0.1.0, all twelve planned phases complete · runs locally, not deployed',
     stack: 'Python, FastAPI, Pydantic, pandas, NumPy, scikit-learn, optional Cleanlab; HTML, CSS, JavaScript',
     points: [
       'Built a local-first diagnostics tool for machine-learning datasets: CSVs of up to 10 MB, 200,000 rows and 500 columns are profiled and screened for exact and near-duplicate rows, column quality, consistency, target problems and leakage.',
@@ -131,7 +128,7 @@ export const fullHackathons: Entry[] = [
   {
     title: 'ForgeX 2026 · Scamuraii',
     context: 'Pace Wisdom, a service-based software company · 5–6 December 2026 · Top 10',
-    role: '25 teams of two shortlisted the day before the event; built with Om Patkar as team Monolith',
+    role: '25 teams of two were shortlisted; built with Om Patkar as team Monolith',
     points: [
       'Built and presented Scamuraii (see Projects): consented practice scam calls for elderly people, with live coaching and a family dashboard.',
       'Met the event’s required technologies: the Hey Koala voice API and AWS Bedrock.',

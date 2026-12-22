@@ -40,22 +40,9 @@ export const Download = (p: IconProps) => (
   </Base>
 );
 
-export const ArrowDown = (p: IconProps) => (
-  <Base data-icon="arrow-down" {...p}>
-    <path d="M12 5v14M6 13l6 6 6-6" />
-  </Base>
-);
-
 export const ArrowLeft = (p: IconProps) => (
   <Base data-icon="arrow-left" {...p}>
     <path d="M19 12H5M11 6l-6 6 6 6" />
-  </Base>
-);
-
-export const Sun = (p: IconProps) => (
-  <Base data-icon="sun" {...p}>
-    <circle cx="12" cy="12" r="4" />
-    <path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4" />
   </Base>
 );
 
@@ -73,41 +60,9 @@ export const Still = (p: IconProps) => (
   </Base>
 );
 
-export const Moon = (p: IconProps) => (
-  <Base data-icon="moon" {...p}>
-    <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
-  </Base>
-);
-
-export const Menu = (p: IconProps) => (
-  <Base data-icon="menu" {...p}>
-    <path d="M4 7h16M4 12h16M4 17h16" />
-  </Base>
-);
-
 export const Close = (p: IconProps) => (
   <Base data-icon="close" {...p}>
     <path d="M6 6l12 12M18 6 6 18" />
-  </Base>
-);
-
-export const Copy = (p: IconProps) => (
-  <Base data-icon="copy" {...p}>
-    <rect x="9" y="9" width="11" height="11" rx="1.5" />
-    <path d="M5 15V5.5A1.5 1.5 0 0 1 6.5 4H15" />
-  </Base>
-);
-
-export const Check = (p: IconProps) => (
-  <Base data-icon="check" {...p}>
-    <path d="m5 12.5 4.5 4.5L19 7" />
-  </Base>
-);
-
-export const Mail = (p: IconProps) => (
-  <Base data-icon="mail" {...p}>
-    <rect x="3" y="5" width="18" height="14" rx="1.5" />
-    <path d="m3.5 6 8.5 7 8.5-7" />
   </Base>
 );
 
@@ -117,9 +72,17 @@ export const GitHub = (p: IconProps) => (
   </Base>
 );
 
-export const LinkedIn = (p: IconProps) => (
-  <Base data-icon="linkedin" {...p}>
-    <rect x="3" y="3" width="18" height="18" rx="2" />
-    <path d="M8 10.5V16M8 7.5v.01M12 16v-5.5M12 13a2.5 2.5 0 0 1 5 0v3" />
+export const Search = (p: IconProps) => (
+  <Base data-icon="search" {...p}>
+    <circle cx="10.5" cy="10.5" r="6" />
+    <path d="m15 15 5 5" />
+  </Base>
+);
+
+/** A drop of ink, half filled: the theme switch. */
+export const Drop = (p: IconProps) => (
+  <Base data-icon="drop" {...p}>
+    <path d="M12 3c3.6 4.6 6.2 7.9 6.2 11.2a6.2 6.2 0 0 1-12.4 0C5.8 10.9 8.4 7.6 12 3Z" />
+    <path d="M12 3v17.4a6.2 6.2 0 0 0 6.2-6.2C18.2 10.9 15.6 7.6 12 3Z" fill="currentColor" />
   </Base>
 );
