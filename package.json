@@ -16,6 +16,7 @@
     "check": "npm run typecheck && npm run lint && npm run test && npm run build && npm run test:e2e",
     "images": "node scripts/optimize-images.mjs",
     "check:budget": "node scripts/check-budget.mjs",
+    "fonts": "node scripts/subset-fonts.mjs",
     "art:posters": "node scripts/make-posters.mjs",
     "resume:pdf": "node scripts/make-resume-pdf.mjs"
   },
@@ -43,6 +44,7 @@
     "globals": "^16.5.0",
     "jsdom": "^30.1.3",
     "sharp": "^0.34.5",
+    "subset-font": "^2.10.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.72.0",
     "vite": "^8.3.4",

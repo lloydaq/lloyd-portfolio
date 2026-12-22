@@ -591,7 +591,7 @@
 
 .next-work__name {
   margin-top: 0.35rem;
-  font: 480 clamp(3rem, 0.75rem + 9vw, 10rem) / 0.92 var(--display);
+  font: 400 clamp(3rem, 0.75rem + 9vw, 10rem) / 0.92 var(--display);
   font-variation-settings: 'opsz' 144, 'SOFT' 0;
   letter-spacing: -0.045em;
 }

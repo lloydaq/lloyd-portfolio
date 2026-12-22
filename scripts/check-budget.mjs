@@ -33,7 +33,7 @@ const rows = [];
 for (const page of pages) {
   const html = await readFile(join(DIST, page), 'utf8');
   const assets = new Set(
-    [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g)].map((m) => m[1]),
+    [...html.matchAll(/["'](\/assets\/[^"']+\.(?:js|css))["']/g)].map((m) => m[1]),
   );
   // Follow static imports between chunks, which the browser fetches too.
   const queue = [...assets].filter((a) => a.endsWith('.js'));

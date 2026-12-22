@@ -146,7 +146,8 @@ export const make: Make = (base) => {
       const colours = [tones.line, tones.line, tones.a, ...tones.extra];
       const widths = [1.25, 1.9, 1.25, 2.1].map((v) => v * (fine < 1 ? 0.85 : 1));
 
-      pen.lineCap = 'round';
+      // At this size nobody can see a round end, and a square one costs half as much.
+      pen.lineCap = fine < 1 ? 'butt' : 'round';
       byGroup.forEach((group, gi) => {
         pen.strokeStyle = colours[gi]!;
         pen.lineWidth = widths[Math.min(gi, 3)]!;

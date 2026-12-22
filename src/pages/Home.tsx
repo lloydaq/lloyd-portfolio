@@ -82,13 +82,15 @@ const PLATE_SIZES: Record<WorkId, string> = {
 
 function Work({ work }: { work: Project }) {
   const [shown, setShown] = useState(false);
+  // Where there is no hover the screenshot is fetched only when asked for.
+  const [wanted, setWanted] = useState(() => window.matchMedia?.('(hover: hover)').matches ?? true);
   const about = catalogue[work.id];
   const isStudy = work.caseStudy.startsWith('/work/');
   const plate = (
     <>
       <Artwork id={work.id} />
       <span className="plate__shot" data-shown={shown}>
-        <ThemedShot shot={work.shots[0]!} sizes={PLATE_SIZES[work.id]} />
+        {wanted && <ThemedShot shot={work.shots[0]!} sizes={PLATE_SIZES[work.id]} />}
       </span>
     </>
   );
@@ -110,7 +112,14 @@ function Work({ work }: { work: Project }) {
           </button>
         )}
         {isStudy && (
-          <button type="button" className="plate__peek" aria-pressed={shown} onClick={() => setShown(!shown)}>
+          <button
+            type="button"
+            className="plate__peek"
+            onClick={() => {
+              setWanted(true);
+              setShown(!shown);
+            }}
+          >
             {shown ? 'Show artwork' : 'Show screenshot'}
             <span className="visually-hidden"> of {work.title}</span>
           </button>

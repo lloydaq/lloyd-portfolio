@@ -12,7 +12,9 @@ import type { ArtId, Make, Piece, Pointer, Stage, Tones } from './types';
  *   bleed takes its picture of the new page.
  */
 
-const FRAME_MS = 1000 / 45;
+/** 45 frames a second at most, 30 on small screens, fewer on a machine that cannot keep up. */
+const frameFor = (width: number) => 1000 / (width < 700 ? 30 : 45);
+const SLOWEST_MS = 1000 / 15;
 
 interface ArtModule {
   make: Make;
@@ -77,6 +79,8 @@ export async function hang(canvas: HTMLCanvasElement, id: ArtId): Promise<(() =>
   let raf = 0;
   let last = 0;
   let clock = 0;
+  let frame = 0;
+  let late = 0;
   let seen = false;
   const pointer: Pointer = { x: 0, y: 0, on: 0 };
   let over = false;
@@ -93,10 +97,11 @@ export async function hang(canvas: HTMLCanvasElement, id: ArtId): Promise<(() =>
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (!w || !h || (stage && stage.w === w && stage.h === h)) return;
-    scale = Math.min(window.devicePixelRatio || 1, w * h > 700_000 ? 1.5 : 2);
+    scale = Math.min(window.devicePixelRatio || 1, w < 700 || w * h > 700_000 ? 1.5 : 2);
     canvas.width = Math.round(w * scale);
     canvas.height = Math.round(h * scale);
     const first = !stage;
+    frame ||= frameFor(w);
     stage = { w, h, seed: SEEDS[id], tones: readTones(canvas), density: densityFor(w) };
     // The opening is for arrivals at the top of the page, once.
     const opening = first && !prefersReducedMotion() && window.scrollY < 80 && !window.location.hash;
@@ -111,8 +116,14 @@ export async function hang(canvas: HTMLCanvasElement, id: ArtId): Promise<(() =>
   const tick = (now: number) => {
     raf = requestAnimationFrame(tick);
     const dt = now - last;
-    if (dt < FRAME_MS - 2) return;
+    if (dt < frame - 2) return;
     last = now;
+    // Frames that keep arriving late mean the page needs the time more than the art does.
+    late = dt > frame * 1.9 ? late + 1 : Math.max(0, late - 0.25);
+    if (late > 12 && frame < SLOWEST_MS) {
+      frame = Math.min(SLOWEST_MS, frame * 1.4);
+      late = 0;
+    }
     const rush = now < rushUntil ? 1 + 6 * Math.sin(((rushUntil - now) / RUSH_MS) * Math.PI) : 1;
     clock += (Math.min(dt, 80) / 1000) * rush;
     pointer.on += ((over ? 1 : 0) - pointer.on) * 0.1;

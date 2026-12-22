@@ -30,7 +30,8 @@ function absoluteSeo(): Plugin {
 
 /**
  * How a built page starts. The first screen is already in its HTML (scripts/prerender.mjs), so
- * on arrival from elsewhere the words paint at once and the script follows. Coming from another
+ * on arrival from elsewhere the words and their fonts load alone, and the script follows the
+ * first paint (every link there works without it). Coming from another
  * page of this site, or to a #section, the script blocks rendering instead, so a cross-page
  * view transition (or the jump) has the finished page to work with.
  */
@@ -46,22 +47,41 @@ function entryAndFonts(): Plugin {
         if (!src) throw new Error(`${ctx.path}: entry script not found`);
         // The two faces on every first screen.
         const fonts = Object.keys(ctx.bundle)
-          .filter((f) => /(fraunces-latin-full|inter-tight-latin-wght)-normal.*\.woff2$/.test(f))
+          .filter((f) => /\/(fraunces|inter-tight)-(?!italic|latin)[^/]*\.woff2$/.test(f))
           .map((f) => `<link rel="preload" href="/${f}" as="font" type="font/woff2" crossorigin />`)
           .join('\n    ');
-        const start = `<link rel="modulepreload" crossorigin href="${src}" />
-    ${fonts}
+        // Vite's preloads for the script's chunks would compete with the first paint: they are
+        // added with the script instead.
+        const preload = /\s*<link rel="modulepreload" crossorigin href="([^"]+)">/g;
+        const chunks = [...html.matchAll(preload)].map((m) => m[1]);
+        const start = `${fonts}
     <script>
       (function () {
-        var n = window.navigation, s = document.createElement('script');
-        s.type = 'module';
-        s.crossOrigin = '';
-        s.src = '${src}';
-        if (location.hash || document.referrer.indexOf(location.origin + '/') === 0 || (n && n.activation && n.activation.from)) s.setAttribute('blocking', 'render');
-        document.head.append(s);
+        var n = window.navigation;
+        function start(block) {
+          ${JSON.stringify(chunks)}.forEach(function (href) {
+            var l = document.createElement('link');
+            l.rel = 'modulepreload';
+            l.crossOrigin = '';
+            l.href = href;
+            document.head.append(l);
+          });
+          var s = document.createElement('script');
+          s.type = 'module';
+          s.crossOrigin = '';
+          s.src = '${src}';
+          if (block) s.setAttribute('blocking', 'render');
+          document.head.append(s);
+        }
+        addEventListener('click', function (e) {
+          var b = e.target.closest && e.target.closest('button'), live = document.getElementById('root').dataset.live;
+          if (b && !live) window.__early = 'button.' + b.className.split(' ').join('.');
+        }, true);
+        if (location.hash || document.referrer.indexOf(location.origin + '/') === 0 || (n && n.activation && n.activation.from)) start(true);
+        else requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(start, 0); }); });
       })();
     </script>`;
-        return html.replace(entry, () => start);
+        return html.replace(preload, '').replace(entry, () => start);
       },
     },
   };

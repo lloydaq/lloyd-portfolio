@@ -1,29 +1,29 @@
 @import './art.css';
 
-/* Latin only, one file each: every character the site sets is in it. */
+/* Cut from @fontsource to the characters and axes used here (npm run fonts). */
 @font-face {
   font-family: 'Fraunces';
-  src: url('@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2') format('woff2');
+  src: url('../fonts/fraunces.woff2') format('woff2');
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
   font-family: 'Fraunces';
-  src: url('@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2') format('woff2');
+  src: url('../fonts/fraunces-italic.woff2') format('woff2');
   font-style: italic;
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
   font-family: 'Inter Tight';
-  src: url('@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2') format('woff2');
+  src: url('../fonts/inter-tight.woff2') format('woff2');
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
   font-family: 'JetBrains Mono';
-  src: url('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
-  font-weight: 100 800;
+  src: url('../fonts/jetbrains-mono.woff2') format('woff2');
+  font-weight: 100 900;
   font-display: swap;
 }
 /* The stand-in while Inter Tight loads takes up the same room, so nothing jumps. */
@@ -34,6 +34,18 @@
   ascent-override: 102%;
   descent-override: 25.4%;
   line-gap-override: 0%;
+}
+
+/* And Fraunces's: a touch larger than the real thing, so the largest paint is the first one. */
+@font-face {
+  font-family: 'Display Stand-in';
+  src: local('Georgia'), local('Noto Serif'), local('Liberation Serif');
+  size-adjust: 107%;
+}
+@font-face {
+  font-family: 'Name Stand-in';
+  src: local('Georgia'), local('Noto Serif'), local('Liberation Serif');
+  size-adjust: 112%;
 }
 
 /* ---------- Tokens ---------- */
@@ -49,7 +61,7 @@
   --accent: #d6402b;
   --accent-text: #b3321f;
 
-  --display: 'Fraunces', Georgia, serif;
+  --display: 'Fraunces', 'Display Stand-in', serif;
   --text: 'Inter Tight', 'Text Stand-in', system-ui, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
 
@@ -129,7 +141,7 @@ h1,
 h2,
 h3 {
   font-family: var(--display);
-  font-weight: 480;
+  font-weight: 400;
   font-variation-settings: 'opsz' 144, 'SOFT' 0;
   letter-spacing: -0.02em;
   line-height: 1.05;
@@ -250,7 +262,7 @@ code {
   min-width: 2.75rem;
   height: 2.75rem;
   margin-left: -0.35rem;
-  font: 560 1.75rem / 1 var(--display);
+  font: 400 1.75rem / 1 var(--display);
   font-variation-settings: 'opsz' 72, 'SOFT' 0;
   letter-spacing: -0.06em;
   text-decoration: none;
