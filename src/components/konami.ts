@@ -17,19 +17,13 @@ export function createKonamiReader() {
   };
 }
 
-/** A sweep of scan lines down the page (none with reduced motion) and a short note. */
+/** Every artwork on screen hurries for a moment (not with reduced motion), and a short note. */
 export function celebrate(): void {
-  if (!prefersReducedMotion()) {
-    const sweep = document.createElement('div');
-    sweep.className = 'sweep';
-    sweep.setAttribute('aria-hidden', 'true');
-    sweep.addEventListener('animationend', () => sweep.remove());
-    document.body.append(sweep);
-  }
-  const toast = document.createElement('p');
-  toast.className = 'toast';
-  toast.setAttribute('role', 'status');
-  toast.textContent = 'Signal found. You know the old codes; try the terminal next (press `).';
-  document.body.append(toast);
-  window.setTimeout(() => toast.remove(), 4200);
+  if (!prefersReducedMotion()) window.dispatchEvent(new Event('art:rush'));
+  const note = document.createElement('p');
+  note.className = 'toast';
+  note.setAttribute('role', 'status');
+  note.textContent = 'The old code still works. The art is in a hurry; press / for the rest.';
+  document.body.append(note);
+  window.setTimeout(() => note.remove(), 4200);
 }

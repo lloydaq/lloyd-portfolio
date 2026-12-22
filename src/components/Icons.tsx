@@ -123,3 +123,18 @@ export const LinkedIn = (p: IconProps) => (
     <path d="M8 10.5V16M8 7.5v.01M12 16v-5.5M12 13a2.5 2.5 0 0 1 5 0v3" />
   </Base>
 );
+
+export const Search = (p: IconProps) => (
+  <Base data-icon="search" {...p}>
+    <circle cx="10.5" cy="10.5" r="6" />
+    <path d="m15 15 5 5" />
+  </Base>
+);
+
+/** A drop of ink, half filled: the theme switch. */
+export const Drop = (p: IconProps) => (
+  <Base data-icon="drop" {...p}>
+    <path d="M12 3c3.6 4.6 6.2 7.9 6.2 11.2a6.2 6.2 0 0 1-12.4 0C5.8 10.9 8.4 7.6 12 3Z" />
+    <path d="M12 3v17.4a6.2 6.2 0 0 0 6.2-6.2C18.2 10.9 15.6 7.6 12 3Z" fill="currentColor" />
+  </Base>
+);

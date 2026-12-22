@@ -1,0 +1,25 @@
+/*
+ * The artworks' palettes. Each project has a ground, a line and two tones, used only inside
+ * its own artwork and as the thin rule on its wall label. The canvas reads these, so CSS is
+ * the one place a colour is set.
+ */
+[data-art] {
+  --art-ground: var(--raised);
+  --art-line: var(--ink);
+}
+[data-art='tnd'] { --art-ground: #17484e; --art-line: #efe6d2; --art-a: #8fc4b7; --art-b: #eea56a; }
+[data-art='datasentry'] { --art-ground: #ddd3ae; --art-line: #2b2a16; --art-a: #6b7434; --art-b: #b8401f; }
+[data-art='flowcast'] { --art-ground: #223d80; --art-line: #f1e9d8; --art-a: #9db4ec; --art-b: #f3b04a; }
+[data-art='campussignal'] { --art-ground: #ebd3cd; --art-line: #3a1b2c; --art-a: #96406a; --art-b: #b0601f; }
+[data-art='scamuraii'] { --art-ground: #e3a63b; --art-line: #f7c25a; --art-a: #5e1c10; --art-b: #fff0cf; }
+[data-art='inkshift'] { --art-ground: #c3cdbd; --art-line: #15130f; --art-a: #a03148; --art-b: #c3cdbd; }
+
+:root[data-theme='dark'] [data-art='tnd'] { --art-ground: #0f3439; --art-line: #e6dcc6; --art-a: #7fb8aa; --art-b: #eea56a; }
+:root[data-theme='dark'] [data-art='datasentry'] { --art-ground: #2c2d17; --art-line: #ddd5b0; --art-a: #a8b35a; --art-b: #f58a5c; }
+:root[data-theme='dark'] [data-art='flowcast'] { --art-ground: #152a5e; --art-line: #ece3d0; --art-a: #8aa4e4; --art-b: #f3b04a; }
+:root[data-theme='dark'] [data-art='campussignal'] { --art-ground: #3d2030; --art-line: #f0dad5; --art-a: #e08cb2; --art-b: #e6ab66; }
+:root[data-theme='dark'] [data-art='scamuraii'] { --art-ground: #4a1710; --art-line: #fff6e0; --art-a: #e09a2f; --art-b: #35100a; }
+:root[data-theme='dark'] [data-art='inkshift'] { --art-ground: #2b332b; --art-line: #efe9dd; --art-a: #e58391; --art-b: #2b332b; }
+
+[data-art='cover'] { --art-ground: var(--ground); --art-a: #6b665d; --art-extra-1: #17686f; --art-extra-2: #7a7a2a; --art-extra-3: #2c4f9e; --art-extra-4: #96406a; --art-extra-5: #b97a16; --art-extra-6: #b4465a; }
+:root[data-theme='dark'] [data-art='cover'] { --art-a: #8f887b; --art-extra-1: #7fb8aa; --art-extra-2: #b7bd6a; --art-extra-3: #8aa4e4; --art-extra-4: #e08cb2; --art-extra-5: #f0b04c; --art-extra-6: #e58391; }

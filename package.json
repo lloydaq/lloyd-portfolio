@@ -6,7 +6,7 @@
   "description": "Portfolio of Lloyd Dsouza, AI/ML engineering student.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/check-budget.mjs",
+    "build": "tsc -b && vite build && node scripts/prerender.mjs && node scripts/check-budget.mjs",
     "preview": "vite preview --port 4173 --strictPort",
     "typecheck": "tsc -b",
     "lint": "eslint .",
@@ -16,13 +16,14 @@
     "check": "npm run typecheck && npm run lint && npm run test && npm run build && npm run test:e2e",
     "images": "node scripts/optimize-images.mjs",
     "check:budget": "node scripts/check-budget.mjs",
+    "art:posters": "node scripts/make-posters.mjs",
     "resume:pdf": "node scripts/make-resume-pdf.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/inter-tight": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
-    "@fontsource/archivo": "^5.3.0",
-    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource/inter-tight": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

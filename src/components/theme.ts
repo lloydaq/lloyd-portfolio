@@ -13,19 +13,20 @@ export function readStoredTheme(): Theme | null {
   }
 }
 
+/** Day, unless the system asks for dark. */
 export function systemTheme(): Theme {
-  return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 export function currentTheme(): Theme {
-  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 }
 
 export function applyTheme(theme: Theme, persist: boolean) {
   document.documentElement.dataset.theme = theme;
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', theme === 'light' ? '#f1f1ec' : '#0a0b0e');
+    ?.setAttribute('content', theme === 'light' ? '#f3eee4' : '#0f0e0c');
   if (!persist) return;
   try {
     localStorage.setItem(THEME_KEY, theme);
@@ -45,5 +46,5 @@ function subscribe(onChange: () => void) {
 
 /** The theme in effect now, whether chosen by the visitor or followed from the system. */
 export function useTheme(): Theme {
-  return useSyncExternalStore(subscribe, currentTheme, () => 'dark');
+  return useSyncExternalStore(subscribe, currentTheme, () => 'light');
 }
