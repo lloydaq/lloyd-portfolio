@@ -1,11 +1,8 @@
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { ArrowLeft, Download } from '../components/Icons';
-import { KineticGrid } from '../components/KineticGrid';
 import { CertificationList, EducationList, EntryList } from '../components/ResumeParts';
 import {
-  RESUME_PAGE,
-  RESUME_PDF,
   certifications,
   education,
   hackathons,
@@ -16,14 +13,12 @@ import {
   spokenLanguages,
 } from '../content/resume';
 import {
-  RESUME_FULL_PAGE,
-  RESUME_FULL_PDF,
   fullHackathons,
   fullProjects,
   fullSkills,
   fullSummary,
 } from '../content/resumeFull';
-import { profile } from '../content/site';
+import { profile, RESUME_FULL_PAGE, RESUME_FULL_PDF, RESUME_PAGE, RESUME_PDF } from '../content/site';
 
 const strip = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
 
@@ -42,42 +37,49 @@ function linkify(text: string) {
     );
 }
 
+type Variant = 'short' | 'full';
+
+/** Above the sheet, on screen only: the way back, the downloads and the other version. */
+export function ResumeHead({ variant }: { variant: Variant }) {
+  const full = variant === 'full';
+  return (
+    <div className="resume-page__bar">
+      <a className="back-link" href="/#resume">
+        <ArrowLeft /> Back to the works
+      </a>
+      <div className="actions">
+        <a
+          className="button button--primary"
+          href={full ? RESUME_FULL_PDF : RESUME_PDF}
+          download={full ? 'Lloyd-Dsouza-Resume-Detailed.pdf' : 'Lloyd-Dsouza-Resume.pdf'}
+        >
+          <Download /> Download PDF
+        </a>
+        <a className="button" href={full ? RESUME_PAGE : RESUME_FULL_PAGE}>
+          {full ? 'One-page version' : 'Detailed version'}
+        </a>
+        <button type="button" className="button" onClick={() => window.print()}>
+          Print
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /**
  * The résumé, in two versions. `short` is one printable sheet sized for one A4 page;
- * `full` keeps every detail and runs to as many pages as it needs. On screen each sits on
- * the site like any page; in print (and in the PDFs made by scripts/make-resume-pdf.mjs)
- * only the sheet remains, on light paper.
+ * `full` keeps every detail and runs to as many pages as it needs. On screen each is a sheet
+ * of paper on the gallery wall; in print (and in the PDFs made by scripts/make-resume-pdf.mjs)
+ * only the sheet remains, black on white.
  */
-export function ResumePage({ variant = 'short' }: { variant?: 'short' | 'full' }) {
+export function ResumePage({ variant = 'short' }: { variant?: Variant }) {
   const full = variant === 'full';
-  const pdf = full ? RESUME_FULL_PDF : RESUME_PDF;
   return (
     <>
-      <KineticGrid />
       <Header base="/" />
-      <main id="main" className="container resume-page">
-        <div className="resume-page__bar">
-          <a className="back-link" href="/#resume">
-            <ArrowLeft /> Back to the portfolio
-          </a>
-          <div className="actions">
-            <a
-              className="button button--primary"
-              href={pdf}
-              download={full ? 'Lloyd-Dsouza-Resume-Detailed.pdf' : 'Lloyd-Dsouza-Resume.pdf'}
-            >
-              <Download /> Download PDF
-            </a>
-            <a className="button" href={full ? RESUME_PAGE : RESUME_FULL_PAGE}>
-              {full ? 'One-page version' : 'Detailed version'}
-            </a>
-            <button type="button" className="button" onClick={() => window.print()}>
-              Print
-            </button>
-          </div>
-        </div>
+      <main id="main" className="resume-page">
+        <ResumeHead variant={variant} />
 
-        <div className="cv-stack">
           <article className={full ? 'cv-sheet cv-sheet--full' : 'cv-sheet'} aria-labelledby="cv-name">
             <header className="cv-sheet__head">
               <h1 id="cv-name" className="cv-sheet__name">
@@ -190,7 +192,6 @@ export function ResumePage({ variant = 'short' }: { variant?: 'short' | 'full' }
               <EntryList items={leadership} />
             </section>
           </article>
-        </div>
       </main>
       <Footer />
     </>
