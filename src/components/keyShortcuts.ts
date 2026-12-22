@@ -49,6 +49,8 @@ const SEQUENCE_MS = 1000;
 /** True when a key press belongs to whatever has focus (a field, an editor, a select). */
 export function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
+  // A dialog that has just closed can keep the focus for a frame, but nobody types there.
+  if (target.closest('dialog:not([open])')) return false;
   return target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
 }
 
