@@ -96,7 +96,7 @@ export const make: Make = (base) => {
     for (const b of stage.clear) {
       const ax = Math.max(b.x - x, 0, x - b.x - b.w);
       const ay = Math.max(b.y - y, 0, y - b.y - b.h);
-      k = Math.min(k, smooth(CLEAR * 0.5, CLEAR * 2.2, Math.hypot(ax, ay)));
+      k = Math.min(k, smooth(CLEAR * 0.9, CLEAR * 3, Math.hypot(ax, ay)));
     }
     return k;
   };
