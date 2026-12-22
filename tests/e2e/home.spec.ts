@@ -139,6 +139,8 @@ test('the chronology is in order and scrolls from the keyboard', async ({ page }
   expect(titles[0]).toBe('ForgeX 2026: top 10');
   expect(titles.at(-1)).toContain('SSLC');
   await track.focus();
+  // Safari scrolls to what has focus a moment later, and a key in between would cancel that.
+  await expect(track).toBeInViewport();
   await page.keyboard.press('End');
   await expect(track.getByRole('heading', { name: /SSLC/ })).toBeInViewport();
   await page.keyboard.press('Home');

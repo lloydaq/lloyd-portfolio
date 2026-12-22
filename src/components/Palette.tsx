@@ -194,7 +194,10 @@ export function Palette({ initial = '', onClose }: { initial?: string; onClose: 
   useLayoutEffect(() => {
     const el = dialog.current;
     if (el && !el.open) el.showModal();
-    field.current?.focus();
+    const input = field.current;
+    input?.focus();
+    // Safari puts the caret before what is already there; the next letter belongs after it.
+    input?.setSelectionRange(input.value.length, input.value.length);
   }, []);
 
   useEffect(() => {
