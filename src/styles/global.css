@@ -474,6 +474,12 @@ code {
   font-weight: 540;
 }
 
+/* A press shows at once, before anything it starts. */
+.tool:active {
+  background: var(--ink);
+  color: var(--ground);
+}
+
 @media (hover: hover) {
   .site-nav a:hover,
   .theme-toggle:hover .theme-toggle__word,
@@ -783,9 +789,13 @@ kbd {
 
 /* ---------- Theme switch (src/components/themeSwitch.ts) ---------- */
 
-/* The ink must reveal the whole page at once: while it runs, nothing keeps its own name. */
-html.ink-transition * {
+/* The ink must reveal the whole page at once: while it runs, nothing keeps its own name. And
+   the new snapshot must show final colours, not the first frame of a transition to them. */
+html.ink-transition *,
+html.ink-transition *::before,
+html.ink-transition *::after {
   view-transition-name: none !important;
+  transition: none !important;
 }
 
 /* The old snapshot holds still and the new one is revealed through a growing splat, its
@@ -804,13 +814,6 @@ html.ink-transition * {
 :root.ink-transition::view-transition-new(root) {
   mask-image: linear-gradient(transparent, transparent);
   mask-repeat: no-repeat;
-}
-
-html.theme-switching,
-html.theme-switching *,
-html.theme-switching *::before,
-html.theme-switching *::after {
-  transition: none !important;
 }
 
 /* Browsers without View Transitions: a colour cross-fade for the length of the switch. */

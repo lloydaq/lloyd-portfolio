@@ -37,18 +37,6 @@ function crossFade(to: Theme): void {
   fadeTimer = window.setTimeout(() => root.classList.remove('theme-fade'), CSS_FADE_S * 1000 + 50);
 }
 
-/**
- * Applies the theme with every CSS transition off, so the "after" snapshot shows final
- * colours rather than the first frame of a colour transition.
- */
-function switchInstantly(theme: Theme): void {
-  const root = document.documentElement;
-  root.classList.add('theme-switching');
-  applyTheme(theme, true);
-  void root.offsetWidth; // flush styles while transitions are off
-  root.classList.remove('theme-switching');
-}
-
 /** Waits (briefly) until images in view have decoded their new theme's file. */
 async function imagesInView(): Promise<void> {
   const visible = Array.from(document.images).filter((img) => {
@@ -103,7 +91,6 @@ function prepareInk(): void {
 if (typeof window !== 'undefined' && !reducedMotion()) prepareInk();
 
 interface Ink {
-  transition: ViewTransition;
   /** The splat animation, once the transition's pseudo-elements exist. */
   animation: Animation | null;
   /** Theme before the press: restored if the ink is pressed back before it lands. */
@@ -146,20 +133,26 @@ export function switchTheme(toggle: HTMLElement, point?: Point): void {
 
   const r = toggle.getBoundingClientRect();
   const origin = point ?? { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  const from = currentTheme();
+  const ink: Ink = { animation: null, from, reversed: false };
+  active = ink;
+  // Capturing the page is heavy work on a slow phone: the pressed control is painted first.
+  requestAnimationFrame(() => window.setTimeout(() => bleed(ink, toggle, origin)));
+}
+
+function bleed(ink: Ink, toggle: HTMLElement, origin: Point): void {
   const splats = takeSplats();
   const root = document.documentElement;
-  const from = currentTheme();
-  const to = otherTheme(from);
 
+  // Turns off names and CSS transitions while the ink runs (global.css). One class, set once:
+  // it restyles the whole page, which starting a view transition does anyway.
   root.classList.add('ink-transition');
   const transition = document.startViewTransition(async () => {
-    switchInstantly(to);
-    // Let React and the background grid repaint for the new theme before the snapshot.
+    applyTheme(otherTheme(ink.from), true);
+    // Let React and the artworks repaint for the new theme before the snapshot.
     await new Promise((resolve) => window.setTimeout(resolve, 0));
     await imagesInView();
   });
-  const ink: Ink = { transition, animation: null, from, reversed: false };
-  active = ink;
 
   // While the transition is on screen some browsers (Chrome) hit-test every click to
   // <html> instead of the page underneath, so a second press on the toggle would be lost.
@@ -185,14 +178,14 @@ export function switchTheme(toggle: HTMLElement, point?: Point): void {
       // Pulled all the way back: the old snapshot is showing in full, so switching the
       // live page back now ends the transition without a visible change.
       animation.onfinish = () => {
-        if (ink.reversed) switchInstantly(ink.from);
+        if (ink.reversed) applyTheme(ink.from, true);
       };
       ink.animation = animation;
       if (ink.reversed) animation.reverse();
     })
     .catch(() => {
       // No animation could run: make sure the page ends where the presses asked.
-      if (ink.reversed) switchInstantly(ink.from);
+      if (ink.reversed) applyTheme(ink.from, true);
     });
 
   transition.updateCallbackDone.catch(() => undefined);

@@ -178,7 +178,7 @@ test('each figure leads to the place that states it', async ({ page }) => {
     const id = links.find((href) => href.startsWith(path))!.split('#')[1]!;
     await open(page, `${path}#${id}`);
     await expect(page.locator(`#${id}`)).toBeInViewport();
-    await expect(page.locator(`#${id}`)).toContainText(figure);
+    await expect(page.locator(`#${id}`)).toContainText(figure, { useInnerText: true });
   }
 });
 

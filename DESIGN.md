@@ -206,7 +206,8 @@ the prints run longer.
   (`m`), motion is removed, not shortened.
 
 The **ink theme switch** (`themeSwitch.ts`, published as Inkshift) bleeds from the exact point
-pressed, a second press pulls it back, and it is instant with reduced motion. Pages change with
+pressed, a second press pulls it back, and it is instant with reduced motion. The pressed control
+is painted first and the page is captured after, so a slow phone still answers at once. Pages change with
 cross-document view transitions: the print and the straddling title of the work you open become
 the case study's cover.
 
