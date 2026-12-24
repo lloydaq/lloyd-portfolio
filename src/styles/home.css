@@ -5,7 +5,7 @@
  * 2.254 and 3.042 are the widths of "Lloyd" and "Dsouza" in ems of the black.
  */
 .cover {
-  --foot: 9.75rem;
+  --foot: 10.25rem;
   --m: min(100vw - 2 * var(--gutter), (100svh - var(--header) - var(--foot)) / 0.61);
   --b: calc(var(--m) / 3.042);
   position: relative;
@@ -39,6 +39,7 @@
   display: block;
   width: fit-content;
   font-size: calc(var(--m) / 2.254);
+  letter-spacing: -0.03em;
   line-height: 1;
   text-indent: -0.02em;
 }
@@ -136,15 +137,20 @@
 
 @media (max-width: 80rem) and (min-width: 48rem) {
   .cover {
-    --foot: 12.5rem;
+    --foot: 13rem;
+  }
+
+  .cover__foot {
+    grid-template-columns: 1fr 1.2fr;
+    align-items: start;
   }
 
   .cover__actions {
-    width: 14.5rem;
+    grid-column: 1 / -1;
   }
 
   .cover__email {
-    margin-left: 0;
+    margin-left: auto;
   }
 }
 
@@ -447,10 +453,10 @@
   .work--scamuraii .straddle { --size: calc((11 / 24 * (100vw - 2 * var(--gutter)) - var(--gutter)) / 4.42); }
   .work--scamuraii .work__label { grid-area: 3 / 14 / 4 / 25; align-self: end; }
 
-  .work--inkshift .plate { grid-area: 1 / 8 / 2 / 27; }
+  .work--inkshift .plate { grid-area: 1 / 9 / 2 / 27; }
   .work--inkshift .plate__print { min-height: 34vw; }
   .work--inkshift .straddle { --size: 17vw; }
-  .work--inkshift .work__label { grid-area: 1 / 2 / 2 / 7; align-self: end; }
+  .work--inkshift .work__label { grid-area: 1 / 2 / 2 / 8; align-self: end; }
   .work--inkshift .terms div { grid-template-columns: 1fr; }
 }
 
@@ -517,7 +523,8 @@
 
 .evidence__label {
   display: block;
-  max-width: 21em;
+  max-width: 22em;
+  padding-right: 1rem;
   margin-top: calc(0.25rem + var(--size) * 0.07);
   color: var(--secondary);
   font-size: var(--small);
@@ -704,7 +711,7 @@
 
 .materials__groups {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(20rem, 26%), 1fr));
   gap: 3rem clamp(2rem, 5vw, 5rem);
   margin-top: clamp(2rem, 4vw, 3.5rem);
 }
@@ -823,7 +830,7 @@
 
 .contact__columns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
   gap: 2rem clamp(2rem, 5vw, 5rem);
   margin-top: 3rem;
 }

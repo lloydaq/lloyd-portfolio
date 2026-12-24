@@ -42,7 +42,7 @@ export const SEEDS: Record<ArtId, number> = {
   flowcast: 207,
   campussignal: 41,
   scamuraii: 8,
-  inkshift: 3,
+  inkshift: 30,
 };
 
 function readTones(el: Element): Tones {

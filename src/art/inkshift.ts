@@ -17,9 +17,9 @@ export const make: Make = ({ w, h, seed, tones, density }) => {
     for (let x = -gap; x < w + gap; x += gap)
       marks.push({ x: x + (rand() - 0.5) * gap * 1.3, y: y + (rand() - 0.5) * gap * 1.3, len: unit * (0.022 + rand() ** 1.5 * 0.05), wide: unit * (0.004 + rand() * 0.007), off: rand() });
   // Where the ink runs ahead of itself, and the drops it throws from there.
-  const runs = Array.from({ length: 13 }, (_, i) => ({ a: ((i + rand() * 0.8) / 13) * TAU, wide: 0.05 + rand() ** 2 * 0.16, far: 0.06 + rand() ** 1.6 * 0.5 }));
+  const runs = Array.from({ length: 26 }, (_, i) => ({ a: ((i + rand() * 0.9) / 26) * TAU, wide: 0.026 + rand() ** 2 * 0.05, far: 0.03 + rand() ** 2.4 * 0.42 }));
   const drops = runs.flatMap((run) =>
-    Array.from({ length: 2 }, (_, i) => ({ a: run.a + (rand() - 0.5) * 0.16, d: 1.05 + i * 0.09 + rand() * 0.1, r: unit * (0.005 + rand() ** 2 * 0.02) * (run.far > 0.2 ? 1 : 0.6) })),
+    Array.from({ length: 2 }, (_, i) => ({ a: run.a + (rand() - 0.5) * 0.1, d: 1.06 + i * 0.1 + rand() * 0.12, r: unit * (0.004 + rand() ** 3 * 0.024) * (run.far > 0.16 ? 1 : 0.5) })),
   );
 
   return {
@@ -28,22 +28,22 @@ export const make: Make = ({ w, h, seed, tones, density }) => {
       // Out quickly, on with a slow creep, back in one breath.
       const c = (t % 15) / 15;
       const grow = smooth(0, 0.34, c) ** 0.8 * (1 + 0.16 * smooth(0.3, 0.72, c)) * (1 - smooth(0.76, 0.98, c));
-      const size = unit * mix(0.02, 0.47, grow);
+      const size = unit * mix(0.02, 0.43, grow);
       /** The edge of the bleed: broad lobes, and fingers that run along the fibres. */
       const reach = (a: number) => {
         const x = Math.cos(a), y = Math.sin(a);
-        const lobes = edge(x * 1.3 + 5, y * 1.3 + t * 0.012) * 0.3 + edge(x * 4 + 9, y * 4) * 0.07 + edge(x * 13, y * 13) * 0.02;
+        const lobes = edge(x * 1.3 + 5, y * 1.3 + t * 0.012) * 0.22 + edge(x * 3 + 9, y * 3) * 0.1 + edge(x * 13, y * 13) * 0.025;
         let ahead = 0;
         for (const run of runs) {
           const d = Math.atan2(Math.sin(a - run.a), Math.cos(a - run.a)) / run.wide;
-          if (Math.abs(d) < 3) ahead += run.far * Math.exp(-d * d);
+          if (Math.abs(d) < 3) ahead += run.far * Math.exp(-(Math.abs(d) ** 2.8));
         }
         return size * (1 + lobes + ahead * grow + (w > h * 1.4 ? 0.3 * Math.abs(x) ** 3 : 0));
       };
       pen.fillStyle = tones.block;
       pen.beginPath();
-      for (let i = 0; i <= 300; i++) {
-        const a = (i / 300) * TAU, r = reach(a);
+      for (let i = 0; i <= 480; i++) {
+        const a = (i / 480) * TAU, r = reach(a);
         if (i) pen.lineTo(from.x + Math.cos(a) * r, from.y + Math.sin(a) * r);
         else pen.moveTo(from.x + r, from.y);
       }
