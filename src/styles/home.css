@@ -538,6 +538,7 @@
 }
 
 .evidence__label {
+  text-wrap: pretty;
   display: block;
   max-width: 22em;
   padding-right: 1rem;
