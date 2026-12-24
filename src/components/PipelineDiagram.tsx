@@ -207,7 +207,7 @@ export function PipelineDiagram({
       </ol>
 
       <div className="pipeline__detail" aria-live="polite">
-        <DetailHeading className="pipeline__detail-title">{current.label}</DetailHeading>
+        <DetailHeading>{current.label}</DetailHeading>
         <StageSpec key={current.id} stage={current} />
       </div>
 
