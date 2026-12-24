@@ -207,7 +207,7 @@ Browsers without View Transitions get a colour cross-fade; with
   (`titleMorph.ts`). Off with reduced motion.
 - **Artwork** (`src/art/`): drawn on canvas while on screen, with a still poster before it and
   instead of it. The pointer bends the cover's strokes and a press redraws them in a ripple.
-- **Plates** wipe to the real screenshot on hover or keyboard focus; touch screens get a button.
+- **Plates** wipe to the real screenshot when a pointer comes to them or on keyboard focus; touch screens get a button.
 - **Command palette** (`/`, `?` or Ctrl/Cmd+K): sections, works, résumé, theme, motion, contact,
   and a plain-text summary of each work to copy. On phones it is the menu.
 - **Keyboard shortcuts** (`keyShortcuts.ts`): `t` for the theme, `m` for motion, `g` then a
