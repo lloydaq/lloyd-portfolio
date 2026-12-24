@@ -108,7 +108,7 @@ test.describe('the works', () => {
     await expect(page.locator('#tnd .plate__shot')).toHaveCSS('clip-path', 'inset(0px)');
     await expect.poll(() => shots.length).toBeGreaterThan(0);
     expect(shots.every((s) => s.url.endsWith('.avif') && s.bytes < 100 * 1024)).toBe(true);
-    await page.getByRole('button', { name: 'Show artwork of TND' }).tap();
+    await page.getByRole('button', { name: 'Show the print of TND' }).tap();
     await expect(page.locator('#tnd .plate__shot')).toHaveCSS('clip-path', /^inset\(0px 0px 100%( 0px)?\)$/);
     await context.close();
   });

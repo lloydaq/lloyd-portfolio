@@ -346,59 +346,60 @@ function Contact() {
     <section id="contact" className="contact" aria-labelledby="contact-h">
       <h2 id="contact-h">Contact</h2>
       <p className="contact__email">
-        <a href={`mailto:${profile.email}`}>
+        {/* Two blocks on a phone, which would read as two words. */}
+        <a href={`mailto:${profile.email}`} aria-label={profile.email}>
           {profile.email.split(/(?=@)/).map((part) => (
             <span key={part}>{part}</span>
           ))}
         </a>
       </p>
       <div className="contact__block slab slab--red">
-      <div className="actions">
-        <button type="button" className="button button--primary" onClick={() => void copy(profile.email)}>
-          Copy email address
-        </button>
-        <a className="button" href={profile.github} rel="me noopener">
-          GitHub
-        </a>
-        <a className="button" href={profile.linkedin} rel="me noopener">
-          LinkedIn
-        </a>
-        <span className="contact__status" role="status">
-          {state === 'copied' ? 'Email address copied.' : state === 'failed' ? 'Could not copy. Select the address above.' : ''}
-        </span>
-      </div>
-      <div className="contact__columns">
-        <div id="resume">
-          <h3>Résumé</h3>
-          <ul className="links">
-            <li>
-              <a href={RESUME_PAGE}>One page, on the web</a>
-            </li>
-            <li>
-              <a href={RESUME_PDF} download="Lloyd-Dsouza-Resume.pdf">
-                One page, as a PDF
-              </a>
-            </li>
-            <li>
-              <a href={RESUME_FULL_PAGE}>Detailed résumé</a>
-            </li>
-          </ul>
+        <div className="actions">
+          <button type="button" className="button button--primary" onClick={() => void copy(profile.email)}>
+            Copy email address
+          </button>
+          <a className="button" href={profile.github} rel="me noopener">
+            GitHub
+          </a>
+          <a className="button" href={profile.linkedin} rel="me noopener">
+            LinkedIn
+          </a>
+          <span className="contact__status" role="status">
+            {state === 'copied' ? 'Email address copied.' : state === 'failed' ? 'Could not copy. Select the address above.' : ''}
+          </span>
         </div>
-        <div>
-          <h3>Availability</h3>
-          <p>
-            {availability.detail}. {availability.where}. Set by hand, last confirmed {shortDate(availability.asOf)}.
-          </p>
+        <div className="contact__columns">
+          <div id="resume">
+            <h3>Résumé</h3>
+            <ul className="links">
+              <li>
+                <a href={RESUME_PAGE}>One page, on the web</a>
+              </li>
+              <li>
+                <a href={RESUME_PDF} download="Lloyd-Dsouza-Resume.pdf">
+                  One page, as a PDF
+                </a>
+              </li>
+              <li>
+                <a href={RESUME_FULL_PAGE}>Detailed résumé</a>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3>Availability</h3>
+            <p>
+              {availability.detail}. {availability.where}. Set by hand, last confirmed {shortDate(availability.asOf)}.
+            </p>
+          </div>
+          <div>
+            <h3>Colophon</h3>
+            <p>
+              Set in Fraunces, Inter Tight and JetBrains Mono. The prints are cut live by a small canvas engine written for this
+              site; they are pictures, not data. No tracking, no cookies, no third-party requests.{' '}
+              <a href={PORTFOLIO_REPO}>Read the source</a>.
+            </p>
+          </div>
         </div>
-        <div>
-          <h3>Colophon</h3>
-          <p>
-            Set in Fraunces, Inter Tight and JetBrains Mono. The prints are cut live by a small canvas engine written for this
-            site; they are pictures, not data. No tracking, no cookies, no third-party requests.{' '}
-            <a href={PORTFOLIO_REPO}>Read the source</a>.
-          </p>
-        </div>
-      </div>
       </div>
     </section>
   );

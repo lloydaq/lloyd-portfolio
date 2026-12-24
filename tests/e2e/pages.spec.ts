@@ -76,6 +76,41 @@ for (const { name, path } of pages) {
   });
 }
 
+test('Tab reaches everything on every page, always with a visible ring and never under the header', async ({ page, browserName, isMobile }) => {
+  test.skip(browserName !== 'chromium' || isMobile, 'Walked once, in desktop Chromium.');
+  test.slow();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const { path } of pages) {
+    await open(page, path);
+    const stops = await page
+      .locator('a[href], button, summary, input, [tabindex="0"]')
+      .evaluateAll((els) => els.filter((e) => e.checkVisibility() && (e as HTMLElement).tabIndex >= 0).length);
+    const reached = new Set<string>();
+    const wrong: string[] = [];
+    for (let i = 0; i < stops; i++) {
+      await page.keyboard.press('Tab');
+      const { key, ring, seen } = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement;
+        const all = Array.from(document.querySelectorAll('*'));
+        const drawn = (s: CSSStyleDeclaration) => s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2;
+        const r = el.getBoundingClientRect();
+        const header = document.querySelector('.site-header')!;
+        const top = header.contains(el) ? 0 : header.getBoundingClientRect().bottom;
+        return {
+          key: `${all.indexOf(el)} ${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 40)}`,
+          ring: drawn(getComputedStyle(el)) || drawn(getComputedStyle(el, '::after')),
+          seen: r.bottom > top + 8 && r.top < innerHeight - 8,
+        };
+      });
+      reached.add(key);
+      if (!ring) wrong.push(`${key}: no ring`);
+      if (!seen) wrong.push(`${key}: out of sight`);
+    }
+    expect(wrong, path).toEqual([]);
+    expect(reached.size, path).toBe(stops);
+  }
+});
+
 test('no page shows an excluded project', async ({ page }) => {
   for (const { path } of pages) {
     await open(page, path);
@@ -112,6 +147,16 @@ test.describe('responsive layout', () => {
         await open(page, path);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(overflow, path).toBeLessThanOrEqual(0);
+        // The big titles are clipped with their block, so they would leave the sheet without a scrollbar.
+        const cut = await page.$$eval('.straddle__word', (words) =>
+          words.flatMap((word) => {
+            const range = document.createRange();
+            range.selectNodeContents(word);
+            const { left, right } = range.getBoundingClientRect();
+            return left < 0 || right > document.documentElement.clientWidth ? [`${word.textContent} ${left}–${right}`] : [];
+          }),
+        );
+        expect(cut, path).toEqual([]);
         // 44px on touch screens for everything but links inside a sentence; 24px (WCAG 2.5.8) elsewhere.
         const small = await page.$$eval(
           'button, a, summary',

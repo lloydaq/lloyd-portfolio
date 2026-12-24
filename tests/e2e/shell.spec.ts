@@ -152,6 +152,42 @@ test.describe('command palette', () => {
     await expect(page.getByRole('dialog').getByRole('status')).toContainText('Last confirmed');
   });
 
+  test('says each work’s status and caveat as it is picked out', async ({ page }) => {
+    await open(page, '/resume/');
+    await page.keyboard.press('/');
+    const said = page.getByRole('dialog').getByRole('status');
+    for (const [name, caveat] of [
+      ['TND', 'Not deployed'],
+      ['DataSentry', 'Not deployed'],
+      ['FlowCast', 'not live traffic'],
+      ['CampusSignal', 'fictional demo colleges'],
+      ['Scamuraii', 'expired on 6 December 2026'],
+      ['Inkshift', 'v0.1.0 on npm'],
+    ] as const) {
+      await field(page).fill(name);
+      await expect(page.getByRole('option', { name, exact: true })).toHaveAttribute('aria-selected', 'true');
+      await expect(said, name).toContainText(caveat);
+    }
+  });
+
+  test('arrows walk the whole list and wrap, with the picked option always in view', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, '/');
+    await page.keyboard.press('/');
+    await expect(field(page)).toBeFocused();
+    const options = page.getByRole('option');
+    const count = await options.count();
+    const first = await options.first().getAttribute('id');
+    for (let i = 0; i < count; i++) {
+      const picked = page.locator('[role="option"][aria-selected="true"]');
+      await expect(picked).toHaveCount(1);
+      await expect(picked).toBeInViewport({ ratio: 0.9 });
+      await expect(field(page)).toHaveAttribute('aria-activedescendant', (await picked.getAttribute('id'))!);
+      await page.keyboard.press('ArrowDown');
+    }
+    await expect(field(page)).toHaveAttribute('aria-activedescendant', first!);
+  });
+
   test('is accessible, open', async ({ page }) => {
     for (const theme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
@@ -291,7 +327,7 @@ test.describe('page transitions', () => {
     await expect.poll(() => page.evaluate(() => (window as unknown as { __reveal: string }).__reveal)).toBe('transition');
     // Only the work that was opened carried shared names as the page left: its title and plate.
     expect(await page.evaluate(() => sessionStorage.getItem('named-on-swap'))).toBe('2');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('view-transition-name', 'title-datasentry');
+    await expect(page.locator('.case-cover .straddle')).toHaveCSS('view-transition-name', 'title-datasentry');
     // And back: a transition again; once it ends, no work keeps a name.
     await page.getByRole('link', { name: 'Back to the works' }).click();
     await expect(page).toHaveURL(/\/#datasentry$/);

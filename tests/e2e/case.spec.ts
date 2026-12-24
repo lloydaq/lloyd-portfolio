@@ -101,7 +101,7 @@ test('each study ends with the next work, wrapping to the first', async ({ page 
     await expect(page.locator('.next-work .straddle')).toHaveAttribute('data-morph', `title-${to}`);
     await next.click();
     await expect(page).toHaveURL(new RegExp(`/work/${to}/$`));
-    await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('view-transition-name', `title-${to}`);
+    await expect(page.locator('.case-cover .straddle')).toHaveCSS('view-transition-name', `title-${to}`);
   }
 });
 
