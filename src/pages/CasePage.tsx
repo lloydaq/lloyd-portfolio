@@ -24,7 +24,7 @@ export interface CaseMeta {
 /** The cover: the print edge to edge, with the title standing half in its ink. */
 function CaseCover({ meta }: { meta: CaseMeta }) {
   return (
-    <header className="case-cover">
+    <header className="case-cover" data-art={meta.id}>
       {/* The same transition names as this work's print and title on the home page. */}
       <div className="case-cover__print" data-art-surface style={{ viewTransitionName: `art-${meta.id}` }}>
         <Artwork id={meta.id} />
@@ -37,6 +37,9 @@ function CaseCover({ meta }: { meta: CaseMeta }) {
           <ArrowLeft /> Back to the works
         </a>
         <div>
+          <p className="meta">
+            No. {catalogue[meta.id].no} · {catalogue[meta.id].status}
+          </p>
           <p className="title">{meta.subtitle}</p>
           <p className="case-cover__standfirst">{meta.standfirst}</p>
         </div>
@@ -69,7 +72,7 @@ export function CasePage({ meta, children }: { meta: CaseMeta; children: ReactNo
                   </dd>
                 </div>
                 {meta.facts.map(([term, value]) => (
-                  <div key={term}>
+                  <div key={term} id={`fact-${term.toLowerCase()}`}>
                     <dt>{term}</dt>
                     <dd>{value}</dd>
                   </div>

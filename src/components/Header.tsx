@@ -133,6 +133,7 @@ export function Header({ base }: { base: '' | '/' }) {
           title={allStill && !still ? 'Your system already asks for reduced motion' : still ? 'Motion reduced: press to allow it again' : 'Reduce motion'}
         >
           {allStill ? <Still /> : <Waves />}
+          <span className="motion-toggle__word">Motion</span>
         </button>
         <button
           type="button"
@@ -141,8 +142,10 @@ export function Header({ base }: { base: '' | '/' }) {
           aria-label={theme === 'dark' ? 'Switch to day theme' : 'Switch to night theme'}
         >
           <Disc />
+          {/* Both words are in the page's HTML, and the theme picks one, so neither shows wrong. */}
           <span className="theme-toggle__word" aria-hidden="true">
-            {theme === 'dark' ? 'Day' : 'Night'}
+            <span className="by-day">Night</span>
+            <span className="by-night">Day</span>
           </span>
         </button>
       </div>

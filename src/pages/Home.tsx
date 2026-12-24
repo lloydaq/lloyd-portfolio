@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { Artwork, CoverPoster } from '../components/Artwork';
 import { Below } from '../components/Below';
+import { Whole } from '../components/Code';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { ArrowLeft, ArrowRight } from '../components/Icons';
@@ -102,6 +103,10 @@ function Work({ work }: { work: Project }) {
     near.observe(root.current);
     return () => near.disconnect();
   }, []);
+  // The pointer has to come to the plate: one that rests while the page scrolls under it asks
+  // for nothing, and leaves the print alone.
+  const [pointed, setPointed] = useState(false);
+  const came = useRef<{ x: number; y: number } | null>(null);
   const about = catalogue[work.id];
   const isStudy = work.caseStudy.startsWith('/work/');
   // Inkshift's plate is the library itself: press it and the page turns from that point.
@@ -111,7 +116,17 @@ function Work({ work }: { work: Project }) {
   return (
     <article ref={root} className={`work work--${work.id}`} aria-labelledby={`${work.id}-title`}>
       {/* The plate is what a link to the work leads to: on wide screens the article spans its pair. */}
-      <div id={work.id} className="plate">
+      <div
+        id={work.id}
+        className="plate"
+        data-pointed={pointed || undefined}
+        onPointerEnter={(e) => (came.current = { x: e.clientX, y: e.clientY })}
+        onPointerMove={(e) => {
+          const from = came.current;
+          if (!pointed && from && e.pointerType !== 'touch' && Math.hypot(e.clientX - from.x, e.clientY - from.y) > 8) setPointed(true);
+        }}
+        onPointerLeave={() => setPointed(false)}
+      >
         <div className="plate__print" data-art-surface data-morph={`art-${work.id}`} data-morph-href={work.caseStudy}>
           <Artwork id={work.id} />
           {isStudy && (
@@ -147,7 +162,9 @@ function Work({ work }: { work: Project }) {
       </div>
       <div className="work__label" data-art={work.id}>
         <p className="meta">No. {about.no}</p>
-        <p className="work__subtitle title">{work.subtitle ?? work.tagline}</p>
+        <p className="work__subtitle title">
+          <Whole text={work.subtitle ?? work.tagline} match={/(Los Angeles|\S+-\S+)/} as="span" />
+        </p>
         <p className="work__pitch">{work.pitch}</p>
         <dl className="terms">
           <div>
@@ -411,13 +428,13 @@ function Contact() {
 /** Works that hang together: pairs overlap, the others have the wall to themselves. */
 const WALL: readonly (readonly WorkId[])[] = [['tnd', 'datasentry'], ['flowcast'], ['campussignal', 'scamuraii'], ['inkshift']];
 
-/** Where each figure was measured: a section of its case study, or the repository. */
+/** Where each figure comes from: the part of its case study that states it, or the repository. */
 const EVIDENCE: Record<WorkId, string> = {
   tnd: '/work/tnd/#testing',
-  datasentry: '/work/datasentry/#checks',
+  datasentry: '/work/datasentry/#figure-3',
   flowcast: '/work/flowcast/#results',
   campussignal: '/work/campussignal/#testing',
-  scamuraii: '/work/scamuraii/',
+  scamuraii: '/work/scamuraii/#fact-event',
   inkshift: inkshiftRepo,
 };
 
@@ -442,7 +459,7 @@ export function Home() {
           <section id="evidence" className="evidence slab slab--ink" aria-labelledby="evidence-h">
             <div className="section-head">
               <h2 id="evidence-h">The evidence</h2>
-              <p>One checked figure for each work. Follow it to where it was measured.</p>
+              <p>One figure for each work, linked to where it comes from.</p>
             </div>
             <ul className="evidence__list">
               {projects.map((p) => (
@@ -461,7 +478,7 @@ export function Home() {
           <section id="practice" className="practice" aria-labelledby="practice-h">
             <h2 id="practice-h">Practice</h2>
             <ol className="title">
-              <li>Every claim is traceable to code, tests or the repository.</li>
+              <li>Every technical claim is traceable to code, tests or the repository.</li>
               <li>What is implemented and what is planned are always kept apart.</li>
               <li>What is missing is left out and said so, never filled in.</li>
             </ol>

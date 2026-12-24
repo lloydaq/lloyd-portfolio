@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { education } from '../content/resume';
 import { projects } from '../content/showcase';
 import {
   availability,
@@ -29,6 +30,8 @@ interface Command {
   about: string;
   /** Other words that find it: the old terminal's commands, mostly. */
   words?: string;
+  /** What is written about it, for a search that no name or keyword answers. */
+  prose?: string;
   keys?: string;
   /** Only listed once something has been typed. */
   quiet?: boolean;
@@ -48,14 +51,24 @@ const newTab = (url: string, name: string) => () => {
   return `Opening ${name} in a new tab.`;
 };
 
-/** Every word typed must start a word of the command, so "open flow" finds FlowCast. */
-function matches(command: Command, query: string): boolean {
-  const text = `${command.label} ${command.words ?? ''} ${command.group}`.toLowerCase();
-  return query
+/**
+ * Every word typed must start a word of the command, so "open flow" finds FlowCast. A command
+ * found by its name or keywords comes before one found by what is written about it, and the
+ * groups stay whole, so the arrow keys follow what the eye sees.
+ */
+function find(commands: Command[], query: string): Command[] {
+  const typed = query
     .toLowerCase()
     .split(/\s+/)
     .filter(Boolean)
-    .every((w) => new RegExp(`(^|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(text));
+    .map((w) => new RegExp(`(^|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+  const holds = (text: string) => typed.every((w) => w.test(text.toLowerCase()));
+  const named = commands.filter((c) => holds(`${c.label} ${c.words ?? ''} ${c.group}`));
+  const groups = [...new Set([...named, ...commands].map((c) => c.group))];
+  return groups.flatMap((g) => [
+    ...named.filter((c) => c.group === g),
+    ...commands.filter((c) => c.group === g && !named.includes(c) && holds(`${c.label} ${c.words ?? ''} ${c.group} ${c.prose ?? ''}`)),
+  ]);
 }
 
 /**
@@ -86,7 +99,7 @@ export function Palette({ initial = '', onClose }: { initial?: string; onClose: 
         group: 'Go to',
         label: s.label,
         about: `The ${s.label.toLowerCase()} section of the home page.`,
-        words: { projects: 'projects ls list work', about: 'journey timeline history', engineering: 'skills stack', contact: 'hire' }[s.id],
+        words: { projects: 'projects ls list work', about: 'journey timeline history', engineering: 'skills stack', contact: 'hire availability' }[s.id],
         keys: `g ${s.key}`,
         to: s.id,
         run: () => goTo(s.id),
@@ -98,10 +111,11 @@ export function Palette({ initial = '', onClose }: { initial?: string; onClose: 
         about: `${p.tagline}. ${catalogue[p.id].status}. ${catalogue[p.id].caveat}`,
         art: p.id,
         words: `open cat project case study ${p.subtitle ?? ''} ${p.tech.join(' ')}`,
+        prose: `${p.tagline} ${p.pitch} ${p.approach}`,
         to: p.caseStudy.startsWith('/work/') ? undefined : p.id,
         run: p.caseStudy.startsWith('/work/') ? follow(p.caseStudy) : () => goTo(p.id),
       })),
-      { id: 'resume', group: 'Résumé', label: 'Read the résumé', words: 'resume cv', about: 'One page.', keys: 'g r', run: follow(RESUME_PAGE) },
+      { id: 'resume', group: 'Résumé', label: 'Read the résumé', words: 'resume cv education cgpa mite', prose: education.map((e) => `${e.title} ${e.school}`).join(' '), about: 'One page.', keys: 'g r', run: follow(RESUME_PAGE) },
       { id: 'resume-pdf', group: 'Résumé', label: 'Résumé as a PDF', words: 'resume cv download', about: 'One A4 page.', run: follow(RESUME_PDF) },
       { id: 'resume-full', group: 'Résumé', label: 'Detailed résumé', words: 'resume cv full', about: 'Every project in full.', run: follow(RESUME_FULL_PAGE) },
       {
@@ -160,6 +174,7 @@ export function Palette({ initial = '', onClose }: { initial?: string; onClose: 
         group: 'Ask',
         label: 'About Lloyd',
         words: 'whoami who help',
+        prose: `${availability.detail} ${availability.where}`,
         quiet: true,
         about: 'Who he is, in short.',
         run: () => `${profile.name}, ${profile.role} at MITE. ${availability.detail}. ${availability.where}. Last confirmed ${shortDate(availability.asOf)}.`,
@@ -190,7 +205,7 @@ export function Palette({ initial = '', onClose }: { initial?: string; onClose: 
   }, [theme, still, keysOff]);
 
   const shown = useMemo(
-    () => commands.filter((c) => (query.trim() ? matches(c, query) : !c.quiet)),
+    () => (query.trim() ? find(commands, query) : commands.filter((c) => !c.quiet)),
     [commands, query],
   );
   const active = shown[Math.min(at, shown.length - 1)];

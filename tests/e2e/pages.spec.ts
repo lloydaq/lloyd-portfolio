@@ -128,6 +128,42 @@ test('Tab reaches everything on every page, always with a visible ring and never
   }
 });
 
+test('letters cut out of ink are never cut off by their own box', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Measured once: the letters are the same everywhere.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const { path } of pages) {
+    await open(page, path);
+    const cut = await page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLElement>('body *'))
+        .filter((el) => getComputedStyle(el).backgroundClip === 'text' && el.childElementCount === 0)
+        .flatMap((el) => {
+          const face = getComputedStyle(el), text = el.textContent!, last = text.slice(-1);
+          const ctx = document.createElement('canvas').getContext('2d')!;
+          ctx.font = `${face.fontWeight} ${face.fontSize} ${face.fontFamily}`;
+          // An empty box at the end of the line sits on the baseline, just after the last letter.
+          const mark = document.createElement('span');
+          mark.style.cssText = 'display: inline-block; width: 0; height: 0';
+          el.append(mark);
+          const end = mark.getBoundingClientRect(), box = el.getBoundingClientRect();
+          mark.remove();
+          const letter = ctx.measureText(last), under = end.bottom + ctx.measureText(text).actualBoundingBoxDescent - box.bottom;
+          const past = end.left - parseFloat(face.letterSpacing || '0') - letter.width + letter.actualBoundingBoxRight - box.right;
+          return under > 1 || past > 1 ? [`${text}: ${under.toFixed(1)}px below, ${past.toFixed(1)}px past the end`] : [];
+        }),
+    );
+    expect(cut, path).toEqual([]);
+  }
+});
+
+test('the header names the right theme before the script is in', async ({ page }) => {
+  await page.route('**/assets/*.js', (route) => route.abort());
+  for (const [colorScheme, word] of [['light', 'Night'], ['dark', 'Day']] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/');
+    await expect(page.locator('.theme-toggle')).toHaveText(word, { useInnerText: true });
+  }
+});
+
 test('no page shows an excluded project', async ({ page }) => {
   for (const { path } of pages) {
     await open(page, path);

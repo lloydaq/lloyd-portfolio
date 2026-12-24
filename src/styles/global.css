@@ -285,6 +285,7 @@ code {
 .terms dd {
   font-size: var(--small);
   line-height: 1.45;
+  text-wrap: pretty;
 }
 
 .terms b {
@@ -330,19 +331,27 @@ code {
 }
 
 /* Widths of the titles in ems of the black, so each can be set to fill a measure. */
-.straddle[data-art='tnd'] { --ems: 2.03; }
-.straddle[data-art='datasentry'] { --ems: 4.72; }
-.straddle[data-art='flowcast'] { --ems: 3.8; }
-.straddle[data-art='campussignal'] { --ems: 5.95; }
-.straddle[data-art='scamuraii'] { --ems: 4.42; }
-.straddle[data-art='inkshift'] { --ems: 3.22; }
+[data-art='tnd'] { --ems: 2.03; }
+[data-art='datasentry'] { --ems: 4.72; }
+[data-art='flowcast'] { --ems: 3.8; }
+[data-art='campussignal'] { --ems: 5.95; }
+[data-art='scamuraii'] { --ems: 4.42; }
+[data-art='inkshift'] { --ems: 3.22; }
 
 /* At this weight and tracking the dots of a double i run together. */
 .straddle[data-art='scamuraii'] .straddle__word {
   letter-spacing: -0.003em;
 }
 
-/* Its p and g reach lower than any other title's: more room under them, the same line of ink. */
+/* A y, and more so a p and a g, reach lower than the other titles: more room, the same line of ink. */
+.straddle[data-art='datasentry'] {
+  --at: 52.87%;
+}
+
+.straddle[data-art='datasentry'] .straddle__word {
+  padding-bottom: 0.12em;
+}
+
 .straddle[data-art='campussignal'] {
   --at: 51.24%;
 }
@@ -468,15 +477,13 @@ code {
 @media (hover: hover) {
   .site-nav a:hover,
   .theme-toggle:hover .theme-toggle__word,
+  .motion-toggle:hover .motion-toggle__word,
   .tool--palette:hover span {
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 0.35em;
   }
 
-  .motion-toggle:hover {
-    color: var(--accent-text);
-  }
 
   .site-header__name:hover {
     font-variation-settings: 'SOFT' 100;
@@ -485,6 +492,12 @@ code {
 
 .motion-toggle[aria-pressed='true'] {
   color: var(--accent-text);
+}
+
+
+:root[data-theme='dark'] .by-day,
+:root:not([data-theme='dark']) .by-night {
+  display: none;
 }
 
 .theme-toggle {
@@ -510,6 +523,12 @@ kbd {
 
 .tool__narrow {
   display: none;
+}
+
+@media (max-width: 79.99rem) {
+  .motion-toggle__word {
+    display: none;
+  }
 }
 
 @media (max-width: 63.99rem) {
@@ -628,7 +647,6 @@ kbd {
   inset: 0;
   width: 100%;
   height: 100%;
-  transition: opacity 400ms;
 }
 
 .art canvas,
@@ -673,14 +691,14 @@ kbd {
 
 .site-footer ul {
   display: flex;
-  gap: 1.5rem;
+  margin-inline: -0.75rem;
 }
 
 .site-footer li a {
   display: flex;
   align-items: center;
-  min-width: 2.75rem;
   min-height: 2.75rem;
+  padding-inline: 0.75rem;
 }
 
 @media (hover: none) {

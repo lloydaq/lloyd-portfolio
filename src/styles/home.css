@@ -51,6 +51,9 @@
   background-clip: text;
   color: transparent;
   font-size: var(--b);
+  /* The last letter's tail leans out of the line; the ink is clipped to the box, so the box follows. */
+  padding-right: 0.08em;
+  margin-right: -0.08em;
 }
 
 .cover__poster {
@@ -247,26 +250,31 @@
 }
 
 @media (hover: hover) {
-  /* The pointer reveals the screenshot by itself; the button is for touch. */
+  /* The pointer reveals the screenshot by itself (data-pointed); the button is for touch. */
   .plate__peek {
     display: none;
   }
 
-  .plate:hover .plate__shot {
-    clip-path: inset(0);
-  }
-
-  .plate:hover .straddle {
-    --fill: 1;
-  }
 }
 
+.plate[data-pointed] .plate__shot,
 .plate:has(:focus-visible) .plate__shot {
   clip-path: inset(0);
 }
 
+/* A pointer on its way somewhere else is gone before this starts. */
+.plate[data-pointed] .plate__shot {
+  transition-delay: 120ms;
+}
+
+.plate[data-pointed] .straddle,
 .plate:has(:focus-visible) .straddle {
   --fill: 1;
+}
+
+/* The ring goes all the way round, over the plate next to it. */
+.work:has(.plate :focus-visible) {
+  z-index: 2;
 }
 
 .work__label {
@@ -422,6 +430,13 @@
     grid-area: 1 / 17 / 2 / 26;
     align-self: end;
     padding: clamp(5rem, 9vw, 11rem) 0 2.5rem;
+  }
+
+  /* Where one proof lies on another, its own paper shows round the ink. */
+  .work--datasentry .plate,
+  .work--campussignal .plate {
+    background: var(--ground);
+    box-shadow: 0 0 0 6px var(--ground);
   }
 
   .work--datasentry .plate { grid-area: 2 / 13 / 4 / 27; }
@@ -786,7 +801,7 @@
   --paper: #f3eee4;
   display: block;
   width: fit-content;
-  padding-block: 0.12em;
+  padding: 0.12em 0.03em 0.12em 0;
   background: linear-gradient(var(--ink) var(--line), var(--paper) 0);
   background-clip: text;
   color: transparent;
@@ -805,6 +820,13 @@
 
   .contact__email a span {
     display: block;
+  }
+}
+
+/* On a phone the two other ways to reach him share the row under the first. */
+@media (max-width: 47.99rem) {
+  .contact .button--primary {
+    flex: 1 0 100%;
   }
 }
 

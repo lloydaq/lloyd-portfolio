@@ -92,6 +92,23 @@ test.describe('the works', () => {
     await expect(shot.locator('img')).toHaveAttribute('src', '/tnd/tnd-results-light.png');
   });
 
+  test('show it to a pointer that comes to them, not to one the page scrolls under', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Touch screens have a button, tested below.');
+    await open(page, '/');
+    const plate = page.locator('#tnd');
+    const top = await plate.evaluate((el) => el.getBoundingClientRect().top);
+    await page.mouse.move(300, 400);
+    await page.mouse.wheel(0, top - 100);
+    await expect.poll(() => plate.evaluate((el) => el.matches(':hover'))).toBe(true);
+    // Longer than the wipe takes to start and finish.
+    await page.waitForTimeout(700);
+    await expect(plate.locator('.plate__shot')).toHaveCSS('clip-path', /^inset\(0px 0px 100%( 0px)?\)$/);
+    await page.mouse.move(330, 420, { steps: 4 });
+    await expect(plate.locator('.plate__shot')).toHaveCSS('clip-path', 'inset(0px)');
+    await page.mouse.move(5, 5);
+    await expect(plate.locator('.plate__shot')).toHaveCSS('clip-path', /^inset\(0px 0px 100%( 0px)?\)$/);
+  });
+
   test('show it with a button where there is no hover, and only then download it', async ({ browser, browserName }) => {
     test.skip(browserName !== 'chromium', 'Touch emulation, checked in Chromium.');
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
@@ -146,14 +163,22 @@ test.describe('the works', () => {
   });
 });
 
-test('each figure leads to the place it was measured', async ({ page }) => {
+test('each figure leads to the place that states it', async ({ page }) => {
   await open(page, '/');
   const links = await page.locator('.evidence__list a').evaluateAll((els) => els.map((e) => e.getAttribute('href')!));
   expect(links).toHaveLength(6);
-  for (const href of links.filter((h) => h.startsWith('/'))) {
-    await open(page, href);
-    const id = href.split('#')[1];
-    if (id) await expect(page.locator(`#${id}`)).toBeInViewport();
+  const stated: Record<string, RegExp> = {
+    '/work/tnd/': /\b159\b/,
+    '/work/datasentry/': /\b20 of 180\b/,
+    '/work/flowcast/': /\b2\.64\b/,
+    '/work/campussignal/': /\b1,410\b/,
+    '/work/scamuraii/': /\btop 10\b/,
+  };
+  for (const [path, figure] of Object.entries(stated)) {
+    const id = links.find((href) => href.startsWith(path))!.split('#')[1]!;
+    await open(page, `${path}#${id}`);
+    await expect(page.locator(`#${id}`)).toBeInViewport();
+    await expect(page.locator(`#${id}`)).toContainText(figure);
   }
 });
 

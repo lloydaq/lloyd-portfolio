@@ -188,7 +188,7 @@ Canvas 2D, no dependencies, no WebGL: every piece holds its frame rate without i
 | DataSentry | A grid of discs, each cut differently, on two sheets. Three pairs are identical, and ringed. | Rows copied from training into the holdout |
 | FlowCast | An interchange from the air, traffic bunching and stretching. | Traffic, forecast |
 | CampusSignal | A floor plan. Every room moves in its own way and nobody crosses a wall. | Colleges that cannot see each other |
-| Scamuraii | A voice inside a shield breaks at one point and runs steady from there. | The call that stops at the first slip |
+| Scamuraii | A voice inside a shield breaks at one point and runs steady from there. | The call that stops at a serious slip |
 | Inkshift | A bleed that turns the field it covers to its negative. | The theme switch itself |
 
 ## Motion
@@ -200,7 +200,8 @@ the prints run longer.
   `--rise` brings the ink up through its title (`animation-timeline: view()`, simply in place
   where that is missing); on hover or focus `--fill` floods the letters. Paint only, no layout.
 - **Swell.** Links set in Fraunces Black go from `SOFT` 0 to 100.
-- **Wipe.** Hover or focus on a plate wipes in the real screenshot; touch gets a button.
+- **Wipe.** A pointer that comes to a plate, or keyboard focus, wipes in the real screenshot;
+  touch gets a button. A pointer that only rests while the page scrolls under it changes nothing.
 - No scroll hijacking and no pinning. With reduced motion, from the system or the site's switch
   (`m`), motion is removed, not shortened.
 
@@ -213,7 +214,8 @@ the case study's cover.
 
 - **Straddle**: a title half in a block, half on paper. `font-size` sets everything else. The
   text is one element with a two-stop gradient clipped to it; in forced colours it is plain text.
-- **Plate**: a print, its block and its title, linked to the case study.
+- **Plate**: a print, its block and its title, linked to the case study. Where one lies on
+  another, a margin of its own paper keeps the two blocks of ink apart.
 - **Wall label**: thin rule in the work's colour, number, subtitle, pitch, then terms (Made,
   Medium, Proof, Status) in small caps. Status always carries the project's caveat.
 - **Buttons**: square, 48px tall, solid ink or a 2px ink outline. Text links are underlined at
@@ -222,7 +224,8 @@ the case study's cover.
   own content and the old terminal's commands. A block of ink rolled down from the top edge, the
   query in wood type. Before anything is typed it reads as a contents page; after, as one list.
   The active option is a bar of paper, and its description carries the work's caveat. On phones
-  it is also the menu. It can turn the single-key shortcuts off.
+  it is also the menu. Names and keywords are found before anything written about a work. It can
+  turn the single-key shortcuts off.
 - **Theme control**: a disc, half ink and half paper, that turns over, and the name of the theme
   it leads to.
 - **Focus**: 3px accent outline, 3px offset. Prints, which are pictures, get a two-tone ring
@@ -237,6 +240,6 @@ mobile at least 95 in every category; LCP 2.0s, CLS 0.05, INP 200ms.
 What keeps the first paint fast: each page's header and first screen are in its HTML
 (`scripts/prerender.mjs`), and on a cold arrival the script starts only after they have
 painted. The app then takes that markup over as it stands and adds the rest under it
-(`Below.tsx`), so the name is painted once and not again by the script. Every link works before it, and a button pressed early does its work once the script
-is there. On a move between pages the script blocks rendering instead, so the view transition's
-picture is of the finished page.
+(`Below.tsx`), so the name is painted once and not again by the script. Every link works before
+it, and a button pressed early does its work once the script is there. On a move between pages
+the script blocks rendering instead, so the view transition's picture is of the finished page.

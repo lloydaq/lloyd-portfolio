@@ -1,18 +1,18 @@
 /* ---------- Cover ---------- */
 
-/* The print takes what the title and the line under it leave of the first screen. */
-.case-cover .straddle,
+/* The print takes what the title and the first lines under it leave of the first screen. */
+.case-cover,
 .next-work .straddle {
-  --size: min(calc((100vw - 2 * var(--gutter)) / var(--ems)), 20.5vw);
+  --size: min(calc((100vw - 2 * var(--gutter)) / var(--ems)), 20.5vw, 30svh);
 }
 
 .case-cover__print {
   position: relative;
-  height: clamp(16rem, 100svh - var(--header) - 25vw - 5.5rem, 46rem);
+  height: clamp(12rem, 100svh - var(--header) - 1.22 * var(--size) - 13rem, 46rem);
 }
 
 @media (max-width: 47.99rem) {
-  .case-cover .straddle,
+  .case-cover,
   .next-work .straddle {
     --size: min(calc((100vw - 2 * var(--gutter)) / var(--ems)), 38vw);
   }
@@ -556,7 +556,8 @@
 
 /* ---------- Figures ---------- */
 
-.case__section > .case__shot {
+.case__section > .case__shot,
+.case__section > .pipeline {
   margin-top: 3rem;
 }
 

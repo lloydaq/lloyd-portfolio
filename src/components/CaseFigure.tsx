@@ -5,7 +5,7 @@ import { FullSizeLink, ThemedShot } from './ThemedShot';
 export function CaseFigure({ n, shot }: { n: number; shot: Screenshot | undefined }) {
   if (!shot) return null;
   return (
-    <figure className="figure case__shot">
+    <figure id={`figure-${n}`} className="figure case__shot">
       <div className="figure__frame">
         <ThemedShot shot={shot} sizes="(min-width: 64rem) 70vw, 97vw" />
       </div>
