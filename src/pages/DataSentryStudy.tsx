@@ -1,4 +1,5 @@
 import { CaseFigure } from '../components/CaseFigure';
+import { Whole } from '../components/Code';
 import {
   dataSentry,
   decisions,
@@ -55,19 +56,6 @@ const operatingLimits = [
 
 const headerNames = /(Content-Security-Policy|nosniff|X-Frame-Options: DENY)/;
 const phaseNumbers = /(\(phases? [\d–]+\))/;
-
-/** Keeps the parts of a text that match in one piece, so no line ends inside a header name. */
-function Whole({ text, match, as: Tag }: { text: string; match: RegExp; as: 'code' | 'span' }) {
-  return text.split(match).map((part, i) =>
-    i % 2 === 1 ? (
-      <Tag key={i} className="nowrap">
-        {part}
-      </Tag>
-    ) : (
-      part
-    ),
-  );
-}
 
 export function DataSentryStudy() {
   const [overview, findings, mlChecks] = screenshots;

@@ -342,6 +342,15 @@ code {
   letter-spacing: -0.003em;
 }
 
+/* Its p and g reach lower than any other title's: more room under them, the same line of ink. */
+.straddle[data-art='campussignal'] {
+  --at: 51.24%;
+}
+
+.straddle[data-art='campussignal'] .straddle__word {
+  padding-bottom: 0.16em;
+}
+
 /* Selected letters need a colour of their own. */
 .straddle__word::selection {
   color: #f3eee4;

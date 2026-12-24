@@ -272,6 +272,7 @@
   padding: 0.7rem 1.5rem 0.7rem 0;
   border-bottom: 1px solid var(--hairline);
   text-align: left;
+  text-wrap: pretty;
   vertical-align: top;
 }
 
@@ -342,6 +343,11 @@
 @media (max-width: 47.99rem) {
   .case__tables {
     grid-template-columns: 1fr;
+  }
+
+  /* A table of figures stays a table: they are there to be compared down a column. */
+  .spec-table--figures :is(th, td) {
+    padding-right: 0.5rem;
   }
 
   /* Each row becomes a labelled block. */
