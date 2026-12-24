@@ -34,10 +34,11 @@ export type ProjectId = 'tnd' | 'datasentry' | 'flowcast' | 'campussignal' | 'sc
  * these five and Inkshift, which has no case study (owner, 2026-12-11; Scamuraii added back
  * the same day). See PRODUCT.md. Kept here (not imported from each project's
  * content file) so a case study can link to the next one without bundling its content.
- * Taglines must match the content files; content.test.ts checks that.
+ * Taglines must match the content files; content.test.ts checks that. `title` is what a work's
+ * own page is headed with, where that is not its full name.
  */
-export const projectOrder: readonly { id: ProjectId; name: string; tagline: string; path: string }[] = [
-  { id: 'tnd', name: 'Trustworthy News Detector', tagline: 'Checks the claims in a news article against evidence it retrieves', path: caseStudyPath },
+export const projectOrder: readonly { id: ProjectId; name: string; title?: string; tagline: string; path: string }[] = [
+  { id: 'tnd', name: 'Trustworthy News Detector', title: 'TND', tagline: 'Checks the claims in a news article against evidence it retrieves', path: caseStudyPath },
   { id: 'datasentry', name: 'DataSentry', tagline: 'Dataset diagnostics for machine learning', path: dataSentryPath },
   { id: 'flowcast', name: 'FlowCast', tagline: 'Traffic speed forecasting for Los Angeles highways', path: flowCastPath },
   { id: 'campussignal', name: 'CampusSignal', tagline: 'One platform for many colleges', path: campusSignalPath },

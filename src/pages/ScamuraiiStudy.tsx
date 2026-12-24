@@ -1,4 +1,6 @@
-import { FullSizeLink, SIZES_GALLERY_LEAD, SIZES_GALLERY_TILE, ThemedShot } from '../components/ThemedShot';
+import { Fragment } from 'react';
+import { CaseFigure } from '../components/CaseFigure';
+import { Whole } from '../components/Code';
 import { decisions, flow, limitations, safetyPoints, scamuraii, screenshots } from '../content/scamuraii';
 import { scamuraiiRepo } from '../content/site';
 import { CasePage, type CaseMeta } from './CasePage';
@@ -10,7 +12,7 @@ export const meta: CaseMeta = {
   standfirst: scamuraii.summary,
   facts: [
     ['Team', 'Two people, with Om Patkar (team Monolith); I took the voice experience and the product'],
-    ['Event', 'ForgeX 2026 hackathon by Pace Wisdom, 5–6 December 2026 · placed in the top 10'],
+    ['Event', 'ForgeX 2026 hackathon by Pace Wisdom, 5–6 December 2026 · placed in the top 10 of 25 shortlisted teams of two'],
     ['Stack', scamuraii.stack],
     ['Hosted', 'Deployed on Vercel'],
   ],
@@ -36,7 +38,13 @@ const callPaths = [
   ['Scoring', 'Score, hang-up time, weak-spot tactic and belt (White, Orange, Green, Black) from passed drills weighted by level', 'lib/stats.ts'],
 ] as const;
 
+/** The disclaimer's two halves: what keeps a call safe, and what is offline and why. */
+const [safeByDesign, offline] = scamuraii.disclaimer.split(/ (?=The event’s AI key)/);
+
+const codeNames = /(lib\/[\w-]+\.ts|TOOL_SECRET)/;
+
 export function ScamuraiiStudy() {
+  const [home, call, coaching] = screenshots;
 
   return (
     <CasePage meta={meta}>
@@ -51,7 +59,8 @@ export function ScamuraiiStudy() {
           </p>
           <p>
             Scamuraii is a fire drill for that moment: a realistic practice call in the parent’s own
-            language, agreed to in advance, that stops and coaches them the moment they start to give in.
+            language, <a href="#safety">agreed to in advance</a>, that stops and coaches them the moment
+            they start to give in.
           </p>
         </div>
         {scamuraii.video && (
@@ -69,7 +78,8 @@ export function ScamuraiiStudy() {
             <figcaption>The one-minute Scamuraii film.</figcaption>
           </figure>
         )}
-        <p className="callout">{scamuraii.disclaimer}</p>
+        <p className="callout">{safeByDesign}</p>
+        <CaseFigure n={1} shot={home} />
       </section>
 
       <section id="drill" className="case__section" aria-labelledby="drill-h">
@@ -86,25 +96,14 @@ export function ScamuraiiStudy() {
             {flow.map(([step, does]) => (
               <tr key={step}>
                 <th scope="row">{step}</th>
-                <td data-label="What happens">{does}</td>
+                <td>{does}</td>
               </tr>
             ))}
           </tbody>
         </table>
-
-        <div className="case__gallery">
-          {screenshots.map((shot, i) => (
-            <figure key={shot.light} className={`figure${i === 0 ? ' case__gallery-lead' : ''}`}>
-              <div className="figure__frame">
-                <ThemedShot shot={shot} sizes={i === 0 ? SIZES_GALLERY_LEAD : SIZES_GALLERY_TILE} />
-              </div>
-              <figcaption>
-                <b>Figure {i + 1}.</b> {shot.caption}
-                <FullSizeLink shot={shot} />
-              </figcaption>
-            </figure>
-          ))}
-        </div>
+        {offline && <p className="callout">{offline}</p>}
+        <CaseFigure n={2} shot={call} />
+        <CaseFigure n={3} shot={coaching} />
       </section>
 
       <section id="architecture" className="case__section" aria-labelledby="architecture-h">
@@ -126,12 +125,17 @@ export function ScamuraiiStudy() {
             </tr>
           </thead>
           <tbody>
-            {callPaths.map(([part, does, file]) => (
+            {callPaths.map(([part, does, files]) => (
               <tr key={part}>
                 <th scope="row">{part}</th>
                 <td data-label="What it does">{does}</td>
                 <td data-label="Where">
-                  <code className="file">{file}</code>
+                  {files.split(', ').map((file, i) => (
+                    <Fragment key={file}>
+                      {i > 0 && ', '}
+                      <code className="nowrap">{file}</code>
+                    </Fragment>
+                  ))}
                 </td>
               </tr>
             ))}
@@ -150,7 +154,7 @@ export function ScamuraiiStudy() {
 
       <section id="decisions" className="case__section" aria-labelledby="decisions-h">
         <h2 id="decisions-h">Key engineering decisions</h2>
-        <table className="spec-table spec-table--stack">
+        <table className="spec-table spec-table--stack" aria-labelledby="decisions-h">
           <thead>
             <tr>
               <th scope="col">Decision</th>
@@ -162,7 +166,9 @@ export function ScamuraiiStudy() {
             {decisions.map((d) => (
               <tr key={d.title}>
                 <th scope="row">{d.title}</th>
-                <td data-label="Why">{d.why}</td>
+                <td data-label="Why">
+                  <Whole text={d.why} match={codeNames} as="code" />
+                </td>
                 <td data-label="What it costs" className="muted">
                   {d.cost}
                 </td>
@@ -177,7 +183,7 @@ export function ScamuraiiStudy() {
         <div className="prose">
           <p>
             A two-day hackathon build, so there is no automated test suite. What was checked, and how, is
-            recorded in the project’s phases.md:
+            recorded in the project’s <code>phases.md</code>:
           </p>
         </div>
         <ul className="limit-list">

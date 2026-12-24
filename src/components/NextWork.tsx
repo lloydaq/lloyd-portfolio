@@ -13,11 +13,12 @@ export function NextWork({ current }: { current: ProjectId }) {
           <Artwork id={next.id} />
         </div>
         <Straddle art={next.id} morph={`title-${next.id}`} morphHref={next.path}>
-          <span className="straddle__word">{next.name}</span>
+          <span className="straddle__word">{next.title ?? next.name}</span>
         </Straddle>
         <div className="next-work__foot">
           <span className="meta">Next, No. {catalogue[next.id].no}</span>
           <span className="title">
+            {next.title && `${next.name}. `}
             {next.tagline} <ArrowRight />
           </span>
         </div>
