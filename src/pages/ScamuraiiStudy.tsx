@@ -59,8 +59,8 @@ export function ScamuraiiStudy() {
           </p>
           <p>
             Scamuraii is a fire drill for that moment: a realistic practice call in the parent’s own
-            language, <a href="#safety">agreed to in advance</a>, that stops and coaches them the moment
-            they start to give in.
+            language, <a href="#safety">agreed to in advance</a>, that stops at a serious slip and
+            coaches them through the safe reply.
           </p>
         </div>
         {scamuraii.video && (

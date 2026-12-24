@@ -3,7 +3,7 @@ import { Below } from '../components/Below';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { ArrowLeft, Download } from '../components/Icons';
-import { CertificationList, EducationList, EntryList, EntryTitle, Points } from '../components/ResumeParts';
+import { CertificationList, EducationList, EntryList, EntryTitle, Facts, Points } from '../components/ResumeParts';
 import {
   certifications,
   education,
@@ -23,25 +23,6 @@ import {
 import { availability, profile, RESUME_FULL_PAGE, RESUME_FULL_PDF, RESUME_PAGE, RESUME_PDF, shortDate } from '../content/site';
 
 const strip = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
-
-/** Turns the bare addresses in a project's status line into links, keeping the visible text. */
-function linkify(text: string) {
-  return text
-    .split(/((?:github\.com|lloydaq\.github\.io|npmjs\.com)\/\S+|(?:scamuraii|lloyd-portfolio-sand)\.vercel\.app)/)
-    .map((part, i) =>
-      i % 2 ? (
-        <a key={part} href={`https://${part}`}>
-          {part}
-        </a>
-      ) : part === ' · ' ? (
-        <span key={i} className="cv-item__between">
-          {part}
-        </span>
-      ) : (
-        part
-      ),
-    );
-}
 
 type Variant = 'short' | 'full';
 
@@ -85,7 +66,7 @@ function ResumeHead({ variant, children }: { variant: Variant; children: ReactNo
           <div className="cv-sheet__intro">
             <p className="cv-sheet__headline">{resume.headline}</p>
             <p className="cv-sheet__open">
-              {availability.detail} · {availability.where}{' '}
+              <Facts text={`${availability.detail} · ${availability.where}`} />{' '}
               <span className="nowrap">(Last confirmed {shortDate(availability.asOf)})</span>
             </p>
           </div>
@@ -119,7 +100,7 @@ function Project({ name, links, points, children }: { name: string; links: strin
   return (
     <li className="cv-item cv-item--work">
       <div className="cv-item__head">
-        <EntryTitle title={name}>{linkify(links)}</EntryTitle>
+        <EntryTitle title={name} context={links} />
         {children}
       </div>
       <Points items={points} />
@@ -155,7 +136,9 @@ export function ResumePage({ variant = 'short' }: { variant?: Variant }) {
               {full
                 ? fullProjects.map((p) => (
                     <Project key={p.id} name={p.name} links={p.links} points={p.points}>
-                      <p className="cv-item__meta">{p.context}</p>
+                      <p className="cv-item__meta">
+                        <Facts text={p.context} />
+                      </p>
                       <p className="cv-item__meta">
                         <strong>Stack:</strong> {p.stack}
                       </p>
@@ -163,7 +146,9 @@ export function ResumePage({ variant = 'short' }: { variant?: Variant }) {
                   ))
                 : resumeProjects.map((p) => (
                     <Project key={p.id} name={p.name} links={p.status} points={p.points}>
-                      <p className="cv-item__meta">{p.stack}</p>
+                      <p className="cv-item__meta">
+                        <Facts text={p.stack} />
+                      </p>
                     </Project>
                   ))}
             </ul>

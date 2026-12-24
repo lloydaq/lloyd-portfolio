@@ -178,12 +178,16 @@
     font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.625rem);
   }
 
-  /* The title goes in one column and its context in the next, so the dot between them goes. */
   .cv-item > .cv-item__title {
     display: contents;
   }
 
-  .cv-item__dot {
+  /* One fact to a line, so no dot is needed between them. */
+  .cv-fact {
+    display: block;
+  }
+
+  .cv-dot {
     display: none;
   }
 
@@ -373,15 +377,6 @@
 
   .cv-item--work .cv-points {
     margin-top: 0.75rem;
-  }
-
-  /* Two addresses rarely share a line here, so no dot is left hanging at the end of one. */
-  .cv-item__between {
-    display: none;
-  }
-
-  .cv-item a:has(+ .cv-item__between) {
-    margin-right: 1.25rem;
   }
 
   .cv-skills li,

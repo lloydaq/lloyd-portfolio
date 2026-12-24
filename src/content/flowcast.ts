@@ -16,7 +16,7 @@ export const flowCast = {
   stack:
     'Python, pandas, NumPy, LightGBM, PyTorch (DCRNN), FastAPI, Pydantic; React 19, TypeScript, Vite, TanStack Query, Leaflet',
   disclaimer:
-    'The data is historical: the replay is March to June 2012, and nothing in the app is live or simulated. Each learned model was trained once, so the reported intervals cover day-to-day variation, not training randomness.',
+    'The data is historical, from March to June 2012, and the dashboard replays its last weeks, 4 to 27 June. Nothing in the app is live or simulated. Each learned model was trained once, so the reported intervals cover day-to-day variation, not training randomness.',
 } as const;
 
 export const features = [

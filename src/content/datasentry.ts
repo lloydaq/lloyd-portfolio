@@ -167,6 +167,6 @@ export const screenshots: Screenshot[] = [
     height: 900,
     alt: 'DataSentry ML checks: label review reporting out-of-fold accuracy 83.9%, balanced accuracy 74.2% and a 75.2% majority baseline with Cleanlab results, a train/test overlap check finding 20 of 180 holdout rows copied from training, and the Split Doctor panel.',
     caption:
-      'Opt-in checks. Label review reports its own accuracy beside the baseline; the overlap check finds the 20 holdout rows copied from training; Split Doctor advises how to split.',
+      'Opt-in checks. Label review reports its own accuracy beside the baseline; the overlap check finds the 20 of 180 holdout rows copied from training; Split Doctor advises how to split.',
   },
 ];
