@@ -14,7 +14,7 @@ export function random(seed: number): () => number {
 }
 
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-export const clamp = (x: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x));
+const clamp = (x: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x));
 
 /** 0 before `from`, 1 after `to`, eased between. */
 export function smooth(from: number, to: number, x: number): number {
