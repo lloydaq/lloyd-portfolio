@@ -236,6 +236,7 @@ mobile at least 95 in every category; LCP 2.0s, CLS 0.05, INP 200ms.
 
 What keeps the first paint fast: each page's header and first screen are in its HTML
 (`scripts/prerender.mjs`), and on a cold arrival the script starts only after they have
-painted. Every link works before it, and a button pressed early does its work once the script
+painted. The app then takes that markup over as it stands and adds the rest under it
+(`Below.tsx`), so the name is painted once and not again by the script. Every link works before it, and a button pressed early does its work once the script
 is there. On a move between pages the script blocks rendering instead, so the view transition's
 picture is of the finished page.

@@ -27,6 +27,23 @@ for (const { name, path } of pages) {
       expect(errors).toEqual([]);
     });
 
+    test('the app keeps the first screen that has already painted', async ({ page }) => {
+      // Replacing it would paint the largest words twice, the second time only once the script is in.
+      await page.addInitScript(() =>
+        addEventListener('DOMContentLoaded', () => {
+          (window as unknown as { __first: Element[] }).__first = Array.from(document.querySelectorAll('h1, main p, header a'));
+        }),
+      );
+      await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+      await open(page, path);
+      const [painted, kept] = await page.evaluate(() => {
+        const { __first } = window as unknown as { __first: Element[] };
+        return [__first.length, __first.filter((e) => e.isConnected).length];
+      });
+      expect(painted).toBeGreaterThan(5);
+      expect(kept).toBe(painted);
+    });
+
     test('has one h1, ordered headings, and alt text on every image', async ({ page }) => {
       await open(page, path);
       await expect(page.locator('h1')).toHaveCount(1);

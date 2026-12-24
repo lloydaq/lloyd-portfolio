@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { Artwork, CoverPoster } from '../components/Artwork';
+import { Below } from '../components/Below';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { ArrowLeft, ArrowRight } from '../components/Icons';
@@ -26,7 +27,7 @@ const PORTFOLIO_REPO = 'https://github.com/lloydaq/lloyd-portfolio';
 
 /* ---------- Cover ---------- */
 
-export function Cover() {
+function Cover() {
   return (
     <section id="top" className="cover" data-art-surface aria-labelledby="name">
       <Artwork id="cover" />
@@ -426,51 +427,54 @@ export function Home() {
       <Header base="" />
       <main id="main">
         <Cover />
-
-        <section id="projects" className="works" aria-labelledby="works-h">
-          {WALL.map((group, i) => (
-            <div key={group[0]} className={`hang hang--${group.join('-')}`}>
-              {i === 0 && <h2 id="works-h">The works</h2>}
-              {group.map((id) => (
-                <Work key={id} work={projects.find((p) => p.id === id)!} />
-              ))}
-            </div>
-          ))}
-        </section>
-
-        <section id="evidence" className="evidence slab slab--ink" aria-labelledby="evidence-h">
-          <div className="section-head">
-            <h2 id="evidence-h">The evidence</h2>
-            <p>One checked figure for each work. Follow it to where it was measured.</p>
-          </div>
-          <ul className="evidence__list">
-            {projects.map((p) => (
-              <li key={p.id} data-art={p.id}>
-                <a href={EVIDENCE[p.id]}>
-                  <span className="evidence__figure">{p.proof.figure}</span>
-                  <span className="evidence__label">
-                    <b>{p.title}</b> {p.proof.label}
-                  </span>
-                </a>
-              </li>
+        <Below>
+          <section id="projects" className="works" aria-labelledby="works-h">
+            {WALL.map((group, i) => (
+              <div key={group[0]} className={`hang hang--${group.join('-')}`}>
+                {i === 0 && <h2 id="works-h">The works</h2>}
+                {group.map((id) => (
+                  <Work key={id} work={projects.find((p) => p.id === id)!} />
+                ))}
+              </div>
             ))}
-          </ul>
-        </section>
+          </section>
 
-        <section id="practice" className="practice" aria-labelledby="practice-h">
-          <h2 id="practice-h">Practice</h2>
-          <ol className="title">
-            <li>Every claim is traceable to code, tests or the repository.</li>
-            <li>What is implemented and what is planned are always kept apart.</li>
-            <li>What is missing is left out and said so, never filled in.</li>
-          </ol>
-        </section>
+          <section id="evidence" className="evidence slab slab--ink" aria-labelledby="evidence-h">
+            <div className="section-head">
+              <h2 id="evidence-h">The evidence</h2>
+              <p>One checked figure for each work. Follow it to where it was measured.</p>
+            </div>
+            <ul className="evidence__list">
+              {projects.map((p) => (
+                <li key={p.id} data-art={p.id}>
+                  <a href={EVIDENCE[p.id]}>
+                    <span className="evidence__figure">{p.proof.figure}</span>
+                    <span className="evidence__label">
+                      <b>{p.title}</b> {p.proof.label}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
 
-        <Chronology />
-        <Materials />
-        <Contact />
+          <section id="practice" className="practice" aria-labelledby="practice-h">
+            <h2 id="practice-h">Practice</h2>
+            <ol className="title">
+              <li>Every claim is traceable to code, tests or the repository.</li>
+              <li>What is implemented and what is planned are always kept apart.</li>
+              <li>What is missing is left out and said so, never filled in.</li>
+            </ol>
+          </section>
+
+          <Chronology />
+          <Materials />
+          <Contact />
+        </Below>
       </main>
-      <Footer slab />
+      <Below>
+        <Footer slab />
+      </Below>
     </>
   );
 }

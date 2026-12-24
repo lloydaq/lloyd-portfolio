@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Below } from '../components/Below';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { ArrowLeft, Download } from '../components/Icons';
@@ -49,10 +50,9 @@ const [first, last] = profile.name.split(' ');
 
 /**
  * The letterhead: the way back, the downloads and the other version in a block of ink, then the
- * name standing half in it, what he is looking for and how to reach him. It is in the page's HTML
- * (src/prerender.tsx), so it paints first; the app adds the sections under it as `children`.
+ * name standing half in it, what he is looking for and how to reach him. The sections go under it.
  */
-export function ResumeHead({ variant, children }: { variant: Variant; children?: ReactNode }) {
+function ResumeHead({ variant, children }: { variant: Variant; children: ReactNode }) {
   const full = variant === 'full';
   return (
     <>
@@ -97,7 +97,7 @@ export function ResumeHead({ variant, children }: { variant: Variant; children?:
             <a href="https://lloyd-portfolio-sand.vercel.app">lloyd-portfolio-sand.vercel.app</a>
           </p>
         </header>
-        {children}
+        <Below>{children}</Below>
       </article>
     </>
   );
@@ -194,7 +194,9 @@ export function ResumePage({ variant = 'short' }: { variant?: Variant }) {
           </Section>
         </ResumeHead>
       </main>
-      <Footer />
+      <Below>
+        <Footer />
+      </Below>
     </>
   );
 }

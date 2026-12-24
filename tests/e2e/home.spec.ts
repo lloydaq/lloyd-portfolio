@@ -65,6 +65,7 @@ test.describe('the works', () => {
   });
 
   test('open their case studies, which lead back to them', async ({ page }) => {
+    test.slow(); // Fifteen page loads.
     for (const [id, name] of [['tnd', 'TND'], ['datasentry', 'DataSentry'], ['flowcast', 'FlowCast'], ['campussignal', 'CampusSignal'], ['scamuraii', 'Scamuraii']] as const) {
       await open(page, '/');
       await page.getByRole('link', { name: `Case study of ${name}`, exact: true }).click();

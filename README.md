@@ -166,7 +166,7 @@ src/
   pages/                          Home, CasePage (the shared layout), five studies, ResumePage
   components/                     Header, Palette (command palette and phone menu), Artwork, Straddle
                                   (titles half in ink), PipelineDiagram, ThemedShot, NextWork, Footer,
-                                  ResumeParts,
+                                  ResumeParts, Below (what the page's HTML leaves to the script),
                                   theme + themeSwitch + inkSplat, titleMorph, keyShortcuts, ...
   art/                            the drawing engine, the cover and six prints
   content/                        every fact on the site (+ content tests)

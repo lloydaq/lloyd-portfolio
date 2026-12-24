@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from 'react';
 import { Artwork } from '../components/Artwork';
+import { Below } from '../components/Below';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { ArrowLeft, ArrowUpRight, GitHub } from '../components/Icons';
@@ -21,7 +22,7 @@ export interface CaseMeta {
 }
 
 /** The cover: the print edge to edge, with the title standing half in its ink. */
-export function CaseCover({ meta }: { meta: CaseMeta }) {
+function CaseCover({ meta }: { meta: CaseMeta }) {
   return (
     <header className="case-cover">
       {/* The same transition names as this work's print and title on the home page. */}
@@ -53,69 +54,73 @@ export function CasePage({ meta, children }: { meta: CaseMeta; children: ReactNo
       <Header base="/" />
       <main id="main" className="case">
         <CaseCover meta={meta} />
-        <div className="case__layout">
-          <aside className="case__margin" aria-label="About this work">
-            <dl className="wall-label terms" data-art={meta.id}>
-              <div>
-                <dt>Catalogue</dt>
-                <dd>No. {work.no}</dd>
-              </div>
-              <div>
-                <dt>Status</dt>
-                <dd>
-                  <b>{work.status}.</b> {work.caveat}
-                </dd>
-              </div>
-              {meta.facts.map(([term, value]) => (
-                <div key={term}>
-                  <dt>{term}</dt>
-                  <dd>{value}</dd>
+        <Below>
+          <div className="case__layout">
+            <aside className="case__margin" aria-label="About this work">
+              <dl className="wall-label terms" data-art={meta.id}>
+                <div>
+                  <dt>Catalogue</dt>
+                  <dd>No. {work.no}</dd>
                 </div>
-              ))}
-              <div>
-                <dt>Commits</dt>
-                <dd>
-                  First {shortDate(work.first)}, latest {shortDate(work.latest)}
-                </dd>
-              </div>
-            </dl>
-            <p className="case__links">
-              <a href={meta.repo} rel="noopener">
-                <GitHub /> View the repository <ArrowUpRight />
-              </a>
-              {meta.demo && (
-                <a href={meta.demo.href} rel="noopener">
-                  {meta.demo.label} <ArrowUpRight />
-                </a>
-              )}
-            </p>
-            <nav className="case__toc" aria-label="Case study sections">
-              <ol>
-                {meta.sections.map((s) => (
-                  <li key={s.id}>
-                    <a href={`#${s.id}`} aria-current={active === s.id ? 'true' : undefined}>
-                      {s.label}
-                    </a>
-                  </li>
+                <div>
+                  <dt>Status</dt>
+                  <dd>
+                    <b>{work.status}.</b> {work.caveat}
+                  </dd>
+                </div>
+                {meta.facts.map(([term, value]) => (
+                  <div key={term}>
+                    <dt>{term}</dt>
+                    <dd>{value}</dd>
+                  </div>
                 ))}
-              </ol>
-            </nav>
-          </aside>
-          <div className="case__body">
-            {children}
-            <div className="actions case__end">
-              <a className="button button--primary" href={meta.repo} rel="noopener">
-                <GitHub /> Read the code on GitHub
-              </a>
-              <a className="button" href="/#contact">
-                Get in touch
-              </a>
+                <div>
+                  <dt>Commits</dt>
+                  <dd>
+                    First {shortDate(work.first)}, latest {shortDate(work.latest)}
+                  </dd>
+                </div>
+              </dl>
+              <p className="case__links">
+                <a href={meta.repo} rel="noopener">
+                  <GitHub /> View the repository <ArrowUpRight />
+                </a>
+                {meta.demo && (
+                  <a href={meta.demo.href} rel="noopener">
+                    {meta.demo.label} <ArrowUpRight />
+                  </a>
+                )}
+              </p>
+              <nav className="case__toc" aria-label="Case study sections">
+                <ol>
+                  {meta.sections.map((s) => (
+                    <li key={s.id}>
+                      <a href={`#${s.id}`} aria-current={active === s.id ? 'true' : undefined}>
+                        {s.label}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            </aside>
+            <div className="case__body">
+              {children}
+              <div className="actions case__end">
+                <a className="button button--primary" href={meta.repo} rel="noopener">
+                  <GitHub /> Read the code on GitHub
+                </a>
+                <a className="button" href="/#contact">
+                  Get in touch
+                </a>
+              </div>
             </div>
           </div>
-        </div>
-        <NextWork current={meta.id} />
+          <NextWork current={meta.id} />
+        </Below>
       </main>
-      <Footer />
+      <Below>
+        <Footer />
+      </Below>
     </>
   );
 }
