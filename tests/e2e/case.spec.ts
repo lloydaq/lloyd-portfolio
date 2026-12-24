@@ -12,7 +12,7 @@ test.describe('pipeline diagram', () => {
     await selected.focus();
     await page.keyboard.press('ArrowRight');
     await expect(graph.getByRole('button', { pressed: true })).toContainText('Evidence text');
-    await expect(page.locator('.pipeline__detail-title')).toHaveText('Evidence text');
+    await expect(page.locator('.pipeline__detail').getByRole('heading')).toHaveText('Evidence text');
   });
 
   test('the pipeline list opens specs inline on narrow screens', async ({ page }) => {
@@ -98,10 +98,10 @@ test('each study ends with the next work, wrapping to the first', async ({ page 
     await open(page, `/work/${from}/`);
     const next = page.getByRole('navigation', { name: 'Next work' }).getByRole('link');
     await expect(next).toContainText(name);
-    await expect(next.locator('.next-work__name')).toHaveAttribute('data-morph', `title-${to}`);
+    await expect(page.locator('.next-work .straddle')).toHaveAttribute('data-morph', `title-${to}`);
     await next.click();
     await expect(page).toHaveURL(new RegExp(`/work/${to}/$`));
-    await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('view-transition-name', `title-${to}`);
+    await expect(page.locator('.case-cover .straddle')).toHaveCSS('view-transition-name', `title-${to}`);
   }
 });
 
@@ -149,7 +149,7 @@ test.describe('screenshots', () => {
     for (const path of ['/work/tnd/', '/work/datasentry/', '/work/flowcast/', '/work/campussignal/', '/work/scamuraii/']) {
       await page.emulateMedia({ colorScheme: 'dark' });
       await open(page, path);
-      const imgs = page.locator('.case__gallery img');
+      const imgs = page.locator('.case__shot img');
       await expect(imgs).toHaveCount(3);
       const dark = await imgs.evaluateAll((els) => els.map((e) => e.getAttribute('src')));
       expect(dark.every((s) => s?.endsWith('-dark.png')), path).toBe(true);

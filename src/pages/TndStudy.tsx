@@ -1,6 +1,6 @@
-import { Breakable, Ticks } from '../components/Code';
+import { CaseFigure } from '../components/CaseFigure';
+import { Names } from '../components/Code';
 import { PipelineDiagram } from '../components/PipelineDiagram';
-import { FullSizeLink, SIZES_GALLERY_LEAD, SIZES_GALLERY_TILE, ThemedShot } from '../components/ThemedShot';
 import { tndRepo } from '../content/site';
 import {
   backendTestFiles,
@@ -32,6 +32,7 @@ export const meta: CaseMeta = {
     { id: 'users', label: 'Intended users' },
     { id: 'architecture', label: 'Architecture' },
     { id: 'implementation', label: 'Implementation' },
+    { id: 'scoring', label: 'Scoring' },
     { id: 'decisions', label: 'Engineering decisions' },
     { id: 'challenges', label: 'Challenges' },
     { id: 'testing', label: 'Testing' },
@@ -48,9 +49,12 @@ const scoreRules = [
   ['Each contradicted claim', '', '+25'],
   ['Each mixed claim', '', '+10'],
   ['Each supported claim', '', '−10'],
-  ['Any contradicted claim', 'floor', 'at least 70'],
-  ['Claims exist, none supported', 'floor', 'at least 40'],
-  ['No claims, unknown source', 'floor', 'at least 35'],
+] as const;
+
+const scoreFloors = [
+  ['Any contradicted claim', 'at least 70'],
+  ['Claims exist, none supported', 'at least 40'],
+  ['No claims, unknown source', 'at least 35'],
 ] as const;
 
 const testSuites = [
@@ -162,18 +166,16 @@ export function TndStudy() {
             keeps the result in <code>sessionStorage</code> for the results page.
           </p>
         </div>
-        <div className="case__figure">
-          <PipelineDiagram
-            animate={false}
-            initial="retrieve"
-            caption={
-              <span>
-                <b>Figure 1.</b> The request path through TND’s nine stages. Select a stage for its
-                limits and source files.
-              </span>
-            }
-          />
-        </div>
+        <PipelineDiagram
+          animate={false}
+          initial="retrieve"
+          caption={
+            <span>
+              <b>Figure 1.</b> The request path through TND’s nine stages. Select a stage for its
+              limits and source files.
+            </span>
+          }
+        />
       </section>
 
       <section id="implementation" className="case__section" aria-labelledby="implementation-h">
@@ -202,7 +204,7 @@ export function TndStudy() {
                 <td data-label="Module">
                   {stage.files.map((f) => (
                     <code key={f} className="file">
-                      <Breakable text={f.replace(/^backend\/app\/|^frontend\//, '')} />
+                      {f.replace(/^backend\/app\/|^frontend\//, '')}
                     </code>
                   ))}
                 </td>
@@ -211,83 +213,9 @@ export function TndStudy() {
           </tbody>
         </table>
 
-        <h3 className="case__h3">How the score is calculated</h3>
-        <div className="prose">
-          <p>
-            The risk score is a fixed formula in <code>calculate_risk_score</code>, not a model output
-            and not a probability. A 70 does not mean a 70% chance the article is false.
-          </p>
-        </div>
-        <div className="case__tables">
-          <table className="spec-table spec-table--stack">
-            <caption>Score rules</caption>
-            <thead>
-              <tr>
-                <th scope="col">Input</th>
-                <th scope="col">Note</th>
-                <th scope="col" className="num">
-                  Effect
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {scoreRules.map(([input, note, effect]) => (
-                <tr key={input}>
-                  <th scope="row">{input}</th>
-                  <td className="muted" data-label={note ? 'Note' : undefined}>
-                    {note}
-                  </td>
-                  <td className="num" data-label="Effect">
-                    {effect}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <table className="spec-table">
-            <caption>Labels, after clamping to 0 to 100</caption>
-            <thead>
-              <tr>
-                <th scope="col">Score</th>
-                <th scope="col">Label</th>
-              </tr>
-            </thead>
-            <tbody>
-              {scoreBands.map(([band, label]) => (
-                <tr key={band}>
-                  <th scope="row">{band}</th>
-                  <td>{label}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
         <details className="disclosure">
-          <summary>Claim statuses</summary>
-          <table className="spec-table">
-            <thead>
-              <tr>
-                <th scope="col">Status</th>
-                <th scope="col">Meaning</th>
-              </tr>
-            </thead>
-            <tbody>
-              {claimStatuses.map(([status, meaning]) => (
-                <tr key={status}>
-                  <th scope="row">
-                    <code>{status}</code>
-                  </th>
-                  <td>{meaning}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </details>
-
-        <details className="disclosure">
-          <summary>Request and response</summary>
-          <pre className="code">
+          <summary id="request-h">Request and response</summary>
+          <pre className="code" tabIndex={0} role="region" aria-labelledby="request-h">
             <code>{`POST /api/analyze
 { "type": "text", "content": "The council approved the budget on Monday." }
 
@@ -309,27 +237,110 @@ export function TndStudy() {
             stack traces or the submitted content.
           </p>
         </details>
+      </section>
 
-        <div className="case__gallery">
-          {[results, evidence, home].map((shot, i) =>
-            shot ? (
-              <figure key={shot.light} className={`figure${i === 0 ? ' case__gallery-lead' : ''}`}>
-                <div className="figure__frame">
-                  <ThemedShot shot={shot} sizes={i === 0 ? SIZES_GALLERY_LEAD : SIZES_GALLERY_TILE} />
-                </div>
-                <figcaption>
-                  <b>Figure {i + 2}.</b> {shot.caption}
-                  <FullSizeLink shot={shot} />
-                </figcaption>
-              </figure>
-            ) : null,
-          )}
+      <section id="scoring" className="case__section" aria-labelledby="scoring-h">
+        <h2 id="scoring-h">How the score is calculated</h2>
+        <div className="prose">
+          <p>
+            The risk score is a fixed formula in <code>calculate_risk_score</code>, not a model output
+            and not a probability. A 70 does not mean a 70% chance the article is false.
+          </p>
         </div>
+        <div className="case__tables">
+          <table className="spec-table">
+            <caption>Score rules</caption>
+            <thead>
+              <tr>
+                <th scope="col">Input</th>
+                <th scope="col">Note</th>
+                <th scope="col" className="num">
+                  Effect
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {scoreRules.map(([input, note, effect]) => (
+                <tr key={input}>
+                  <th scope="row" colSpan={note ? 1 : 2}>
+                    {input}
+                  </th>
+                  {note && <td className="muted">{note}</td>}
+                  <td className="num">{effect}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div>
+            <table className="spec-table">
+              <caption>Floors</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Input</th>
+                  <th scope="col" className="num">
+                    Effect
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {scoreFloors.map(([input, effect]) => (
+                  <tr key={input}>
+                    <th scope="row">{input}</th>
+                    <td className="num">{effect}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <table className="spec-table">
+              <caption>Labels, after clamping to 0 to 100</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Score</th>
+                  <th scope="col">Label</th>
+                </tr>
+              </thead>
+              <tbody>
+                {scoreBands.map(([band, label]) => (
+                  <tr key={band}>
+                    <th scope="row">{band}</th>
+                    <td>{label}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <CaseFigure n={2} shot={results} />
+
+        <details className="disclosure">
+          <summary id="statuses-h">Claim statuses</summary>
+          <table className="spec-table spec-table--stack" aria-labelledby="statuses-h">
+            <thead>
+              <tr>
+                <th scope="col">Status</th>
+                <th scope="col">Meaning</th>
+              </tr>
+            </thead>
+            <tbody>
+              {claimStatuses.map(([status, meaning]) => (
+                <tr key={status}>
+                  <th scope="row">
+                    <code>{status}</code>
+                  </th>
+                  <td>{meaning}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+
+        <CaseFigure n={3} shot={evidence} />
       </section>
 
       <section id="decisions" className="case__section" aria-labelledby="decisions-h">
         <h2 id="decisions-h">Key engineering decisions</h2>
-        <table className="spec-table spec-table--stack">
+        <table className="spec-table spec-table--stack" aria-labelledby="decisions-h">
           <thead>
             <tr>
               <th scope="col">Decision</th>
@@ -353,7 +364,7 @@ export function TndStudy() {
         <h3 id="principles" className="case__h3">
           The principles behind it, and where to check them
         </h3>
-        <table className="spec-table spec-table--stack principles">
+        <table className="spec-table spec-table--stack principles" aria-labelledby="principles">
           <thead>
             <tr>
               <th scope="col">Principle</th>
@@ -367,7 +378,7 @@ export function TndStudy() {
                 <th scope="row">{p.name}</th>
                 <td data-label="What it means in TND">{p.inTnd}</td>
                 <td data-label="Where to look">
-                  <Ticks text={p.evidence} />
+                  <Names text={p.evidence} />
                 </td>
               </tr>
             ))}
@@ -390,11 +401,12 @@ export function TndStudy() {
               <p>{c.body}</p>
               <p className="challenge__proof">
                 <span className="visually-hidden">Evidence: </span>
-                <Ticks text={c.proof} />
+                <Names text={c.proof} />
               </p>
             </article>
           ))}
         </div>
+        <CaseFigure n={4} shot={home} />
       </section>
 
       <section id="testing" className="case__section" aria-labelledby="testing-h">
@@ -438,11 +450,9 @@ export function TndStudy() {
             {backendTestFiles.map(([file, covers]) => (
               <tr key={file}>
                 <th scope="row">
-                  <code>
-                    <Breakable text={file} />
-                  </code>
+                  <code>{file}</code>
                 </th>
-                <td data-label="Covers">{covers}</td>
+                <td>{covers}</td>
               </tr>
             ))}
           </tbody>
@@ -451,7 +461,7 @@ export function TndStudy() {
 
       <section id="limitations" className="case__section" aria-labelledby="limitations-h">
         <h2 id="limitations-h">Current limitations</h2>
-        <table className="spec-table spec-table--stack limits-table">
+        <table className="spec-table spec-table--stack">
           <caption>Operating limits, enforced in code</caption>
           <thead>
             <tr>

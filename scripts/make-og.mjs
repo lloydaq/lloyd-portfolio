@@ -1,5 +1,5 @@
 // Renders public/og.png (1200x630), the social preview image, from the site's own cover: the
-// name over the artwork, by day. Needs the built site served (npm run preview).
+// name and the field of cuts, by day. Needs the built site served (npm run preview).
 // Re-run after changing the name, the cover line or the artwork.
 //   node scripts/make-og.mjs            (SITE defaults to http://127.0.0.1:4173)
 import { chromium } from '@playwright/test';
@@ -10,7 +10,12 @@ const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePa
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce', colorScheme: 'light' });
 await page.goto(`${site}/`);
 await page.addStyleTag({
-  content: '.site-header, .cover__open, .cover__actions { display: none !important; } .cover { height: 100vh !important; min-height: 0 !important; }',
+  content: `
+    :root { --header: 0rem; --gutter: 3rem; }
+    .site-header, .cover__open, .cover__actions { display: none !important; }
+    .cover { --foot: 6.5rem; }
+    .cover__foot { display: block; }
+    .cover__role { max-width: none; font-size: 1.75rem; }`,
 });
 await page.waitForSelector('.cover .art[data-hung]');
 await page.evaluate(() => document.fonts.ready);

@@ -42,14 +42,15 @@ test.describe('the works', () => {
   test('are the six approved ones, each with its own artwork, label, caveat and links', async ({ page }) => {
     await open(page, '/');
     const works = page.locator('.work');
-    expect(await works.evaluateAll((els) => els.map((e) => e.id))).toEqual(WORKS);
+    // A link to a work leads to its plate.
+    expect(await works.locator('> .plate').evaluateAll((els) => els.map((e) => e.id))).toEqual(WORKS);
     const grounds = await works.locator('.plate .art').evaluateAll((els) => els.map((e) => getComputedStyle(e).backgroundColor));
     expect(new Set(grounds).size).toBe(6);
-    for (const id of WORKS) for (const term of ['Made', 'Medium', 'Proof', 'Status']) await expect(page.locator(`#${id} .terms`)).toContainText(term);
-    for (const id of ['tnd', 'datasentry', 'campussignal']) await expect(page.locator(`#${id}`)).toContainText('Not deployed');
-    await expect(page.locator('#scamuraii')).toContainText('The ForgeX AI key expired on 6 December 2026');
-    await expect(page.locator('#scamuraii')).toContainText('live voice calls are offline');
-    await expect(page.locator('#inkshift')).toContainText('v0.1.0 on npm');
+    for (const id of WORKS) for (const term of ['Made', 'Medium', 'Proof', 'Status']) await expect(page.locator(`.work--${id} .terms`)).toContainText(term);
+    for (const id of ['tnd', 'datasentry', 'campussignal']) await expect(page.locator(`.work--${id} .terms`)).toContainText(/not deployed/i);
+    await expect(page.locator('.work--scamuraii')).toContainText('The ForgeX AI key expired on 6 December 2026');
+    await expect(page.locator('.work--scamuraii')).toContainText('live voice calls are offline');
+    await expect(page.locator('.work--inkshift')).toContainText('v0.1.0 on npm');
     for (const [name, href] of [
       ['Code for TND', 'https://github.com/lloydaq/TND-The-News-Detector'],
       ['Code for DataSentry', 'https://github.com/lloydaq/DataSentry'],
@@ -64,6 +65,7 @@ test.describe('the works', () => {
   });
 
   test('open their case studies, which lead back to them', async ({ page }) => {
+    test.slow(); // Fifteen page loads.
     for (const [id, name] of [['tnd', 'TND'], ['datasentry', 'DataSentry'], ['flowcast', 'FlowCast'], ['campussignal', 'CampusSignal'], ['scamuraii', 'Scamuraii']] as const) {
       await open(page, '/');
       await page.getByRole('link', { name: `Case study of ${name}`, exact: true }).click();
@@ -81,13 +83,30 @@ test.describe('the works', () => {
     await open(page, '/');
     const plate = page.locator('#tnd .plate__link');
     const shot = page.locator('#tnd .plate__shot');
-    await expect(shot).toHaveCSS('clip-path', 'inset(0px 100% 0px 0px)');
+    await expect(shot).toHaveCSS('clip-path', /^inset\(0px 0px 100%( 0px)?\)$/);
     await page.keyboard.press('Tab');
     await plate.focus();
     await expect(shot).toHaveCSS('clip-path', 'inset(0px)');
     await expect(shot.locator('img')).toHaveAttribute('src', '/tnd/tnd-results-dark.png');
     await page.keyboard.press('t');
     await expect(shot.locator('img')).toHaveAttribute('src', '/tnd/tnd-results-light.png');
+  });
+
+  test('show it to a pointer that comes to them, not to one the page scrolls under', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Touch screens have a button, tested below.');
+    await open(page, '/');
+    const plate = page.locator('#tnd');
+    const top = await plate.evaluate((el) => el.getBoundingClientRect().top);
+    await page.mouse.move(300, 400);
+    await page.mouse.wheel(0, top - 100);
+    await expect.poll(() => plate.evaluate((el) => el.matches(':hover'))).toBe(true);
+    // Longer than the wipe takes to start and finish.
+    await page.waitForTimeout(700);
+    await expect(plate.locator('.plate__shot')).toHaveCSS('clip-path', /^inset\(0px 0px 100%( 0px)?\)$/);
+    await page.mouse.move(330, 420, { steps: 4 });
+    await expect(plate.locator('.plate__shot')).toHaveCSS('clip-path', 'inset(0px)');
+    await page.mouse.move(5, 5);
+    await expect(plate.locator('.plate__shot')).toHaveCSS('clip-path', /^inset\(0px 0px 100%( 0px)?\)$/);
   });
 
   test('show it with a button where there is no hover, and only then download it', async ({ browser, browserName }) => {
@@ -107,9 +126,33 @@ test.describe('the works', () => {
     await expect(page.locator('#tnd .plate__shot')).toHaveCSS('clip-path', 'inset(0px)');
     await expect.poll(() => shots.length).toBeGreaterThan(0);
     expect(shots.every((s) => s.url.endsWith('.avif') && s.bytes < 100 * 1024)).toBe(true);
-    await page.getByRole('button', { name: 'Show artwork of TND' }).tap();
-    await expect(page.locator('#tnd .plate__shot')).toHaveCSS('clip-path', 'inset(0px 100% 0px 0px)');
+    await page.getByRole('button', { name: 'Show the print of TND' }).tap();
+    await expect(page.locator('#tnd .plate__shot')).toHaveCSS('clip-path', /^inset\(0px 0px 100%( 0px)?\)$/);
     await context.close();
+  });
+
+  test('carry titles that fill their plates and never leave them', async ({ browser, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Layout is checked once, in Chromium.');
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    for (const width of [360, 390, 768, 1024, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, '/');
+      const titles = await page.locator('.plate').evaluateAll((plates) =>
+        plates.map((plate) => {
+          const range = document.createRange();
+          range.selectNodeContents(plate.querySelector('.straddle__word')!);
+          const word = range.getBoundingClientRect();
+          return { id: plate.id, left: word.left, right: word.right, share: word.width / plate.getBoundingClientRect().width };
+        }),
+      );
+      expect(titles).toHaveLength(6);
+      for (const { id, left, right, share } of titles) {
+        expect(left, `${id} at ${width}`).toBeGreaterThanOrEqual(0);
+        expect(right, `${id} at ${width}`).toBeLessThanOrEqual(width);
+        expect(share, `${id} at ${width}`).toBeGreaterThan(0.4);
+      }
+    }
+    await page.close();
   });
 
   test('Inkshift’s plate is the library: a press turns the page', async ({ page }) => {
@@ -120,14 +163,22 @@ test.describe('the works', () => {
   });
 });
 
-test('each figure leads to the place it was measured', async ({ page }) => {
+test('each figure leads to the place that states it', async ({ page }) => {
   await open(page, '/');
   const links = await page.locator('.evidence__list a').evaluateAll((els) => els.map((e) => e.getAttribute('href')!));
   expect(links).toHaveLength(6);
-  for (const href of links.filter((h) => h.startsWith('/'))) {
-    await open(page, href);
-    const id = href.split('#')[1];
-    if (id) await expect(page.locator(`#${id}`)).toBeInViewport();
+  const stated: Record<string, RegExp> = {
+    '/work/tnd/': /\b159\b/,
+    '/work/datasentry/': /\b20 of 180\b/,
+    '/work/flowcast/': /\b2\.64\b/,
+    '/work/campussignal/': /\b1,410\b/,
+    '/work/scamuraii/': /\btop 10\b/,
+  };
+  for (const [path, figure] of Object.entries(stated)) {
+    const id = links.find((href) => href.startsWith(path))!.split('#')[1]!;
+    await open(page, `${path}#${id}`);
+    await expect(page.locator(`#${id}`)).toBeInViewport();
+    await expect(page.locator(`#${id}`)).toContainText(figure, { useInnerText: true });
   }
 });
 
@@ -195,7 +246,6 @@ test('the page stays short: 12 screens on a desktop, 16 on a phone, 1,200 words'
 });
 
 test.describe('without moving art', () => {
-  /** Share of a plate or cover that is marked, from what is on screen. */
   const running = (page: import('@playwright/test').Page) => page.$$eval('canvas', (cs) => cs.filter((c) => c.dataset.running === 'true').length);
 
   test('reduced motion hangs one finished frame', async ({ page }) => {
@@ -227,6 +277,20 @@ test.describe('without moving art', () => {
     expect(await poster.evaluate((u: SVGUseElement) => u.getBBox().width)).toBeGreaterThan(200);
     await page.getByRole('button', { name: /Switch to/ }).click();
     expect(errors).toEqual([]);
+  });
+
+  test('each still comes in the shape of its frame: a plate on the wall, a wide cover on a study', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.addInitScript(() => {
+      HTMLCanvasElement.prototype.getContext = () => null;
+    });
+    const shown = () => page.locator('.art[data-art="tnd"] use').filter({ visible: true }).evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+    await open(page, '/');
+    expect(await shown()).toEqual(['/art/tnd.svg#art']);
+    await open(page, '/work/tnd/');
+    expect(await shown()).toEqual(['/art/tnd-wide.svg#art']);
+    const box = await page.locator('.case-cover use').filter({ visible: true }).evaluate((u: SVGUseElement) => u.getBBox().width);
+    expect(box).toBeGreaterThan(1000);
   });
 
   test('art off the screen does not run', async ({ page }) => {

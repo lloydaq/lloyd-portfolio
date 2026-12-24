@@ -7,12 +7,6 @@ import { useTheme } from './theme';
 /** Widths of the AVIF/WebP copies made for each PNG (scripts/optimize-images.mjs). */
 const variants: Record<string, number[] | undefined> = variantWidths;
 
-/** `sizes` for a case study's lead screenshot, beside the 12rem contents column. */
-export const SIZES_GALLERY_LEAD = '(min-width: 90rem) 1080px, (min-width: 64rem) calc(100vw - 20rem), 94vw';
-/** `sizes` for a case study's half-width screenshots. */
-export const SIZES_GALLERY_TILE =
-  '(min-width: 90rem) 530px, (min-width: 64rem) calc(50vw - 10rem), (min-width: 48rem) 46vw, 94vw';
-
 function srcSet(png: string, format: 'avif' | 'webp'): string | undefined {
   const widths = variants[png];
   if (!widths) return undefined;

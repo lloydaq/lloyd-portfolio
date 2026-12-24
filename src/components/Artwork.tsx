@@ -52,12 +52,29 @@ export function Artwork({ id, className = '' }: ArtworkProps) {
 
 /** The still picture, drawn from public/art with the page's own colours. */
 function Poster({ id }: { id: ArtId }) {
-  if (id !== 'cover') return <Svg file={id} box="0 0 1200 900" />;
+  // The cover's goes with the name: see CoverPoster.
+  if (id === 'cover') return null;
+  if (id === 'inkshift') return <Svg file={id} box="0 0 1200 900" />;
+  // Composed for a plate and for a study's wide cover, so the canvas takes over in place.
   return (
     <>
-      <Svg file="cover" box="0 0 1440 836" className="art__wide" />
-      <Svg file="cover-phone" box="0 0 390 780" className="art__tall" />
+      <Svg file={id} box="0 0 1200 900" className="art__tall" />
+      <Svg file={`${id}-wide`} box="0 0 1500 420" className="art__wide" />
     </>
+  );
+}
+
+/**
+ * The cover's still cuts, composed once for wide screens and once for tall ones. Its unit is
+ * a 2000th of the name's measure and its origin the name's corner, so the cuts sit in the
+ * letters at any size.
+ */
+export function CoverPoster() {
+  return (
+    <span className="cover__poster" data-art="cover" aria-hidden="true">
+      <Svg file="cover" box="0 0 2000 2000" className="art__wide" />
+      <Svg file="cover-phone" box="0 0 2000 2000" className="art__tall" />
+    </span>
   );
 }
 

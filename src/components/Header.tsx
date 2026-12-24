@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type MouseEvent } from 'react';
 import { homeSections, RESUME_PAGE } from '../content/site';
-import { Drop, Search, Still, Waves } from './Icons';
+import { Disc, Search, Still, Waves } from './Icons';
 import { celebrate, createKonamiReader } from './konami';
 import { createKeyReader, focusSection, isTyping, run, shortcutsOff } from './keyShortcuts';
 import { setSiteMotionReduced, useReducedMotion, useSiteMotionReduced } from './motionPref';
@@ -133,6 +133,7 @@ export function Header({ base }: { base: '' | '/' }) {
           title={allStill && !still ? 'Your system already asks for reduced motion' : still ? 'Motion reduced: press to allow it again' : 'Reduce motion'}
         >
           {allStill ? <Still /> : <Waves />}
+          <span className="motion-toggle__word">Motion</span>
         </button>
         <button
           type="button"
@@ -140,9 +141,11 @@ export function Header({ base }: { base: '' | '/' }) {
           onClick={toggleTheme}
           aria-label={theme === 'dark' ? 'Switch to day theme' : 'Switch to night theme'}
         >
-          <Drop />
+          <Disc />
+          {/* Both words are in the page's HTML, and the theme picks one, so neither shows wrong. */}
           <span className="theme-toggle__word" aria-hidden="true">
-            {theme === 'dark' ? 'Day' : 'Night'}
+            <span className="by-day">Night</span>
+            <span className="by-night">Day</span>
           </span>
         </button>
       </div>

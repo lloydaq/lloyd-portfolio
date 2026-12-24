@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
-import { Artwork } from '../components/Artwork';
+import { Artwork, CoverPoster } from '../components/Artwork';
+import { Below } from '../components/Below';
+import { Whole } from '../components/Code';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { ArrowLeft, ArrowRight } from '../components/Icons';
+import { Straddle } from '../components/Straddle';
 import { ThemedShot } from '../components/ThemedShot';
 import { switchTheme } from '../components/themeSwitch';
 import { useCopy } from '../components/useCopy';
@@ -25,26 +28,27 @@ const PORTFOLIO_REPO = 'https://github.com/lloydaq/lloyd-portfolio';
 
 /* ---------- Cover ---------- */
 
-export function Cover() {
+function Cover() {
   return (
     <section id="top" className="cover" data-art-surface aria-labelledby="name">
-      {/* The strokes part around [data-letters] and [data-clear]: see art/coverStage.ts. */}
       <Artwork id="cover" />
-      <h1 id="name" className="cover__name" aria-label={profile.name}>
-        {profile.name.split(' ').map((word) => (
-          <span key={word} className="cover__line" aria-hidden="true">
-            <span data-letters>{word}</span>
-          </span>
-        ))}
-      </h1>
-      <div className="cover__foot">
-        <p className="cover__line-of-work" data-clear>
-          {profile.role}, building intelligence that shows its work.
-        </p>
-        <p className="cover__open" data-clear>
+      {/* The cuts follow the letters in [data-letters] and turn over at [data-line]: art/coverStage.ts. */}
+      <div className="cover__sheet">
+        <h1 id="name" className="cover__name" aria-label={profile.name}>
+          {profile.name.split(' ').map((word) => (
+            <span key={word} className="cover__line" data-letters aria-hidden="true">
+              {word}
+            </span>
+          ))}
+        </h1>
+        <CoverPoster />
+      </div>
+      <div className="cover__foot" data-line>
+        <p className="cover__role title">{profile.role}, building intelligence that shows its work.</p>
+        <p className="cover__open">
           {availability.detail}. {availability.where}. <span className="nowrap">Last confirmed {shortDate(availability.asOf)}.</span>
         </p>
-        <div className="cover__actions" data-clear>
+        <div className="cover__actions">
           <a className="button button--primary" href="#projects">
             See the work
           </a>
@@ -72,12 +76,12 @@ function made(id: WorkId): string {
 
 /** Rendered widths of the plates, for the screenshots' `sizes`. */
 const PLATE_SIZES: Record<WorkId, string> = {
-  tnd: '(min-width: 56rem) 64vw, 94vw',
-  datasentry: '(min-width: 56rem) 55vw, 94vw',
+  tnd: '(min-width: 64rem) 60vw, 100vw',
+  datasentry: '(min-width: 64rem) 56vw, 100vw',
   flowcast: '100vw',
-  campussignal: '(min-width: 56rem) 47vw, 94vw',
-  scamuraii: '(min-width: 56rem) 39vw, 94vw',
-  inkshift: '(min-width: 56rem) 55vw, 94vw',
+  campussignal: '(min-width: 64rem) 64vw, 100vw',
+  scamuraii: '(min-width: 64rem) 48vw, 100vw',
+  inkshift: '(min-width: 64rem) 78vw, 100vw',
 };
 
 function Work({ work }: { work: Project }) {
@@ -99,32 +103,48 @@ function Work({ work }: { work: Project }) {
     near.observe(root.current);
     return () => near.disconnect();
   }, []);
+  // The pointer has to come to the plate: one that rests while the page scrolls under it asks
+  // for nothing, and leaves the print alone.
+  const [pointed, setPointed] = useState(false);
+  const came = useRef<{ x: number; y: number } | null>(null);
   const about = catalogue[work.id];
   const isStudy = work.caseStudy.startsWith('/work/');
-  const plate = (
-    <>
-      <Artwork id={work.id} />
-      <span className="plate__shot" data-shown={shown}>
-        {wanted && <ThemedShot loading="eager" shot={work.shots[0]!} sizes={PLATE_SIZES[work.id]} />}
-      </span>
-    </>
-  );
   // Inkshift's plate is the library itself: press it and the page turns from that point.
   const ink = (event: MouseEvent<HTMLButtonElement>) =>
     switchTheme(event.currentTarget, event.detail === 0 ? undefined : { x: event.clientX, y: event.clientY });
 
   return (
-    <article ref={root} id={work.id} className={`work work--${work.id}`} aria-labelledby={`${work.id}-title`}>
-      <div className="plate" data-art-surface data-morph={`art-${work.id}`} data-morph-href={work.caseStudy}>
+    <article ref={root} className={`work work--${work.id}`} aria-labelledby={`${work.id}-title`}>
+      {/* The plate is what a link to the work leads to: on wide screens the article spans its pair. */}
+      <div
+        id={work.id}
+        className="plate"
+        data-pointed={pointed || undefined}
+        onPointerEnter={(e) => (came.current = { x: e.clientX, y: e.clientY })}
+        onPointerMove={(e) => {
+          const from = came.current;
+          if (!pointed && from && e.pointerType !== 'touch' && Math.hypot(e.clientX - from.x, e.clientY - from.y) > 8) setPointed(true);
+        }}
+        onPointerLeave={() => setPointed(false)}
+      >
+        <div className="plate__print" data-art-surface data-morph={`art-${work.id}`} data-morph-href={work.caseStudy}>
+          <Artwork id={work.id} />
+          {isStudy && (
+            <span className="plate__shot" data-shown={shown}>
+              {wanted && <ThemedShot loading="eager" shot={work.shots[0]!} sizes={PLATE_SIZES[work.id]} />}
+            </span>
+          )}
+        </div>
+        <Straddle art={work.id} morph={`title-${work.id}`} morphHref={work.caseStudy}>
+          <h3 id={`${work.id}-title`} className="straddle__word">
+            {work.title}
+          </h3>
+        </Straddle>
         {isStudy ? (
           // The label beside it carries the same link in words; this one is for the pointer.
-          <a className="plate__link" href={work.caseStudy} aria-label={`${work.title}: open the case study`}>
-            {plate}
-          </a>
+          <a className="plate__link" href={work.caseStudy} aria-label={`${work.title}: open the case study`} />
         ) : (
-          <button type="button" className="plate__link" onClick={ink} aria-label="Try Inkshift: switch the theme from here">
-            <Artwork id={work.id} />
-          </button>
+          <button type="button" className="plate__link" onClick={ink} aria-label="Try Inkshift: switch the theme from here" />
         )}
         {isStudy && (
           <button
@@ -135,17 +155,16 @@ function Work({ work }: { work: Project }) {
               setShown(!shown);
             }}
           >
-            {shown ? 'Show artwork' : 'Show screenshot'}
+            {shown ? 'Show the print' : 'Show screenshot'}
             <span className="visually-hidden"> of {work.title}</span>
           </button>
         )}
       </div>
       <div className="work__label" data-art={work.id}>
         <p className="meta">No. {about.no}</p>
-        <h3 id={`${work.id}-title`} className="work__title" data-morph={`title-${work.id}`} data-morph-href={work.caseStudy}>
-          {work.title}
-        </h3>
-        <p className="work__subtitle">{work.subtitle ?? work.tagline}</p>
+        <p className="work__subtitle title">
+          <Whole text={work.subtitle ?? work.tagline} match={/(Los Angeles|\S+-\S+)/} as="span" />
+        </p>
         <p className="work__pitch">{work.pitch}</p>
         <dl className="terms">
           <div>
@@ -280,7 +299,7 @@ function Chronology() {
       <ol ref={track} className="track" tabIndex={0} aria-label="Milestones, latest first" onScroll={onScroll} onKeyDown={onKey}>
         {items.map((m) => (
           <li key={m.title} className="track__item" data-art={m.work}>
-            <p className="meta">{m.when}</p>
+            <p className="track__when title">{m.when}</p>
             <h3>{m.title}</h3>
             <p>{m.detail}</p>
           </li>
@@ -345,52 +364,59 @@ function Contact() {
     <section id="contact" className="contact" aria-labelledby="contact-h">
       <h2 id="contact-h">Contact</h2>
       <p className="contact__email">
-        <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        {/* Two blocks on a phone, which would read as two words. */}
+        <a href={`mailto:${profile.email}`} aria-label={profile.email}>
+          {profile.email.split(/(?=@)/).map((part) => (
+            <span key={part}>{part}</span>
+          ))}
+        </a>
       </p>
-      <div className="actions">
-        <button type="button" className="button" onClick={() => void copy(profile.email)}>
-          Copy email address
-        </button>
-        <a className="button" href={profile.github} rel="me noopener">
-          GitHub
-        </a>
-        <a className="button" href={profile.linkedin} rel="me noopener">
-          LinkedIn
-        </a>
-        <span className="contact__status" role="status">
-          {state === 'copied' ? 'Email address copied.' : state === 'failed' ? 'Could not copy. Select the address above.' : ''}
-        </span>
-      </div>
-      <div className="contact__columns">
-        <div id="resume">
-          <h3>Résumé</h3>
-          <ul className="links">
-            <li>
-              <a href={RESUME_PAGE}>One page, on the web</a>
-            </li>
-            <li>
-              <a href={RESUME_PDF} download="Lloyd-Dsouza-Resume.pdf">
-                One page, as a PDF
-              </a>
-            </li>
-            <li>
-              <a href={RESUME_FULL_PAGE}>Detailed résumé</a>
-            </li>
-          </ul>
+      <div className="contact__block slab slab--red">
+        <div className="actions">
+          <button type="button" className="button button--primary" onClick={() => void copy(profile.email)}>
+            Copy email address
+          </button>
+          <a className="button" href={profile.github} rel="me noopener">
+            GitHub
+          </a>
+          <a className="button" href={profile.linkedin} rel="me noopener">
+            LinkedIn
+          </a>
+          <span className="contact__status" role="status">
+            {state === 'copied' ? 'Email address copied.' : state === 'failed' ? 'Could not copy. Select the address above.' : ''}
+          </span>
         </div>
-        <div>
-          <h3>Availability</h3>
-          <p>
-            {availability.detail}. {availability.where}. Set by hand, last confirmed {shortDate(availability.asOf)}.
-          </p>
-        </div>
-        <div>
-          <h3>Colophon</h3>
-          <p>
-            Set in Fraunces, Inter Tight and JetBrains Mono. The artworks are drawn live by a small canvas engine written for this
-            site; they are pictures, not data. No tracking, no cookies, no third-party requests.{' '}
-            <a href={PORTFOLIO_REPO}>Read the source</a>.
-          </p>
+        <div className="contact__columns">
+          <div id="resume">
+            <h3>Résumé</h3>
+            <ul className="links">
+              <li>
+                <a href={RESUME_PAGE}>One page, on the web</a>
+              </li>
+              <li>
+                <a href={RESUME_PDF} download="Lloyd-Dsouza-Resume.pdf">
+                  One page, as a PDF
+                </a>
+              </li>
+              <li>
+                <a href={RESUME_FULL_PAGE}>Detailed résumé</a>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3>Availability</h3>
+            <p>
+              {availability.detail}. {availability.where}. Set by hand, last confirmed {shortDate(availability.asOf)}.
+            </p>
+          </div>
+          <div>
+            <h3>Colophon</h3>
+            <p>
+              Set in Fraunces, Inter Tight and JetBrains Mono. The prints are cut live by a small canvas engine written for this
+              site; they are pictures, not data. No tracking, no cookies, no third-party requests.{' '}
+              <a href={PORTFOLIO_REPO}>Read the source</a>.
+            </p>
+          </div>
         </div>
       </div>
     </section>
@@ -399,13 +425,16 @@ function Contact() {
 
 /* ---------- Page ---------- */
 
-/** Where each figure was measured: a section of its case study, or the repository. */
+/** Works that hang together: pairs overlap, the others have the wall to themselves. */
+const WALL: readonly (readonly WorkId[])[] = [['tnd', 'datasentry'], ['flowcast'], ['campussignal', 'scamuraii'], ['inkshift']];
+
+/** Where each figure comes from: the part of its case study that states it, or the repository. */
 const EVIDENCE: Record<WorkId, string> = {
   tnd: '/work/tnd/#testing',
-  datasentry: '/work/datasentry/#checks',
+  datasentry: '/work/datasentry/#figure-3',
   flowcast: '/work/flowcast/#results',
   campussignal: '/work/campussignal/#testing',
-  scamuraii: '/work/scamuraii/',
+  scamuraii: '/work/scamuraii/#fact-event',
   inkshift: inkshiftRepo,
 };
 
@@ -415,50 +444,54 @@ export function Home() {
       <Header base="" />
       <main id="main">
         <Cover />
-
-        <section id="projects" className="works" aria-labelledby="works-h">
-          <h2 id="works-h">The works</h2>
-          <div className="works__wall">
-            {projects.map((p) => (
-              <Work key={p.id} work={p} />
+        <Below>
+          <section id="projects" className="works" aria-labelledby="works-h">
+            {WALL.map((group, i) => (
+              <div key={group[0]} className={`hang hang--${group.join('-')}`}>
+                {i === 0 && <h2 id="works-h">The works</h2>}
+                {group.map((id) => (
+                  <Work key={id} work={projects.find((p) => p.id === id)!} />
+                ))}
+              </div>
             ))}
-          </div>
-        </section>
+          </section>
 
-        <section id="evidence" className="evidence" aria-labelledby="evidence-h">
-          <div className="section-head">
-            <h2 id="evidence-h">The evidence</h2>
-            <p>One checked figure for each work. Follow it to where it was measured.</p>
-          </div>
-          <ul className="evidence__list">
-            {projects.map((p) => (
-              <li key={p.id}>
-                <a href={EVIDENCE[p.id]}>
-                  <span className="evidence__figure">{p.proof.figure}</span>
-                  <span className="evidence__label">
-                    <b>{p.title}</b> {p.proof.label}
-                  </span>
-                  <ArrowRight />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
+          <section id="evidence" className="evidence slab slab--ink" aria-labelledby="evidence-h">
+            <div className="section-head">
+              <h2 id="evidence-h">The evidence</h2>
+              <p>One figure for each work, linked to where it comes from.</p>
+            </div>
+            <ul className="evidence__list">
+              {projects.map((p) => (
+                <li key={p.id} data-art={p.id}>
+                  <a href={EVIDENCE[p.id]}>
+                    <span className="evidence__figure">{p.proof.figure}</span>
+                    <span className="evidence__label">
+                      <b>{p.title}</b> {p.proof.label}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
 
-        <section id="practice" className="practice" aria-labelledby="practice-h">
-          <h2 id="practice-h">Practice</h2>
-          <ol>
-            <li>Every claim is traceable to code, tests or the repository.</li>
-            <li>What is implemented and what is planned are always kept apart.</li>
-            <li>What is missing is left out and said so, never filled in.</li>
-          </ol>
-        </section>
+          <section id="practice" className="practice" aria-labelledby="practice-h">
+            <h2 id="practice-h">Practice</h2>
+            <ol className="title">
+              <li>Every technical claim is traceable to code, tests or the repository.</li>
+              <li>What is implemented and what is planned are always kept apart.</li>
+              <li>What is missing is left out and said so, never filled in.</li>
+            </ol>
+          </section>
 
-        <Chronology />
-        <Materials />
-        <Contact />
+          <Chronology />
+          <Materials />
+          <Contact />
+        </Below>
       </main>
-      <Footer />
+      <Below>
+        <Footer slab />
+      </Below>
     </>
   );
 }

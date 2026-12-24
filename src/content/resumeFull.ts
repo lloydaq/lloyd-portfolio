@@ -63,7 +63,7 @@ export const fullProjects: FullProject[] = [
     stack: 'Python, FastAPI, Pydantic, pandas, NumPy, scikit-learn, optional Cleanlab; HTML, CSS, JavaScript',
     points: [
       'Built a local-first diagnostics tool for machine-learning datasets: CSVs of up to 10 MB, 200,000 rows and 500 columns are profiled and screened for exact and near-duplicate rows, column quality, consistency, target problems and leakage.',
-      'Built a leakage screen with stated thresholds (Goodman–Kruskal λ ≥ 0.8, single-feature ROC AUC ≥ 0.99, |Pearson r| ≥ 0.99); on its churn sample it caught a near-perfect leaking column and 20 of 180 test rows copied from training.',
+      'Built a leakage screen with stated thresholds (Goodman–Kruskal λ ≥ 0.8, single-feature ROC AUC ≥ 0.99, |Pearson r| ≥ 0.99); on its synthetic churn sample it caught a near-perfect leaking column and 20 of 180 test rows copied from training.',
       'Added opt-in ML checks: label review with optional Cleanlab, train/test overlap, Split Doctor split advice, and reproducible model-impact experiments.',
       'Added workflow tools: version comparison, data contracts, a datasheet draft, a finding review log, and a command-line quality gate for CI.',
       'Reported findings with evidence, why they matter, a next step and their limitations, with no single quality score; strict JSON and script-free HTML reports.',

@@ -1,6 +1,6 @@
 ---
 name: Lloyd Dsouza — portfolio
-description: Gallery of Working Things. Six projects hung as framed works, each with its own generative artwork, a wall label and a feature-length case study. Warm paper by day, a dark gallery by night, ink between the two.
+description: Gallery of Working Things, second hang. Six projects shown as six relief prints, each one block of ink cut by code. Heavy wood type, paper by day, the negative by night.
 colors:
   day-ground: "#f3eee4"
   day-raised: "#fbf8f2"
@@ -18,35 +18,55 @@ colors:
   night-hairline: "#2a2723"
   night-accent: "#ff6a4d"
 typography:
-  display: { fontFamily: "'Fraunces', 'Display Stand-in', serif", fontWeight: 400, lineHeight: 0.86, letterSpacing: "-0.035em", fontVariation: "'opsz' 144, 'SOFT' 0, 'WONK' 0" }
+  display: { fontFamily: "'Fraunces', 'Display Stand-in', serif", fontWeight: 900, lineHeight: 0.92, letterSpacing: "-0.03em", fontVariation: "'opsz' 144, 'SOFT' 0, 'WONK' 0" }
+  title: { fontFamily: "'Fraunces', 'Display Stand-in', serif", fontWeight: 600, lineHeight: 1.15, letterSpacing: "-0.01em", fontVariation: "'opsz' 30" }
   text: { fontFamily: "'Inter Tight', system-ui, sans-serif", fontSize: "1.0625rem–1.125rem", fontWeight: 400, lineHeight: 1.6 }
-  meta: { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: "0.8125rem", fontWeight: 400, lineHeight: 1.5 }
+  label: { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: "0.8125rem", fontWeight: 400, lineHeight: 1.5 }
 rounded: { none: "0" }
 ---
 
 # Gallery of Working Things
 
-The site is a small exhibition. Each project is a framed work with its own artwork, a museum
-wall label that says what it is and what it is not, and a case study laid out like a magazine
-feature. The interface recedes: no cards, no glows, no glass panels. `PRODUCT.md` is binding
-for every fact and caveat; this file is binding for how they look.
+The site is a small exhibition of prints. Each project is a relief print: a solid block of
+ink, cut by a small program, with a museum wall label that says what the work is and what it
+is not, and a case study laid out like a feature. `PRODUCT.md` is binding for every fact and
+caveat; this file is binding for how they look.
 
-## How the direction was chosen
+## The idea: one block of ink
 
-Three covers and two walls were sketched with the real artwork and compared as screenshots.
+A relief printer inks a block and cuts away what should stay paper. That is the whole system:
+
+1. **Block.** Large areas of solid ink, and wood type heavy enough to be a block itself.
+2. **Cut.** One mark, `cut()`: a gouge stroke that enters as a point, bites widest just past
+   its middle and lifts out. Every artwork is made of it.
+3. **Counterchange.** Where type meets a block, figure and ground change places: paper letters
+   on ink above the line, ink letters on paper below it. Night is not a second palette but the
+   negative of the same print.
+
+Counterchange is the signature. It is on the cover (`Dsouza` stands half in the ink that holds
+the small print), under every plate on the wall, on every case study's cover, in
+the email address that closes the home page and in the name on the résumé. One device, only for
+names.
+
+### Why it replaced the first hang
+
+The first version of this gallery (22 December 2026) drew every work in thin pen strokes with a
+light Fraunces beside it. It was correct and quiet: six delicate pictures that needed a second
+look. A recruiter on a phone does not give a second look. Prints are read at arm's length.
+
+### What was sketched
+
+Covers and walls were built with the real type, art and copy, and compared as screenshots.
 
 | Sketch | Verdict |
 |---|---|
-| **Cover A: full field, name in two lines** | **Chosen.** The name is unmistakably the largest thing on the site and the artwork owns the whole screen. In the sketch the strokes left a rectangular hole around the name; in the build they part around the letterforms themselves. |
-| Cover B: framed field, name overlapping the frame | Literal ("a picture in a gallery"), and the clearing inside the frame looked like a mistake. The name had to shrink. |
-| Cover C: field with the name on one line | Handsome on a wide screen, but the name is a third smaller and has no equivalent on a phone. |
-| **Wall A: staggered twelve-column hang** | **Chosen.** Plates of different sizes and proportions, labels beside them where a gallery would put them, and one full-bleed work. |
-| Wall B: ledger of huge titles with small plates | Fastest to scan, but it demotes the art to thumbnails and reads as a list of six equal things. |
-
-Two ideas went further than the brief: **artworks have coloured grounds** (teal, straw,
-ultramarine, blush, mustard, sage) instead of all sitting on paper, because six ink-on-cream
-drawings made one grey wall; and **Inkshift's plate is the library itself**: press it and the
-page changes theme from that exact point.
+| **Cover A, Broadside:** both names justified to one measure in black wood type, the field of cuts running through them | **Chosen.** The name is the picture. Ink cuts on paper outside the letters turn into paper cuts in ink inside them, so the field and the name are one print. |
+| Cover B, Sheet: the name in paper, carved out of a sheet of ink | Strong at the top, but the name is half the size and the lower third is an ordinary hero. On a phone it is a dark box over a form. |
+| Cover C, Marks only: no solid letters, the name appears in the cuts alone | The purest version of the idea, and nobody could read it. |
+| **Wall D, Interlocked:** plates bleed off alternate edges and overlap like a stack of proofs, each label beside its plate, one work edge to edge | **Chosen.** Two works are always in view, so the wall is about a screen shorter than A, and no two rows are alike. |
+| Wall A, Rooms: one work per row, alternating sides | Each work gets its room, but left, right, left, right is a pattern every landing page has. |
+| Wall B, Salon: all six in one tight cluster, labels in a key below | Beautiful in one screenshot. It separates every caveat from the work it belongs to, and becomes an ordinary list on a phone. |
+| Wall C, Split: a fixed picture with labels scrolling past | Shows one work at a time and hides five. |
 
 ## Colour
 
@@ -64,96 +84,153 @@ carrier of meaning.
 | `--accent` (marks, fills) | `#d6402b` | 3.9 / 4.2 | `#ff6a4d` | 6.9 / 6.4 |
 | `--accent-text` | `#b3321f` | 5.3 / 5.8 | `#ff6a4d` | 6.9 / 6.4 |
 
-**Artwork palettes** live in `src/styles/art.css`, one ground, one line and two tones per
-project and theme. They appear only inside that project's artwork and as the 3px rule on its
-wall label. Never as text, buttons or section backgrounds.
+Two slabs of solid colour divide the home page, the way a two-colour broadside is printed in
+black and one red. `.slab` re-maps the tokens above, so nothing inside needs its own rules.
+
+| Slab | Day | Text on it | Night | Text on it |
+|---|---|---|---|---|
+| `.slab--ink` (evidence) | `#15130f` | paper 16.0, secondary 8.7 | `#1a1815` | cream 14.7, secondary 8.3 |
+| `.slab--red` (contact) | `#b3321f` | paper 5.4 | `#8f2818` | cream 7.0 |
+
+**Prints** live in `src/styles/art.css`: a ground, a block and two further inks per project and
+theme. They appear only inside that project's print, in the block its title stands in, and as
+the thin rule on its wall label. Never as text, buttons or section backgrounds. Letters cut
+into a block are always at least 8.9 to 1 against it.
+
+| Work | Day ground, block | Night ground, block |
+|---|---|---|
+| TND | mustard `#ecb23f`, `#17140e` | `#211a0a`, mustard |
+| DataSentry | mint `#cfe0d4`, `#14221c` | `#13201b`, `#b9d3c2` |
+| FlowCast | salmon `#f0a58c`, `#1a1512` | `#2a1712`, salmon |
+| CampusSignal | lilac `#eadcf0`, `#1f1530` | `#1c1329`, `#cdb4e6` |
+| Scamuraii | sky `#8fb4d9`, `#14182a` | `#10192c`, sky |
+| Inkshift | paper `#fbf8f2`, `#15130f` | `#1a1815`, `#efe9dd` |
 
 ## Type
 
-- **Display: Fraunces**, one weight, with its optical-size and soft axes. Large
-  sizes use `opsz` 144 and `SOFT` 0, so hairlines go fine and the serifs stay sharp; mid-size
-  headings use `opsz` 72 and a little `SOFT`. The name on the cover is the largest text on the
-  site: about 21vw, held by the viewport height. Italic for
-  subtitles and asides only.
+- **Display: Fraunces Black** (900, `opsz` 144, `WONK` 0). Wood type: the name, section heads,
+  titles of works, large figures. Its `SOFT` axis is the hover: serifs swell like ink spreading
+  into paper. The name on the cover is the largest text on the site.
+- **Titles: Fraunces SemiBold** (600, `opsz` 30) for subtitles, callouts and headings inside a
+  section.
 - **Text: Inter Tight**, 17–18px at 1.6, never wider than 66 characters.
-- **Meta: JetBrains Mono**: catalogue numbers, dates, code, paths, commands. Not for
-  sentences.
-- Tabular lining numerals in tables and figures, real quotes, en dashes in ranges, small caps
-  for the terms on a wall label.
-- The files in `src/fonts/` are cut from `@fontsource` by `npm run fonts` to the characters and
-  axes the site uses (Fraunces: 118 KB to 40 KB). A new character in the content needs adding
-  to that script. Stand-ins sized like the real faces show first, so nothing jumps and the
-  first paint is the largest one.
+- **Labels: JetBrains Mono**: catalogue numbers, dates, code, paths, commands. Small caps for
+  the terms on a wall label. Not for sentences.
+- Tabular lining figures in tables, real quotes, en dashes in ranges.
+- `npm run fonts` cuts the files in `src/fonts/` from `@fontsource` to the characters and axes
+  the site uses. A new character in the content needs adding to that script. Stand-ins sized
+  like the real faces show first, so nothing jumps.
+
+| Step | Size |
+|---|---|
+| Cover | both lines fill one measure: `measure / 2.254` and `measure / 3.042` |
+| Title of a work | 9–20vw, set per work so it fills its plate |
+| Section head | `clamp(3rem, 1.4rem + 6vw, 7.5rem)` |
+| Case study head | `clamp(2.125rem, 1.25rem + 2.9vw, 4rem)` |
+| Title | `clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem)` |
+| Text, small, tiny | 17–18px, 15px, 13px |
 
 ## Layout
 
-Twelve columns, 24px gutters, page margin `clamp(1.25rem, 3.4vw, 4rem)`, no maximum width for
-art and a 66ch maximum for text. Six widths are composed separately: 360, 390, 768, 1024,
-1440, 1920. Corners are square everywhere; prints and labels are cut, not moulded.
+Page margin `clamp(1.25rem, 3.4vw, 4rem)`; 24 columns on the wall, 12 in text; no maximum width
+for prints and 66ch for text. Six widths are composed: 360, 390, 768, 1024, 1440, 1920. Corners
+are square: blocks are cut, not moulded. Rules are thick (6px, ink) or not there; hairlines only
+inside tables.
 
-**Home** (at most 12 desktop screens, 16 phone screens, 1,200 words): cover, the works, the
-evidence, practice, chronology, materials, colophon and contact.
+**Home** (at most 12 desktop screens, 16 phone screens, 1,200 words)
 
-**Case study**: full-bleed artwork, the title on a paper notch cut out of it, a standfirst, a
-narrow marginal column of wall-label facts beside numbered sections, screenshots as large
-captioned figures, and the next work as a large plate.
+| Section | Composition |
+|---|---|
+| Cover | Name justified to the measure, field through it, small print in the ink at the foot |
+| The works | Interlocked pair, full-bleed FlowCast, interlocked pair mirrored, Inkshift wide |
+| The evidence | Ink slab. Six figures set as a broadside: three lines, each filling the measure |
+| Practice | Three sentences at title size beside the head |
+| Chronology | A horizontal rule of ink notched once per milestone, scroll-snapped |
+| Materials | Six groups in three columns, each entry with the numbers of the works that use it |
+| Contact | Red slab. The email address straddles its edge, then résumé, availability, colophon |
+
+**Case study**: the print edge to edge with the title straddling its block; standfirst; a narrow
+margin of wall-label facts and contents beside numbered sections. A section opens on a thick
+ink bar with its number cut into a tab of the same ink, and the contents mark the section being
+read with the same tab. Each screenshot stands right after the text it illustrates, framed in
+ink and bleeding off the right edge. The next work closes the page as a large plate.
+
+**Résumé**: the page is the sheet. The name straddles a block of ink that holds the downloads;
+each section opens on the same ink bar and tab as a case study's, with its name in the tab, over
+three columns: the section, what it was, what came of it. Print and PDF drop all of it for one
+plain column, black on white.
 
 ## The art engine (`src/art/`)
 
 Canvas 2D, no dependencies, no WebGL: every piece holds its frame rate without it.
 
-- `engine.ts` runs one piece on one canvas. A **piece is a function of time**, so any frame is
-  a finished picture: a still, a poster and a paused animation all look complete.
-- Deterministic: a fixed seed per work, `mulberry32` and gradient noise in `noise.ts`.
-- Loaded after first paint, on idle, one chunk per piece. At most 45 frames a second,
-  30 on
-  small screens, and fewer still on a machine whose frames arrive late. Resolution is capped at
-  2× (1.5× for large canvases and phones), with finer, fewer marks on small screens.
+- `cuts.ts` holds the shared marks: `cut`, `furrow` (a long cut along a curve), `disc`, seeded
+  random numbers and gradient noise. `engine.ts` runs one piece on one canvas.
+- A **piece is a function of time**, so any frame is a finished picture: a still, a poster and a
+  paused animation all look complete. A fixed seed per work, so it is the same print every time.
+- Loaded after first paint, on idle, one chunk per piece. At most 45 frames a second, 30 on
+  small screens, fewer on a machine whose frames arrive late. Resolution is capped at 2× (1.5×
+  for large canvases and phones), with finer, fewer marks on small screens.
 - Runs only while on screen, the tab is visible and motion is welcome. With reduced motion or
   the site's switch it draws one still frame.
-- `public/art/*.svg` are posters recorded from the same code (`npm run art:posters`). They
-  show before the canvas, and instead of it where canvas is unavailable.
+- `public/art/*.svg` are posters recorded from the same code (`npm run art:posters`). They show
+  before the canvas, and instead of it where canvas is unavailable. The five works with a case
+  study have two, one composed for a plate and one for a wide cover; the page picks by the shape
+  of the frame, so the canvas takes over exactly in place.
 - Colours are read from CSS and repainted synchronously when `data-theme` changes, before the
   ink bleed takes its snapshot.
 - Everything is `aria-hidden`. The metaphors are never described as data.
 
-| Work | Artwork |
-|---|---|
-| Cover | Ink strokes on a curl-noise field that part around the letters of the name. Once on load they gather into “LD”, hatched like an engraving, then let go. They bend round the pointer, turn as the page scrolls, and a press redraws the field in a ripple. |
-| TND | Loose strokes find an anchor and line up around it; some stay visibly adrift. |
-| DataSentry | A calm grid of unequal dots with a few blocks that repeat another exactly, quietly bracketed. |
-| FlowCast | Dashes streaming along curved lanes; slow waves roll back through them. |
-| CampusSignal | Rooms whose occupants circle in their own way and never cross a wall. |
-| Scamuraii | A loud voice inside a shield that breaks at one point and runs steady from there. |
-| Inkshift | One drop bleeding out along the paper's fibres, then pulling back. |
+| Work | Print | Why |
+|---|---|---|
+| Cover | A curl-noise field of cuts through the name. On load it draws in to the L and the D, holds, and floods back. It bends round the pointer, turns as the page scrolls, and a press recuts it in a ripple. | Working things, made of marks |
+| TND | A fingerprint. Ridges lock on to one point of evidence; the cuts that found nothing lie loose around it. | A claim is matched, or said not to be |
+| DataSentry | A grid of discs, each cut differently, on two sheets. Three pairs are identical, and ringed. | Rows copied from training into the holdout |
+| FlowCast | An interchange from the air, traffic bunching and stretching. | Traffic, forecast |
+| CampusSignal | A floor plan. Every room moves in its own way and nobody crosses a wall. | Colleges that cannot see each other |
+| Scamuraii | A voice inside a shield breaks at one point and runs steady from there. | The call that stops at a serious slip |
+| Inkshift | A bleed that turns the field it covers to its negative. | The theme switch itself |
 
 ## Motion
 
-Ink settles, paper turns. Interface motion is 150–450ms on `cubic-bezier(.16, 1, .3, 1)`;
-only art runs longer. Plates rise and settle with `animation-timeline: view()` where it exists
-and are simply there where it does not. No scroll hijacking and no pinning. With reduced
-motion, from the system or the site's switch (`m`), motion is removed, not shortened.
+Ink settles, paper turns. Interface motion is 150–450ms on `cubic-bezier(.16, 1, .3, 1)`; only
+the prints run longer.
 
-The **ink theme switch** (`themeSwitch.ts`, published as Inkshift) is the signature: it bleeds
-from the exact point pressed, a second press pulls it back, and it is instant with reduced
-motion. Pages change with cross-document view transitions; the title and the plate of the work
-you open become the case study's title and cover.
+- **The line moves.** Two registered properties place the edge of a block. As a plate arrives,
+  `--rise` brings the ink up through its title (`animation-timeline: view()`, simply in place
+  where that is missing); on hover or focus `--fill` floods the letters. Paint only, no layout.
+- **Swell.** Links set in Fraunces Black go from `SOFT` 0 to 100.
+- **Wipe.** A pointer that comes to a plate, or keyboard focus, wipes in the real screenshot;
+  touch gets a button. A pointer that only rests while the page scrolls under it changes nothing.
+- No scroll hijacking and no pinning. With reduced motion, from the system or the site's switch
+  (`m`), motion is removed, not shortened.
+
+The **ink theme switch** (`themeSwitch.ts`, published as Inkshift) bleeds from the exact point
+pressed, a second press pulls it back, and it is instant with reduced motion. The pressed control
+is painted first and the page is captured after, so a slow phone still answers at once. Pages change with
+cross-document view transitions: the print and the straddling title of the work you open become
+the case study's cover.
 
 ## Components
 
-- **Wall label**: 3px rule in the work's ground colour, number, title, italic subtitle, then
-  terms (Made, Medium, Proof, Status) in small caps with their values. Status always carries the
-  project's caveat.
-- **Plate**: the artwork, linked to its case study. Hover or keyboard focus wipes in the real
-  screenshot; touch gets a “Show screenshot” button, because nothing may depend on hover.
-- **Buttons**: square, 48px tall, 1.5px ink border; the primary one is solid ink. Text links
-  are underlined at 1px and thicken on hover.
+- **Straddle**: a title half in a block, half on paper. `font-size` sets everything else. The
+  text is one element with a two-stop gradient clipped to it; in forced colours it is plain text.
+- **Plate**: a print, its block and its title, linked to the case study. Where one lies on
+  another, a margin of its own paper keeps the two blocks of ink apart.
+- **Wall label**: thin rule in the work's colour, number, subtitle, pitch, then terms (Made,
+  Medium, Proof, Status) in small caps. Status always carries the project's caveat.
+- **Buttons**: square, 48px tall, solid ink or a 2px ink outline. Text links are underlined at
+  1px and thicken on hover.
 - **Command palette** (`/`, Ctrl/Cmd+K, or the Menu button): an ARIA combobox over the site's
-  own content and the old terminal's commands. On phones it is also the menu. It can turn the
-  single-key shortcuts off.
-- **Theme control**: a drop of ink and the name of the theme it leads to.
-- **Focus**: 2px accent outline, 3px offset. Plates and the next work, which are pictures, get a
-  two-tone ring drawn on top instead.
+  own content and the old terminal's commands. A block of ink rolled down from the top edge, the
+  query in wood type. Before anything is typed it reads as a contents page; after, as one list.
+  The active option is a bar of paper, and its description carries the work's caveat. On phones
+  it is also the menu. Names and keywords are found before anything written about a work. It can
+  turn the single-key shortcuts off.
+- **Theme control**: a disc, half ink and half paper, that turns over, and the name of the theme
+  it leads to.
+- **Focus**: 3px accent outline, 3px offset. Prints, which are pictures, get a two-tone ring
+  drawn on top instead.
 - **Tables**: hairlines only; on narrow screens each row becomes a labelled block.
 
 ## Budgets
@@ -163,6 +240,7 @@ mobile at least 95 in every category; LCP 2.0s, CLS 0.05, INP 200ms.
 
 What keeps the first paint fast: each page's header and first screen are in its HTML
 (`scripts/prerender.mjs`), and on a cold arrival the script starts only after they have
-painted. Every link works before it, and a button pressed early does its work once the script
-is there. On a move between pages the script blocks rendering instead, so the view transition's
-picture is of the finished page.
+painted. The app then takes that markup over as it stands and adds the rest under it
+(`Below.tsx`), so the name is painted once and not again by the script. Every link works before
+it, and a button pressed early does its work once the script is there. On a move between pages
+the script blocks rendering instead, so the view transition's picture is of the finished page.

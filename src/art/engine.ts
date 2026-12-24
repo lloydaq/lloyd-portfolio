@@ -42,7 +42,7 @@ export const SEEDS: Record<ArtId, number> = {
   flowcast: 207,
   campussignal: 41,
   scamuraii: 8,
-  inkshift: 3,
+  inkshift: 30,
 };
 
 function readTones(el: Element): Tones {
@@ -50,7 +50,7 @@ function readTones(el: Element): Tones {
   const v = (name: string) => css.getPropertyValue(name).trim();
   return {
     ground: v('--art-ground'),
-    line: v('--art-line'),
+    block: v('--art-block'),
     a: v('--art-a'),
     b: v('--art-b'),
     extra: [1, 2, 3, 4, 5, 6].map((n) => v(`--art-extra-${n}`)).filter(Boolean),
@@ -114,6 +114,8 @@ export async function hang(canvas: HTMLCanvasElement, id: ArtId): Promise<(() =>
     if (prefersReducedMotion()) clock = Math.max(clock, piece.still);
     paint();
     canvas.parentElement!.dataset.hung = 'true';
+    // The cover's poster lies with the name, not beside the canvas.
+    if (id === 'cover') surface.dataset.hung = 'true';
   };
 
   const tick = (now: number) => {

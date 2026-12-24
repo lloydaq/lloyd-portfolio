@@ -1,4 +1,6 @@
-import { FullSizeLink, SIZES_GALLERY_LEAD, SIZES_GALLERY_TILE, ThemedShot } from '../components/ThemedShot';
+import { Fragment } from 'react';
+import { CaseFigure } from '../components/CaseFigure';
+import { Whole } from '../components/Code';
 import {
   campusSignal,
   decisions,
@@ -45,7 +47,27 @@ const requestPath = [
   ['Answer', 'Anything outside the college answers 404, the same as something that does not exist'],
 ] as const;
 
+/** Finished phases, then open ones: two lists, so the ink rule between them shows the split. */
+const phases = (['done', 'open'] as const).map((status) => roadmap.filter((item) => item.status === status));
+
+const codeNames = /((?:backend\/)?app\/policies\/|\(college_id, id\)|college_id)/;
+const adrNumbers = /(ADR-\d+)/;
+
+/** Sets paths and columns as code. They and the ADR numbers stay whole: no line ends inside one. */
+function Refs({ text }: { text: string }) {
+  return text.split(codeNames).map((part, i) =>
+    i % 2 === 1 ? (
+      <code key={i} className="nowrap">
+        {part}
+      </code>
+    ) : (
+      <Whole key={i} text={part} match={adrNumbers} as="span" />
+    ),
+  );
+}
+
 export function CampusSignalStudy() {
+  const [home, issue, notices] = screenshots;
 
   return (
     <CasePage meta={meta}>
@@ -59,11 +81,12 @@ export function CampusSignalStudy() {
           </p>
           <p>
             CampusSignal brings notices, department pages, a moderated community, academic records and
-            problem reporting into one place, for many colleges at once, without any college ever
-            seeing another’s data.
+            problem reporting into one place, for many colleges at once,{' '}
+            <a href="#isolation">without any college ever seeing another’s data</a>.
           </p>
         </div>
         <p className="callout">{campusSignal.disclaimer}</p>
+        <CaseFigure n={1} shot={home} />
       </section>
 
       <section id="users" className="case__section" aria-labelledby="users-h">
@@ -88,7 +111,10 @@ export function CampusSignalStudy() {
           </p>
         </div>
         <table className="spec-table spec-table--stack">
-          <caption>Product areas and the backend modules that own them, under backend/app/</caption>
+          <caption>
+            Product areas and the backend modules that own them, under{' '}
+            <code className="nowrap">backend/app/</code>
+          </caption>
           <thead>
             <tr>
               <th scope="col">Area</th>
@@ -97,12 +123,17 @@ export function CampusSignalStudy() {
             </tr>
           </thead>
           <tbody>
-            {modules.map(([area, does, file]) => (
+            {modules.map(([area, does, files]) => (
               <tr key={area}>
                 <th scope="row">{area}</th>
                 <td data-label="What it does">{does}</td>
                 <td data-label="Module">
-                  <code className="file">{file}</code>
+                  {files.split(', ').map((file, i) => (
+                    <Fragment key={file}>
+                      {i > 0 && ', '}
+                      <code className="nowrap">{file}</code>
+                    </Fragment>
+                  ))}
                 </td>
               </tr>
             ))}
@@ -115,7 +146,8 @@ export function CampusSignalStudy() {
         <div className="prose">
           <p>
             Isolation is the core requirement, so it is enforced at every layer a request passes
-            through, and the database backs it up with composite foreign keys.
+            through, and the database backs it up with{' '}
+            <a href="#decisions">composite foreign keys</a>.
           </p>
         </div>
         <table className="spec-table spec-table--stack">
@@ -130,11 +162,14 @@ export function CampusSignalStudy() {
             {requestPath.map(([layer, does]) => (
               <tr key={layer}>
                 <th scope="row">{layer}</th>
-                <td data-label="What it enforces">{does}</td>
+                <td>
+                  <Refs text={does} />
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
+        <CaseFigure n={2} shot={notices} />
       </section>
 
       <section id="issues" className="case__section" aria-labelledby="issues-h">
@@ -147,12 +182,16 @@ export function CampusSignalStudy() {
           </p>
         </div>
         <table className="spec-table spec-table--stack">
-          <caption>Transitions, from services/issues/state_machine.py</caption>
+          <caption>
+            Transitions, from <code className="nowrap">services/issues/state_machine.py</code>
+          </caption>
           <thead>
             <tr>
               <th scope="col">Change</th>
               <th scope="col">Who may make it</th>
-              <th scope="col">Note required</th>
+              <th scope="col" className="nowrap">
+                Note required
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -165,25 +204,12 @@ export function CampusSignalStudy() {
             ))}
           </tbody>
         </table>
-
-        <div className="case__gallery">
-          {screenshots.map((shot, i) => (
-            <figure key={shot.light} className={`figure${i === 0 ? ' case__gallery-lead' : ''}`}>
-              <div className="figure__frame">
-                <ThemedShot shot={shot} sizes={i === 0 ? SIZES_GALLERY_LEAD : SIZES_GALLERY_TILE} />
-              </div>
-              <figcaption>
-                <b>Figure {i + 1}.</b> {shot.caption}
-                <FullSizeLink shot={shot} />
-              </figcaption>
-            </figure>
-          ))}
-        </div>
+        <CaseFigure n={3} shot={issue} />
       </section>
 
       <section id="decisions" className="case__section" aria-labelledby="decisions-h">
         <h2 id="decisions-h">Key engineering decisions</h2>
-        <table className="spec-table spec-table--stack">
+        <table className="spec-table spec-table--stack" aria-labelledby="decisions-h">
           <thead>
             <tr>
               <th scope="col">Decision</th>
@@ -195,9 +221,11 @@ export function CampusSignalStudy() {
             {decisions.map((d) => (
               <tr key={d.title}>
                 <th scope="row">{d.title}</th>
-                <td data-label="Why">{d.why}</td>
+                <td data-label="Why">
+                  <Refs text={d.why} />
+                </td>
                 <td data-label="What it costs" className="muted">
-                  {d.cost}
+                  <Refs text={d.cost} />
                 </td>
               </tr>
             ))}
@@ -209,7 +237,9 @@ export function CampusSignalStudy() {
         <h2 id="security-h">Security</h2>
         <ul className="limit-list">
           {securityPoints.map((p) => (
-            <li key={p}>{p}</li>
+            <li key={p}>
+              <Refs text={p} />
+            </li>
           ))}
         </ul>
       </section>
@@ -234,11 +264,13 @@ export function CampusSignalStudy() {
               <td className="num" data-label="Runs">
                 1,410
               </td>
-              <td data-label="Result">All passed</td>
+              <td data-label="Result" className="nowrap">
+                All passed
+              </td>
               <td data-label="Conditions" className="muted">
                 Run on 10 November 2026 with Python 3.12 on Linux, unit and database integration tests
-                together, against a disposable local PostgreSQL 16 (the project targets 17). Includes the
-                tenant-isolation suite and the route-inventory check.
+                together, against a disposable local <span className="nowrap">PostgreSQL 16</span> (the
+                project targets 17). Includes the tenant-isolation suite and the route-inventory check.
               </td>
             </tr>
             <tr>
@@ -246,20 +278,27 @@ export function CampusSignalStudy() {
               <td className="num" data-label="Runs">
                 355
               </td>
-              <td data-label="Result">All passed</td>
+              <td data-label="Result" className="nowrap">
+                All passed
+              </td>
               <td data-label="Conditions" className="muted">
                 Same day, Node 22: components, the API client, theme and a WCAG colour-contrast suite.
               </td>
             </tr>
             <tr>
-              <th scope="row">Browser (Playwright + axe)</th>
+              <th scope="row">
+                Browser <span className="nowrap">(Playwright + axe)</span>
+              </th>
               <td className="num" data-label="Runs">
                 None
               </td>
-              <td data-label="Result">Not run for this page</td>
+              <td data-label="Result" className="nowrap">
+                Not run for this page
+              </td>
               <td data-label="Conditions" className="muted">
-                The project runs them in CI at 1280 and 390 px, failing on any WCAG A/AA violation axe
-                finds, plus full-stack journeys against a real API, database and mail catcher.
+                The project runs them in CI at 1280 and <span className="nowrap">390 px</span>, failing on
+                any WCAG A/AA violation axe finds, plus full-stack journeys against a real API, database
+                and mail catcher.
               </td>
             </tr>
           </tbody>
@@ -279,19 +318,21 @@ export function CampusSignalStudy() {
         <h2 id="future-h">Future improvements</h2>
         <div className="prose">
           <p>
-            Where each phase stands, from the project’s Phases.md. A phase is marked done only when its
-            definition of done is verified.
+            Where each phase stands, from the project’s <code>Phases.md</code>. A phase is marked done
+            only when its definition of done is verified.
           </p>
         </div>
-        <ul className="status-list">
-          {roadmap.map((item) => (
-            <li key={item.text}>
-              <span className="status-mark" data-status={item.status} aria-hidden="true" />
-              <span>{item.text}</span>
-              <span className="status-label">{item.status === 'done' ? 'Done' : 'Open'}</span>
-            </li>
-          ))}
-        </ul>
+        {phases.map((items) => (
+          <ul key={items[0]?.status} className="status-list">
+            {items.map((item) => (
+              <li key={item.text}>
+                <span className="status-mark" data-status={item.status} aria-hidden="true" />
+                <span>{item.text}</span>
+                <span className="status-label">{item.status === 'done' ? 'Done' : 'Open'}</span>
+              </li>
+            ))}
+          </ul>
+        ))}
       </section>
     </CasePage>
   );

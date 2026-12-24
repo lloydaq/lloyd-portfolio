@@ -15,7 +15,7 @@ export const campusSignal = {
   stack:
     'Python, FastAPI, SQLAlchemy 2, Alembic, Pydantic, PostgreSQL; React 19, TypeScript, Vite, Tailwind CSS, TanStack Query',
   disclaimer:
-    'CampusSignal is not deployed and has no real users. Every college, person and record in it is fictional demo data, labelled as such on every screen, and it never connects to a college’s own systems.',
+    'CampusSignal is not deployed and has no real users. Every college, person and record in it is fictional demo data, and it never connects to a college’s own systems.',
 } as const;
 
 export const features = [
@@ -128,7 +128,7 @@ export const screenshots: Screenshot[] = [
     height: 1800,
     alt: 'CampusSignal student home for the demo college Mangalore Institute of Technology and Engineering, labelled as demo data: an urgent examination notice, today’s class CS302 Database Management Systems at 11:00, an empty attendance summary, and one open issue in progress.',
     caption:
-      'A student’s home in a demo college: the urgent notice, today’s class, attendance and their open issue, each from its own module.',
+      'A student’s home in the demo college: the urgent notice, today’s class, attendance and their open issue, each from its own module. The demo borrows the name of my own college; everything in it is made up.',
   },
   {
     light: '/campussignal/campussignal-issue-light.png',

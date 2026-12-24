@@ -91,7 +91,7 @@ export const resumeProjects: ResumeProject[] = [
     stack: 'Next.js, TypeScript, Supabase, Claude (OpenRouter), Hey Koala voice agent · with Om Patkar · ForgeX 2026, top 10',
     status: 'github.com/lloydaq/Scamuraii',
     points: [
-      'Built AI practice scam calls for elderly users in Kannada, Hindi and English that stop and coach at the first slip.',
+      'Built AI practice scam calls for elderly users in Kannada, Hindi and English that stop and coach at a serious slip.',
       'Wired a voice agent to HMAC-signed tools. The ForgeX AI key expired on 6 Dec 2026: the site plays ready-made English calls; live voice calls are offline.',
     ],
   },
@@ -112,7 +112,7 @@ export const resumeProjects: ResumeProject[] = [
     status: 'runs locally, not deployed · github.com/lloydaq/DataSentry',
     points: [
       'Built a tool screening CSVs of up to 200,000 rows for target leakage, label conflicts and quality issues.',
-      'Caught a near-perfect leaking column and 20 of 180 test rows copied from training on its churn sample.',
+      'Caught a near-perfect leaking column and 20 of 180 test rows copied from training on its synthetic churn sample.',
     ],
   },
   {

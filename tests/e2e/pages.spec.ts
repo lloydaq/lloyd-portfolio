@@ -27,6 +27,23 @@ for (const { name, path } of pages) {
       expect(errors).toEqual([]);
     });
 
+    test('the app keeps the first screen that has already painted', async ({ page }) => {
+      // Replacing it would paint the largest words twice, the second time only once the script is in.
+      await page.addInitScript(() =>
+        addEventListener('DOMContentLoaded', () => {
+          (window as unknown as { __first: Element[] }).__first = Array.from(document.querySelectorAll('h1, main p, header a'));
+        }),
+      );
+      await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+      await open(page, path);
+      const [painted, kept] = await page.evaluate(() => {
+        const { __first } = window as unknown as { __first: Element[] };
+        return [__first.length, __first.filter((e) => e.isConnected).length];
+      });
+      expect(painted).toBeGreaterThan(5);
+      expect(kept).toBe(painted);
+    });
+
     test('has one h1, ordered headings, and alt text on every image', async ({ page }) => {
       await open(page, path);
       await expect(page.locator('h1')).toHaveCount(1);
@@ -76,6 +93,77 @@ for (const { name, path } of pages) {
   });
 }
 
+test('Tab reaches everything on every page, always with a visible ring and never under the header', async ({ page, browserName, isMobile }) => {
+  test.skip(browserName !== 'chromium' || isMobile, 'Walked once, in desktop Chromium.');
+  test.slow();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const { path } of pages) {
+    await open(page, path);
+    const stops = await page
+      .locator('a[href], button, summary, input, [tabindex="0"]')
+      .evaluateAll((els) => els.filter((e) => e.checkVisibility() && (e as HTMLElement).tabIndex >= 0).length);
+    const reached = new Set<string>();
+    const wrong: string[] = [];
+    for (let i = 0; i < stops; i++) {
+      await page.keyboard.press('Tab');
+      const { key, ring, seen } = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement;
+        const all = Array.from(document.querySelectorAll('*'));
+        const drawn = (s: CSSStyleDeclaration) => s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2;
+        const r = el.getBoundingClientRect();
+        const header = document.querySelector('.site-header')!;
+        const top = header.contains(el) ? 0 : header.getBoundingClientRect().bottom;
+        return {
+          key: `${all.indexOf(el)} ${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 40)}`,
+          ring: drawn(getComputedStyle(el)) || drawn(getComputedStyle(el, '::after')),
+          seen: r.bottom > top + 8 && r.top < innerHeight - 8,
+        };
+      });
+      reached.add(key);
+      if (!ring) wrong.push(`${key}: no ring`);
+      if (!seen) wrong.push(`${key}: out of sight`);
+    }
+    expect(wrong, path).toEqual([]);
+    expect(reached.size, path).toBe(stops);
+  }
+});
+
+test('letters cut out of ink are never cut off by their own box', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Measured once: the letters are the same everywhere.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const { path } of pages) {
+    await open(page, path);
+    const cut = await page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLElement>('body *'))
+        .filter((el) => getComputedStyle(el).backgroundClip === 'text' && el.childElementCount === 0)
+        .flatMap((el) => {
+          const face = getComputedStyle(el), text = el.textContent!, last = text.slice(-1);
+          const ctx = document.createElement('canvas').getContext('2d')!;
+          ctx.font = `${face.fontWeight} ${face.fontSize} ${face.fontFamily}`;
+          // An empty box at the end of the line sits on the baseline, just after the last letter.
+          const mark = document.createElement('span');
+          mark.style.cssText = 'display: inline-block; width: 0; height: 0';
+          el.append(mark);
+          const end = mark.getBoundingClientRect(), box = el.getBoundingClientRect();
+          mark.remove();
+          const letter = ctx.measureText(last), under = end.bottom + ctx.measureText(text).actualBoundingBoxDescent - box.bottom;
+          const past = end.left - parseFloat(face.letterSpacing || '0') - letter.width + letter.actualBoundingBoxRight - box.right;
+          return under > 1 || past > 1 ? [`${text}: ${under.toFixed(1)}px below, ${past.toFixed(1)}px past the end`] : [];
+        }),
+    );
+    expect(cut, path).toEqual([]);
+  }
+});
+
+test('the header names the right theme before the script is in', async ({ page }) => {
+  await page.route('**/assets/*.js', (route) => route.abort());
+  for (const [colorScheme, word] of [['light', 'Night'], ['dark', 'Day']] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/');
+    await expect(page.locator('.theme-toggle')).toHaveText(word, { useInnerText: true });
+  }
+});
+
 test('no page shows an excluded project', async ({ page }) => {
   for (const { path } of pages) {
     await open(page, path);
@@ -112,6 +200,16 @@ test.describe('responsive layout', () => {
         await open(page, path);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(overflow, path).toBeLessThanOrEqual(0);
+        // The big titles are clipped with their block, so they would leave the sheet without a scrollbar.
+        const cut = await page.$$eval('.straddle__word', (words) =>
+          words.flatMap((word) => {
+            const range = document.createRange();
+            range.selectNodeContents(word);
+            const { left, right } = range.getBoundingClientRect();
+            return left < 0 || right > document.documentElement.clientWidth ? [`${word.textContent} ${left}–${right}`] : [];
+          }),
+        );
+        expect(cut, path).toEqual([]);
         // 44px on touch screens for everything but links inside a sentence; 24px (WCAG 2.5.8) elsewhere.
         const small = await page.$$eval(
           'button, a, summary',

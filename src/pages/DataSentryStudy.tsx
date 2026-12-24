@@ -1,5 +1,5 @@
-import { Breakable } from '../components/Code';
-import { FullSizeLink, SIZES_GALLERY_LEAD, SIZES_GALLERY_TILE, ThemedShot } from '../components/ThemedShot';
+import { CaseFigure } from '../components/CaseFigure';
+import { Whole } from '../components/Code';
 import {
   dataSentry,
   decisions,
@@ -30,7 +30,7 @@ export const meta: CaseMeta = {
     { id: 'problem', label: 'Problem' },
     { id: 'users', label: 'Intended users' },
     { id: 'architecture', label: 'Architecture' },
-    { id: 'checks', label: 'What it checks' },
+    { id: 'checks', label: 'Checks and leakage' },
     { id: 'decisions', label: 'Engineering decisions' },
     { id: 'security', label: 'Security and privacy' },
     { id: 'testing', label: 'Testing' },
@@ -54,6 +54,9 @@ const operatingLimits = [
   ['Label review', '20,000', 'rows', 'config.py'],
 ] as const;
 
+const headerNames = /(Content-Security-Policy|nosniff|X-Frame-Options: DENY)/;
+const phaseNumbers = /(\(phases? [\d–]+\))/;
+
 export function DataSentryStudy() {
   const [overview, findings, mlChecks] = screenshots;
 
@@ -74,6 +77,7 @@ export function DataSentryStudy() {
           </p>
         </div>
         <p className="callout">{dataSentry.disclaimer}</p>
+        <CaseFigure n={1} shot={overview} />
       </section>
 
       <section id="users" className="case__section" aria-labelledby="users-h">
@@ -141,7 +145,7 @@ export function DataSentryStudy() {
             {findingKinds.map(([kind, meaning]) => (
               <tr key={kind}>
                 <th scope="row">{kind}</th>
-                <td data-label="Meaning">{meaning}</td>
+                <td>{meaning}</td>
               </tr>
             ))}
           </tbody>
@@ -155,7 +159,9 @@ export function DataSentryStudy() {
           </p>
         </div>
         <table className="spec-table spec-table--stack">
-          <caption>Leakage signals, from leakage.py</caption>
+          <caption>
+            Leakage signals, from <code>leakage.py</code>
+          </caption>
           <thead>
             <tr>
               <th scope="col">Case</th>
@@ -173,6 +179,7 @@ export function DataSentryStudy() {
             ))}
           </tbody>
         </table>
+        <CaseFigure n={2} shot={findings} />
 
         <h3 className="case__h3">Label review</h3>
         <div className="prose">
@@ -185,27 +192,12 @@ export function DataSentryStudy() {
             is informative. Labels are never changed.
           </p>
         </div>
-
-        <div className="case__gallery">
-          {[overview, findings, mlChecks].map((shot, i) =>
-            shot ? (
-              <figure key={shot.light} className={`figure${i === 0 ? ' case__gallery-lead' : ''}`}>
-                <div className="figure__frame">
-                  <ThemedShot shot={shot} sizes={i === 0 ? SIZES_GALLERY_LEAD : SIZES_GALLERY_TILE} />
-                </div>
-                <figcaption>
-                  <b>Figure {i + 1}.</b> {shot.caption}
-                  <FullSizeLink shot={shot} />
-                </figcaption>
-              </figure>
-            ) : null,
-          )}
-        </div>
+        <CaseFigure n={3} shot={mlChecks} />
       </section>
 
       <section id="decisions" className="case__section" aria-labelledby="decisions-h">
         <h2 id="decisions-h">Key engineering decisions</h2>
-        <table className="spec-table spec-table--stack">
+        <table className="spec-table spec-table--stack" aria-labelledby="decisions-h">
           <thead>
             <tr>
               <th scope="col">Decision</th>
@@ -237,7 +229,9 @@ export function DataSentryStudy() {
         </div>
         <ul className="limit-list">
           {securityPoints.map((p) => (
-            <li key={p}>{p}</li>
+            <li key={p}>
+              <Whole text={p} match={headerNames} as="code" />
+            </li>
           ))}
         </ul>
       </section>
@@ -262,20 +256,26 @@ export function DataSentryStudy() {
               <td className="num" data-label="Runs">
                 422
               </td>
-              <td data-label="Result">All passed</td>
+              <td data-label="Result" className="nowrap">
+                All passed
+              </td>
               <td data-label="Conditions" className="muted">
-                Run for this page on 18 November 2026 at commit 05e437d, with Python 3.13 on Linux: 413
-                with the base requirements, plus the 9 optional Cleanlab tests with
-                requirements-optional.txt, as CI runs them. Unit, API integration, security-boundary and
-                determinism tests; no network.
+                Run for this page on 18 November 2026 at commit <code>05e437d</code>, with Python 3.13 on
+                Linux: 413 with the base requirements, plus the 9 optional Cleanlab tests with{' '}
+                <code className="nowrap">requirements-optional.txt</code>, as CI runs them. Unit, API integration,
+                security-boundary and determinism tests; no network.
               </td>
             </tr>
             <tr>
-              <th scope="row">Frontend unit (node --test)</th>
+              <th scope="row">
+                Frontend unit (<code className="nowrap">node --test</code>)
+              </th>
               <td className="num" data-label="Runs">
                 26
               </td>
-              <td data-label="Result">All passed</td>
+              <td data-label="Result" className="nowrap">
+                All passed
+              </td>
               <td data-label="Conditions" className="muted">
                 Same run, Node.js 22, against a small fake DOM.
               </td>
@@ -285,7 +285,9 @@ export function DataSentryStudy() {
               <td className="num" data-label="Runs">
                 28 checks
               </td>
-              <td data-label="Result">All passed</td>
+              <td data-label="Result" className="nowrap">
+                All passed
+              </td>
               <td data-label="Conditions" className="muted">
                 Same run, headless Chromium: starts the real app and walks the whole workflow, failing on
                 any console error, CSP violation or horizontal scroll at 375px.
@@ -305,11 +307,9 @@ export function DataSentryStudy() {
             {testFiles.map(([file, covers]) => (
               <tr key={file}>
                 <th scope="row">
-                  <code>
-                    <Breakable text={file} />
-                  </code>
+                  <code className="nowrap">{file}</code>
                 </th>
-                <td data-label="Covers">{covers}</td>
+                <td>{covers}</td>
               </tr>
             ))}
           </tbody>
@@ -318,7 +318,7 @@ export function DataSentryStudy() {
 
       <section id="limitations" className="case__section" aria-labelledby="limitations-h">
         <h2 id="limitations-h">Current limitations</h2>
-        <table className="spec-table spec-table--stack limits-table">
+        <table className="spec-table spec-table--stack">
           <caption>Default operating limits, each overridable by an environment variable</caption>
           <thead>
             <tr>
@@ -364,7 +364,9 @@ export function DataSentryStudy() {
           {roadmap.map((item) => (
             <li key={item.text}>
               <span className="status-mark" data-status={item.status} aria-hidden="true" />
-              <span>{item.text}</span>
+              <span>
+                <Whole text={item.text} match={phaseNumbers} as="span" />
+              </span>
               <span className="status-label">{item.status === 'done' ? 'Done' : 'Open'}</span>
             </li>
           ))}

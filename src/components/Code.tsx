@@ -15,19 +15,20 @@ export function Breakable({ text }: { text: string }) {
   );
 }
 
-/** Renders `backticked` spans as code and leaves the words around them in the body face. */
-export function Ticks({ text }: { text: string }) {
-  return (
-    <>
-      {text.split(/(`[^`]+`)/).map((part, i) =>
-        part.startsWith('`') ? (
-          <code key={i}>
-            <Breakable text={part.slice(1, -1)} />
-          </code>
-        ) : (
-          <Fragment key={i}>{part}</Fragment>
-        ),
-      )}
-    </>
+/** `backticked` names as code. Each stays whole: half a file name cannot be searched for. */
+export function Names({ text }: { text: string }) {
+  return text.split('`').map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part));
+}
+
+/** Keeps the parts of a text that match in one piece, so no line ends inside a header name. */
+export function Whole({ text, match, as: Tag }: { text: string; match: RegExp; as: 'code' | 'span' }) {
+  return text.split(match).map((part, i) =>
+    i % 2 === 1 ? (
+      <Tag key={i} className="nowrap">
+        {part}
+      </Tag>
+    ) : (
+      part
+    ),
   );
 }

@@ -177,10 +177,10 @@ export function PipelineDiagram({
         <span className="pipeline__tag" style={{ left: pct(loopFrame.x + 10, DIAGRAM_W), top: pct(loopFrame.y + 4, DIAGRAM_H) }}>
           {loopFrame.label}
         </span>
-        <span className="pipeline__tag pipeline__tag--edge" style={{ left: pct(384, DIAGRAM_W), top: pct(20, DIAGRAM_H) }}>
+        <span className="pipeline__tag" style={{ left: pct(384, DIAGRAM_W), top: pct(20, DIAGRAM_H) }}>
           URL
         </span>
-        <span className="pipeline__tag pipeline__tag--edge" style={{ left: pct(306, DIAGRAM_W), top: pct(92, DIAGRAM_H) }}>
+        <span className="pipeline__tag" style={{ left: pct(306, DIAGRAM_W), top: pct(92, DIAGRAM_H) }}>
           text
         </span>
         {stages.map((stage) => (
@@ -207,7 +207,7 @@ export function PipelineDiagram({
       </ol>
 
       <div className="pipeline__detail" aria-live="polite">
-        <DetailHeading className="pipeline__detail-title">{current.label}</DetailHeading>
+        <DetailHeading>{current.label}</DetailHeading>
         <StageSpec key={current.id} stage={current} />
       </div>
 

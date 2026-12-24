@@ -1,16 +1,21 @@
 import { StrictMode, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 
 /**
- * Renders a page in one synchronous step, over the first screen that is already in its HTML:
- * the same markup, so nothing moves. On a move between pages this script blocks rendering
- * (see vite.config.ts), and the view transition's picture is of the finished page.
+ * Brings a page to life in one synchronous step. The first screen is already in its HTML and is
+ * kept, so the largest words on the page paint once; the rest is added under it (Below.tsx). On a
+ * move between pages this script blocks rendering (see vite.config.ts), and the view transition's
+ * picture is of the finished page.
  */
 export function mount(page: ReactNode): void {
   const el = document.getElementById('root')!;
-  const root = createRoot(el);
-  flushSync(() => root.render(<StrictMode>{page}</StrictMode>));
+  const app = <StrictMode>{page}</StrictMode>;
+  flushSync(() => {
+    // The dev server's pages arrive empty.
+    if (el.firstElementChild) hydrateRoot(el, app);
+    else createRoot(el).render(app);
+  });
   el.dataset.live = 'true';
   // The browser looked for the address's #section before the script had built it.
   const type = (performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;

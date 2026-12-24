@@ -3,8 +3,8 @@
 Personal portfolio of Lloyd Dsouza, AI/ML engineering student. It has eight
 static pages:
 
-- `/` — home, a small gallery: a cover drawn live in ink strokes, the six works with wall labels,
-  the evidence, how he works, a chronology, an index of materials, and contact. Depth lives in
+- `/` — home, a small exhibition of prints: a cover cut live into the name, the six works with
+  wall labels, the evidence, how he works, a chronology, an index of materials, and contact. Depth lives in
   the case studies. The design system is in `DESIGN.md`.
 - `/work/tnd/` — case study of **TND (Trustworthy News Detector)**.
 - `/work/scamuraii/` — case study of **Scamuraii**, practice scam calls for India's
@@ -164,10 +164,11 @@ src/
   main-*.tsx, mount.tsx           page bootstraps
   prerender.tsx                   each page's first screen, for its HTML (scripts/prerender.mjs)
   pages/                          Home, CasePage (the shared layout), five studies, ResumePage
-  components/                     Header, Palette (command palette and phone menu), Artwork,
-                                  PipelineDiagram, ThemedShot, NextWork, Footer, ResumeParts,
+  components/                     Header, Palette (command palette and phone menu), Artwork, Straddle
+                                  (titles half in ink), PipelineDiagram, ThemedShot, NextWork, Footer,
+                                  ResumeParts, Below (what the page's HTML leaves to the script),
                                   theme + themeSwitch + inkSplat, titleMorph, keyShortcuts, ...
-  art/                            the drawing engine, the cover and six artworks
+  art/                            the drawing engine, the cover and six prints
   content/                        every fact on the site (+ content tests)
   fonts/                          fonts cut by `npm run fonts`
   styles/                         global (tokens), art (palettes), home, case, pipeline,
@@ -206,7 +207,7 @@ Browsers without View Transitions get a colour cross-fade; with
   (`titleMorph.ts`). Off with reduced motion.
 - **Artwork** (`src/art/`): drawn on canvas while on screen, with a still poster before it and
   instead of it. The pointer bends the cover's strokes and a press redraws them in a ripple.
-- **Plates** wipe to the real screenshot on hover or keyboard focus; touch screens get a button.
+- **Plates** wipe to the real screenshot when a pointer comes to them or on keyboard focus; touch screens get a button.
 - **Command palette** (`/`, `?` or Ctrl/Cmd+K): sections, works, résumé, theme, motion, contact,
   and a plain-text summary of each work to copy. On phones it is the menu.
 - **Keyboard shortcuts** (`keyShortcuts.ts`): `t` for the theme, `m` for motion, `g` then a

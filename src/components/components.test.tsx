@@ -91,6 +91,10 @@ describe('Palette', () => {
       ['email', 'Copy email address'],
       ['pytorch', 'FlowCast'],
       ['whoami', 'About Lloyd'],
+      ['internship', 'About Lloyd'],
+      ['cgpa', 'Read the résumé'],
+      ['leakage', 'DataSentry'],
+      ['scam calls', 'Scamuraii'],
     ] as const) {
       await user.clear(field());
       await user.type(field(), typed);

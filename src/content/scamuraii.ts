@@ -10,7 +10,7 @@ export const scamuraii = {
   name: 'Scamuraii',
   tagline: 'Fire drills for scam calls',
   summary:
-    'Consented, realistic practice scam calls for India’s elderly, in Kannada, Hindi and English. A family member sends a practice call to a parent’s phone; an AI caller plays a scam script, stops the moment the parent gives in, and coaches them; the family sees each slip, the hang-up time and tips. Built in a team of two for the ForgeX 2026 hackathon, where it placed in the top 10.',
+    'Consented, realistic practice scam calls for India’s elderly, in Kannada, Hindi and English. A family member sends a practice call to a parent’s phone; an AI caller plays a scam script, stops at a serious slip, and coaches them; the family sees each slip, the hang-up time and tips. Built in a team of two for the ForgeX 2026 hackathon, where it placed in the top 10.',
   stack:
     'Next.js 16, TypeScript, Tailwind CSS, shadcn/ui; Supabase (Postgres, Auth); Claude through OpenRouter; Hey Koala voice agent with Sarvam speech; Vercel',
   event: 'ForgeX 2026 hackathon (5–6 December 2026), top 10; team Monolith with Om Patkar',

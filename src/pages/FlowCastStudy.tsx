@@ -1,4 +1,5 @@
-import { FullSizeLink, SIZES_GALLERY_LEAD, SIZES_GALLERY_TILE, ThemedShot } from '../components/ThemedShot';
+import { CaseFigure } from '../components/CaseFigure';
+import { Whole } from '../components/Code';
 import {
   decisions,
   flowCast,
@@ -48,8 +49,18 @@ const dataset = [
   ['Missing readings', 'Recorded as 0 in the source; treated as missing and excluded from every loss and metric'],
 ] as const;
 
-export function FlowCastStudy() {
+/** The four baselines step back, so the two learned models are found first. */
+const resultGroups = [
+  { group: 'Baselines', rows: results.slice(0, 4), tone: ' muted' },
+  { group: 'Learned models', rows: results.slice(4), tone: '' },
+];
 
+const [network, forecast, models] = screenshots;
+
+const headerName = /(Content-Security-Policy)/;
+const wholeWords = /(time t|before t|bit-identical)/;
+
+export function FlowCastStudy() {
   return (
     <CasePage meta={meta}>
       <section id="problem" className="case__section" aria-labelledby="problem-h">
@@ -62,11 +73,12 @@ export function FlowCastStudy() {
           </p>
           <p>
             FlowCast forecasts highway speed an hour ahead and is built so that each of those shortcuts
-            is closed off by a test or by construction, and so that every forecast can be checked
-            against what actually happened next.
+            is <a href="#decisions">closed off by a test or by construction</a>, and so that every
+            forecast can be checked against what actually happened next.
           </p>
         </div>
         <p className="callout">{flowCast.disclaimer}</p>
+        <CaseFigure n={1} shot={network} />
       </section>
 
       <section id="approach" className="case__section" aria-labelledby="approach-h">
@@ -100,6 +112,7 @@ export function FlowCastStudy() {
             ))}
           </tbody>
         </table>
+        <CaseFigure n={2} shot={forecast} />
       </section>
 
       <section id="results" className="case__section" aria-labelledby="results-h">
@@ -110,8 +123,10 @@ export function FlowCastStudy() {
             same rows with missing targets masked, and the test period was scored once per model.
           </p>
         </div>
-        <table className="spec-table spec-table--stack">
-          <caption>Test-period MAE (mph), from models/metrics/</caption>
+        <table className="spec-table spec-table--figures">
+          <caption>
+            Test-period MAE (mph), from <code className="nowrap">models/metrics/</code>
+          </caption>
           <thead>
             <tr>
               <th scope="col">Model</th>
@@ -121,18 +136,25 @@ export function FlowCastStudy() {
               <th scope="col" className="num">60 min</th>
             </tr>
           </thead>
-          <tbody>
-            {results.map(([model, ...mae]) => (
-              <tr key={model}>
-                <th scope="row">{model}</th>
-                {mae.map((value, i) => (
-                  <td key={i} className="num" data-label={`${15 * (i + 1)} min`}>
-                    {value}
-                  </td>
-                ))}
+          {resultGroups.map(({ group, rows, tone }) => (
+            <tbody key={group}>
+              <tr>
+                <th scope="rowgroup" colSpan={5} className="muted">
+                  {group}
+                </th>
               </tr>
-            ))}
-          </tbody>
+              {rows.map(([model, ...mae]) => (
+                <tr key={model}>
+                  <th scope="row">{model}</th>
+                  {mae.map((value, i) => (
+                    <td key={i} className={`num${tone}`}>
+                      {value}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          ))}
         </table>
 
         <h3 className="case__h3">Is the graph model really better?</h3>
@@ -168,25 +190,12 @@ export function FlowCastStudy() {
             ))}
           </tbody>
         </table>
-
-        <div className="case__gallery">
-          {screenshots.map((shot, i) => (
-            <figure key={shot.light} className={`figure${i === 0 ? ' case__gallery-lead' : ''}`}>
-              <div className="figure__frame">
-                <ThemedShot shot={shot} sizes={i === 0 ? SIZES_GALLERY_LEAD : SIZES_GALLERY_TILE} />
-              </div>
-              <figcaption>
-                <b>Figure {i + 1}.</b> {shot.caption}
-                <FullSizeLink shot={shot} />
-              </figcaption>
-            </figure>
-          ))}
-        </div>
+        <CaseFigure n={3} shot={models} />
       </section>
 
       <section id="decisions" className="case__section" aria-labelledby="decisions-h">
         <h2 id="decisions-h">Key engineering decisions</h2>
-        <table className="spec-table spec-table--stack">
+        <table className="spec-table spec-table--stack" aria-labelledby="decisions-h">
           <thead>
             <tr>
               <th scope="col">Decision</th>
@@ -198,9 +207,11 @@ export function FlowCastStudy() {
             {decisions.map((d) => (
               <tr key={d.title}>
                 <th scope="row">{d.title}</th>
-                <td data-label="Why">{d.why}</td>
+                <td data-label="Why">
+                  <Whole text={d.why} match={wholeWords} as="span" />
+                </td>
                 <td data-label="What it costs" className="muted">
-                  {d.cost}
+                  <Whole text={d.cost} match={headerName} as="code" />
                 </td>
               </tr>
             ))}
@@ -212,7 +223,9 @@ export function FlowCastStudy() {
         <h2 id="security-h">Security</h2>
         <ul className="limit-list">
           {securityPoints.map((p) => (
-            <li key={p}>{p}</li>
+            <li key={p}>
+              <Whole text={p} match={headerName} as="code" />
+            </li>
           ))}
         </ul>
       </section>
@@ -237,7 +250,9 @@ export function FlowCastStudy() {
               <td className="num" data-label="Runs">
                 116
               </td>
-              <td data-label="Result">105 passed, 11 skipped</td>
+              <td data-label="Result" className="nowrap">
+                105 passed, 11 skipped
+              </td>
               <td data-label="Conditions" className="muted">
                 Run on 10 November 2026 with Python 3.12.3 on Linux, without the 230 MB dataset or PyTorch:
                 the real-data tests and the DCRNN tests skip by design. All 31 API security tests passed.
@@ -248,7 +263,9 @@ export function FlowCastStudy() {
               <td className="num" data-label="Runs">
                 12
               </td>
-              <td data-label="Result">10 passed, 2 skipped</td>
+              <td data-label="Result" className="nowrap">
+                10 passed, 2 skipped
+              </td>
               <td data-label="Conditions" className="muted">
                 Same day, Node 22. The two skipped tests check the static demo against exported data,
                 which needs the dataset. The TypeScript type-check passed.
@@ -259,7 +276,9 @@ export function FlowCastStudy() {
               <td className="num" data-label="Runs">
                 21
               </td>
-              <td data-label="Result">Not run for this page</td>
+              <td data-label="Result" className="nowrap">
+                Not run for this page
+              </td>
               <td data-label="Conditions" className="muted">
                 Flows on desktop and phone against the real API and the static build; they need the
                 dataset, so the project runs them locally rather than in CI.

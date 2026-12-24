@@ -2,11 +2,14 @@ export type ArtId = 'cover' | 'tnd' | 'datasentry' | 'flowcast' | 'campussignal'
 
 /** Colours come from the page's CSS (styles/art.css), so each theme has one source. */
 export interface Tones {
+  /** The sheet the print is pulled on. */
   ground: string;
-  line: string;
+  /** The block: the solid mass that is inked, then cut. */
+  block: string;
+  /** Two further inks, used sparingly. */
   a: string;
   b: string;
-  /** Cover only: a stroke colour from each project's palette. */
+  /** Cover only: one ink from each project's print. */
   extra: string[];
 }
 
@@ -20,9 +23,7 @@ export interface Pointer {
 /** The part of a 2D context the artworks use, so a poster script can record it as SVG. */
 export type Pen = Pick<
   CanvasRenderingContext2D,
-  | 'beginPath' | 'moveTo' | 'lineTo' | 'quadraticCurveTo' | 'arc' | 'rect' | 'closePath' | 'stroke' | 'fill'
-  | 'save' | 'restore' | 'clip' | 'setLineDash'
-  | 'strokeStyle' | 'fillStyle' | 'lineWidth' | 'lineCap' | 'lineJoin' | 'globalAlpha'
+  'beginPath' | 'moveTo' | 'lineTo' | 'quadraticCurveTo' | 'arc' | 'closePath' | 'stroke' | 'fill' | 'strokeStyle' | 'fillStyle' | 'lineWidth' | 'lineCap' | 'lineJoin'
 >;
 
 export interface Stage {

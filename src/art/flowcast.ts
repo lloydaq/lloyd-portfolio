@@ -1,83 +1,105 @@
-import { random, TAU } from './noise';
-import type { Make } from './types';
+import { batch, cut, random, smooth, TAU } from './cuts';
+import type { Make, Pen } from './types';
 
 /**
- * FlowCast: dashes streaming along curved lanes. Slow waves roll back against the traffic;
- * inside one the dashes shorten, bunch up and warm in colour, then stretch out again.
+ * FlowCast: a highway interchange from the air. Marks stream along the lanes, bunch up,
+ * slow, and stretch out again, the way traffic does. A picture of flow, not of any road.
  */
-export const make: Make = (stage) => {
-  const { w, h, seed, tones, density } = stage;
+export const make: Make = ({ w, h, seed, tones }) => {
   const rand = random(seed);
   const unit = Math.min(w, h);
-  const LANES = 40;
-  // Two ribbons of parallel lanes that cross, as seen from high above an interchange.
-  const lanes = Array.from({ length: LANES }, (_, i) => {
-    const second = i >= LANES * 0.6;
-    const k = second ? (i - LANES * 0.6) / (LANES * 0.4) - 0.5 : i / (LANES * 0.6) - 0.5;
-    const gap = unit * (second ? 0.34 : 0.78) * k;
-    const p = second
-      ? [[-0.05 * w, h * 0.95 + gap], [w * 0.34, h * 0.98 + gap], [w * 0.5 + gap, h * 0.42], [w * 0.62 + gap, -0.08 * h]]
-      : [[-0.05 * w, h * 0.24 + gap], [w * 0.36, h * 0.1 + gap], [w * 0.56, h * 0.98 + gap * 0.7], [w * 1.05, h * 0.62 + gap * 1.3]];
-    return { p: p as [number, number][], dir: second ? -1 : 1, off: rand(), speed: 0.026 + rand() * 0.016, wave: rand() * TAU };
-  });
-  const per = Math.max(10, Math.round(30 * density));
-  const at = (p: [number, number][], u: number): [number, number] => {
-    const v = 1 - u, a = v * v * v, b = 3 * v * v * u, c = 3 * v * u * u, d = u * u * u;
-    return [a * p[0]![0] + b * p[1]![0] + c * p[2]![0] + d * p[3]![0], a * p[0]![1] + b * p[1]![1] + c * p[2]![1] + d * p[3]![1]];
+  const lane = Math.max(8, unit * 0.03);
+
+  type Point = readonly [number, number];
+  /** A smooth road through some points, walked at even steps. */
+  const road = (pts: readonly Point[], lanes: number, closed = false) => {
+    const at = (i: number): Point =>
+      closed ? pts[(i + pts.length) % pts.length]! : pts[Math.min(pts.length - 1, Math.max(0, i))]!;
+    const fine: Point[] = [];
+    const spans = closed ? pts.length : pts.length - 1;
+    for (let i = 0; i < spans; i++)
+      for (let k = 0; k < 24; k++) {
+        const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)], u = k / 24;
+        const f = (q: 0 | 1) => 0.5 * (2 * b[q] + (c[q] - a[q]) * u + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * u * u + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * u ** 3);
+        fine.push([f(0), f(1)]);
+      }
+    fine.push(closed ? fine[0]! : at(pts.length - 1));
+    const step = 4;
+    const line: { x: number; y: number; dx: number; dy: number }[] = [];
+    let left = 0;
+    for (let i = 1; i < fine.length; i++) {
+      const [x0, y0] = fine[i - 1]!, [x1, y1] = fine[i]!;
+      const l = Math.hypot(x1 - x0, y1 - y0) || 1e-6;
+      for (; left < l; left += step) line.push({ x: x0 + ((x1 - x0) * left) / l, y: y0 + ((y1 - y0) * left) / l, dx: (x1 - x0) / l, dy: (y1 - y0) / l });
+      left -= l;
+    }
+    const length = line.length * step;
+    const cars = Array.from({ length: lanes }, (_, n) => {
+      const gap = unit * 0.075;
+      const count = Math.max(1, Math.round(length / gap));
+      return Array.from({ length: count }, (_, i) => ({ s: (i + rand() * 0.35) / count, long: 0.75 + rand() * 0.4, phase: n * 0.25 }));
+    });
+    return { line, closed, lanes, length, step, cars, phase: rand() * TAU, wide: lanes * lane + lane * 0.9 };
+  };
+
+  const X = (u: number) => u * w, Y = (v: number) => v * h;
+  const loop = (cx: number, cy: number, r: number): Point[] =>
+    Array.from({ length: 12 }, (_, i) => [cx + Math.cos((i / 12) * TAU) * r, cy + Math.sin((i / 12) * TAU) * r] as const);
+  // Laid in this order, so each passes over the ones before it.
+  const roads = [
+    road(loop(X(0.36), Y(0.36), unit * 0.25), 2, true),
+    road(loop(X(0.7), Y(0.72), unit * 0.2), 2, true),
+    road([[X(-0.08), Y(0.1)], [X(0.2), Y(0.2)], [X(0.5), Y(0.55)], [X(0.8), Y(0.86)], [X(1.08), Y(0.92)]], 5),
+    road([[X(-0.08), Y(0.95)], [X(0.22), Y(0.86)], [X(0.52), Y(0.5)], [X(0.76), Y(0.14)], [X(1.08), Y(-0.02)]], 7),
+  ];
+
+  const trace = (pen: Pen, r: (typeof roads)[number], wide: number, colour: string) => {
+    pen.strokeStyle = colour;
+    pen.lineWidth = wide;
+    pen.beginPath();
+    pen.moveTo(r.line[0]!.x, r.line[0]!.y);
+    for (const at of r.line.slice(1)) pen.lineTo(at.x, at.y);
+    if (r.closed) pen.closePath();
+    pen.stroke();
   };
 
   return {
     still: 6,
-    draw(pen, t, pt) {
-      pen.lineCap = 'round';
-      pen.lineWidth = 1;
-      pen.strokeStyle = tones.a;
-      pen.globalAlpha = 0.3;
-      pen.beginPath();
-      for (const l of lanes) {
-        for (let i = 0; i <= 28; i++) {
-          const [x, y] = at(l.p, i / 28);
-          if (i) pen.lineTo(x, y);
-          else pen.moveTo(x, y);
+    draw(pen, t, p) {
+      pen.lineCap = 'butt';
+      pen.lineJoin = 'round';
+      for (const r of roads) {
+        trace(pen, r, r.wide + lane * 0.8, tones.ground);
+        trace(pen, r, r.wide, tones.block);
+        for (const slow of [false, true]) {
+          const ink = batch(pen, slow ? tones.b : tones.a);
+          r.cars.forEach((cars, n) => {
+            // The near side runs one way, the far side the other.
+            const away = n >= r.lanes / 2 ? -1 : 1;
+            const off = (n - (r.lanes - 1) / 2) * lane + (away < 0 ? lane * 0.22 : -lane * 0.22);
+            for (const c of cars) {
+              let s = c.s + (away * t * unit * 0.075) / r.length;
+              s -= Math.floor(s);
+              // Two slow waves roll back through the traffic; marks crowd together inside them.
+              const wave = Math.sin(s * TAU * 2 + away * t * 0.35 + r.phase + c.phase);
+              s += (away * 0.035 * wave * Math.min(1, (unit * 2) / r.length)) / 1.2;
+              s -= Math.floor(s);
+              const jam = smooth(0.25, 0.95, Math.sin(s * TAU * 2 + away * t * 0.35 + r.phase + c.phase - 1.2));
+              if (jam > 0.45 !== slow) continue;
+              const q = r.line[Math.min(r.line.length - 1, Math.floor(s * r.line.length))]!;
+              let x = q.x - q.dy * off, y = q.y + q.dx * off;
+              if (p.on > 0.01) {
+                const near = p.on * Math.exp(-((x - p.x) ** 2 + (y - p.y) ** 2) / (unit * unit * 0.02));
+                x += -q.dy * near * lane * 0.4 * away;
+                y += q.dx * near * lane * 0.4 * away;
+              }
+              cut(pen, x, y, q.dx * away, q.dy * away, unit * 0.056 * c.long * (1 - jam * 0.5), lane * (0.3 + jam * 0.14));
+              ink.next();
+            }
+          });
+          ink.done();
         }
       }
-      pen.stroke();
-      pen.globalAlpha = 1;
-
-      // 0 = free, 1 = slowing, 2 = slowest.
-      const paths: number[][] = [[], [], []];
-      for (const l of lanes) {
-        for (let i = 0; i < per; i++) {
-          const base = (((i / per + l.off + t * l.speed) % 1) + 1) % 1;
-          const phase = base * TAU * 1.5 + t * 0.35 + l.wave * 0.18;
-          // Phase-warping bunches the dashes where the wave is, without any simulation.
-          const s = base + Math.sin(phase) * 0.075;
-          const pace = 1 + Math.cos(phase) * 0.72;
-          let u = l.dir > 0 ? s : 1 - s;
-          if (u < -0.02 || u > 1.02) continue;
-          let slow = pace;
-          if (pt.on > 0.01) {
-            const [x, y] = at(l.p, u);
-            slow *= 1 - 0.75 * pt.on * Math.exp(-((x - pt.x) ** 2 + (y - pt.y) ** 2) / (unit * unit * 0.025));
-          }
-          const len = 0.007 + slow * 0.017;
-          const [x0, y0] = at(l.p, u);
-          u += len * l.dir;
-          const [x1, y1] = at(l.p, u);
-          paths[slow > 0.95 ? 0 : slow > 0.5 ? 1 : 2]!.push(x0, y0, x1, y1);
-        }
-      }
-      [tones.line, tones.a, tones.b].forEach((colour, k) => {
-        const p = paths[k]!;
-        pen.strokeStyle = colour;
-        pen.lineWidth = unit * (k === 2 ? 0.0095 : 0.006);
-        pen.beginPath();
-        for (let i = 0; i < p.length; i += 4) {
-          pen.moveTo(p[i]!, p[i + 1]!);
-          pen.lineTo(p[i + 2]!, p[i + 3]!);
-        }
-        pen.stroke();
-      });
     },
   };
 };
