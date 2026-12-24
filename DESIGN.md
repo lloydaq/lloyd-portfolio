@@ -219,8 +219,10 @@ the case study's cover.
 - **Buttons**: square, 48px tall, solid ink or a 2px ink outline. Text links are underlined at
   1px and thicken on hover.
 - **Command palette** (`/`, Ctrl/Cmd+K, or the Menu button): an ARIA combobox over the site's
-  own content and the old terminal's commands. On phones it is also the menu. It can turn the
-  single-key shortcuts off.
+  own content and the old terminal's commands. A block of ink rolled down from the top edge, the
+  query in wood type. Before anything is typed it reads as a contents page; after, as one list.
+  The active option is a bar of paper, and its description carries the work's caveat. On phones
+  it is also the menu. It can turn the single-key shortcuts off.
 - **Theme control**: a disc, half ink and half paper, that turns over, and the name of the theme
   it leads to.
 - **Focus**: 3px accent outline, 3px offset. Prints, which are pictures, get a two-tone ring

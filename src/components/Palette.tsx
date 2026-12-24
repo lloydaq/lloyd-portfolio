@@ -10,9 +10,10 @@ import {
   RESUME_PDF,
   shortDate,
   skills,
+  type WorkId,
 } from '../content/site';
 import { projectSummaryText } from '../content/summary';
-import { Close, Search } from './Icons';
+import { Close } from './Icons';
 import { goTo, setShortcutsOff, shortcutsOff } from './keyShortcuts';
 import { setSiteMotionReduced, useSiteMotionReduced } from './motionPref';
 import { useTheme } from './theme';
@@ -31,9 +32,11 @@ interface Command {
   keys?: string;
   /** Only listed once something has been typed. */
   quiet?: boolean;
-  /** Runs it. Returning text keeps the palette open and says it. */
+  /** The work it opens, whose colour marks its description. */
+  art?: WorkId;
   /** The section of this page it goes to: the keyboard goes there too. */
   to?: string;
+  /** Runs it. Returning text keeps the palette open and says it. */
   run: () => string | void | Promise<string>;
 }
 
@@ -71,6 +74,8 @@ export function Palette({ initial = '', onClose }: { initial?: string; onClose: 
   const [at, setAt] = useState(0);
   const [said, setSaid] = useState('');
   const [keysOff, setKeysOff] = useState(shortcutsOff);
+  /** On a touch screen the menu shows whole: the keyboard waits until the field is tapped. */
+  const [canType, setCanType] = useState(() => !window.matchMedia?.('(pointer: coarse)').matches);
   const went = useRef<string | undefined>(undefined);
 
   const commands = useMemo<Command[]>(() => {
@@ -90,7 +95,8 @@ export function Palette({ initial = '', onClose }: { initial?: string; onClose: 
         id: `open-${p.id}`,
         group: 'Works',
         label: p.title,
-        about: `${p.tagline}. ${catalogue[p.id].status}.`,
+        about: `${p.tagline}. ${catalogue[p.id].status}. ${catalogue[p.id].caveat}`,
+        art: p.id,
         words: `open cat project case study ${p.subtitle ?? ''} ${p.tech.join(' ')}`,
         to: p.caseStudy.startsWith('/work/') ? undefined : p.id,
         run: p.caseStudy.startsWith('/work/') ? follow(p.caseStudy) : () => goTo(p.id),
@@ -148,7 +154,7 @@ export function Palette({ initial = '', onClose }: { initial?: string; onClose: 
           ),
       },
       { id: 'github', group: 'Contact', label: 'GitHub', words: 'code', about: 'github.com/lloydaq', run: newTab(profile.github, 'GitHub') },
-      { id: 'linkedin', group: 'Contact', label: 'LinkedIn', words: '', about: 'linkedin.com/in/lloyddso', run: newTab(profile.linkedin, 'LinkedIn') },
+      { id: 'linkedin', group: 'Contact', label: 'LinkedIn', about: 'linkedin.com/in/lloyddso', run: newTab(profile.linkedin, 'LinkedIn') },
       {
         id: 'about',
         group: 'Ask',
@@ -200,9 +206,22 @@ export function Palette({ initial = '', onClose }: { initial?: string; onClose: 
     input?.setSelectionRange(input.value.length, input.value.length);
   }, []);
 
+  // An on-screen keyboard covers the page without resizing it, so the list is told what is left.
+  useEffect(() => {
+    const view = window.visualViewport;
+    const fit = () => dialog.current?.style.setProperty('--view', `${view!.height * view!.scale}px`);
+    view?.addEventListener('resize', fit);
+    return () => view?.removeEventListener('resize', fit);
+  }, []);
+
   useEffect(() => {
     if (active) list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
   }, [active]);
+
+  const point = (command: Command) => {
+    setAt(shown.indexOf(command));
+    setSaid('');
+  };
 
   const choose = (command: Command) => {
     const words = command.run();
@@ -237,9 +256,8 @@ export function Palette({ initial = '', onClose }: { initial?: string; onClose: 
       // A press on the backdrop lands on the dialog itself; the panel fills the rest.
       onClick={(event) => event.target === dialog.current && dialog.current.close()}
     >
-      <div className="palette__panel">
+      <div className="palette__panel slab slab--ink">
         <div className="palette__field">
-          <Search />
           <input
             ref={field}
             type="text"
@@ -254,6 +272,8 @@ export function Palette({ initial = '', onClose }: { initial?: string; onClose: 
             autoCapitalize="off"
             spellCheck={false}
             enterKeyHint="go"
+            inputMode={canType ? undefined : 'none'}
+            onClick={() => setCanType(true)}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -267,7 +287,16 @@ export function Palette({ initial = '', onClose }: { initial?: string; onClose: 
           </button>
         </div>
 
-        <div ref={list} id={`${uid}-list`} className="palette__list" role="listbox" aria-label="Results">
+        <div
+          ref={list}
+          id={`${uid}-list`}
+          className="palette__list"
+          role="listbox"
+          aria-label="Results"
+          data-index={!query.trim() || undefined}
+          // A press on an option leaves the keyboard in the field.
+          onMouseDown={(event) => event.preventDefault()}
+        >
           {groups.map((g) => (
             <div key={g} role="group" aria-label={g} className="palette__group">
               <p className="palette__group-name" aria-hidden="true">
@@ -282,8 +311,12 @@ export function Palette({ initial = '', onClose }: { initial?: string; onClose: 
                     role="option"
                     aria-selected={c === active}
                     className="palette__item"
-                    onPointerMove={() => c !== active && (setAt(shown.indexOf(c)), setSaid(''))}
-                    onClick={() => choose(c)}
+                    // A finger that moves is scrolling, not pointing.
+                    onPointerMove={(e) => e.pointerType !== 'touch' && c !== active && point(c)}
+                    onClick={() => {
+                      if (c !== active) point(c);
+                      choose(c);
+                    }}
                   >
                     <span>{c.label}</span>
                     {c.keys && <kbd aria-hidden="true">{c.keys}</kbd>}
@@ -293,7 +326,7 @@ export function Palette({ initial = '', onClose }: { initial?: string; onClose: 
           ))}
         </div>
 
-        <p className="palette__say" role="status">
+        <p className="palette__say" role="status" data-art={active?.art}>
           {said || (active ? active.about : `Nothing here matches “${query}”. Try a work, a skill or “résumé”.`)}
         </p>
       </div>
