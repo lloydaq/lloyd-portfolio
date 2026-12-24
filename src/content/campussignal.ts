@@ -15,7 +15,7 @@ export const campusSignal = {
   stack:
     'Python, FastAPI, SQLAlchemy 2, Alembic, Pydantic, PostgreSQL; React 19, TypeScript, Vite, Tailwind CSS, TanStack Query',
   disclaimer:
-    'CampusSignal is not deployed and has no real users. Every college, person and record in it is fictional demo data, labelled as such on every screen, and it never connects to a college’s own systems.',
+    'CampusSignal is not deployed and has no real users. Every college, person and record in it is fictional demo data, and it never connects to a college’s own systems.',
 } as const;
 
 export const features = [

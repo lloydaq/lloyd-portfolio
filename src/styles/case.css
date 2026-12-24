@@ -272,7 +272,7 @@
   padding: 0.7rem 1.5rem 0.7rem 0;
   border-bottom: 1px solid var(--hairline);
   text-align: left;
-  text-wrap: pretty;
+  text-wrap-style: pretty;
   vertical-align: top;
 }
 

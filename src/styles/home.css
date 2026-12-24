@@ -424,7 +424,7 @@
   }
 
   .work--datasentry .plate { grid-area: 2 / 13 / 4 / 27; }
-  .work--datasentry .straddle { --size: calc((14 / 24 * (100vw - 2 * var(--gutter)) - 1.25 * var(--gutter)) / 4.72); }
+  .work--datasentry .straddle { --size: calc((13 / 24 * (100vw - 2 * var(--gutter)) - var(--gutter)) / 4.72); }
   .work--datasentry .work__label { grid-area: 3 / 3 / 4 / 12; align-self: end; }
 
   .work--flowcast .plate { grid-area: 1 / 1 / 2 / 27; }
@@ -445,7 +445,7 @@
 
   .work--campussignal { z-index: 1; }
   .work--campussignal .plate { grid-area: 1 / 11 / 3 / 27; }
-  .work--campussignal .straddle { --size: calc((13 / 24 * (100vw - 2 * var(--gutter)) - var(--gutter)) / 5.95); }
+  .work--campussignal .straddle { --size: calc(12 / 24 * (100vw - 2 * var(--gutter)) / 5.95); }
   .work--campussignal .straddle__word { padding-left: calc(3 / 24 * (100vw - 2 * var(--gutter))); }
   .work--campussignal .work__label { grid-area: 1 / 2 / 2 / 10; padding-bottom: 2.5rem; }
 
@@ -711,7 +711,7 @@
 
 .materials__groups {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(max(20rem, 26%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(20rem, 26%)), 1fr));
   gap: 3rem clamp(2rem, 5vw, 5rem);
   margin-top: clamp(2rem, 4vw, 3.5rem);
 }
@@ -725,7 +725,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0 1rem;
   border-bottom: 1px solid var(--hairline);
   font-size: var(--small);
   line-height: 1.3;
@@ -733,7 +733,8 @@
 
 .materials__refs {
   display: flex;
-  flex: none;
+  flex-wrap: wrap;
+  justify-content: end;
 }
 
 .materials__refs a {
