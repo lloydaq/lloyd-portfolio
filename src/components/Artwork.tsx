@@ -53,7 +53,15 @@ export function Artwork({ id, className = '' }: ArtworkProps) {
 /** The still picture, drawn from public/art with the page's own colours. */
 function Poster({ id }: { id: ArtId }) {
   // The cover's goes with the name: see CoverPoster.
-  return id === 'cover' ? null : <Svg file={id} box="0 0 1200 900" />;
+  if (id === 'cover') return null;
+  if (id === 'inkshift') return <Svg file={id} box="0 0 1200 900" />;
+  // Composed for a plate and for a study's wide cover, so the canvas takes over in place.
+  return (
+    <>
+      <Svg file={id} box="0 0 1200 900" className="art__tall" />
+      <Svg file={`${id}-wide`} box="0 0 1500 420" className="art__wide" />
+    </>
+  );
 }
 
 /**

@@ -71,13 +71,13 @@
 
 /* The cover is composed twice, for wide screens and tall ones. */
 @media (min-aspect-ratio: 1/1) {
-  .art__tall {
+  .cover__poster .art__tall {
     display: none;
   }
 }
 
 @media (max-aspect-ratio: 999/1000) {
-  .art__wide {
+  .cover__poster .art__wide {
     display: none;
   }
 }
@@ -416,7 +416,7 @@
   }
 
   .work--tnd .plate { grid-area: 1 / 1 / 3 / 16; }
-  .work--tnd .straddle { --size: 20.5vw; }
+  .work--tnd .straddle { --size: 20vw; }
   .work--tnd .work__label {
     grid-area: 1 / 17 / 2 / 26;
     align-self: end;
@@ -451,7 +451,7 @@
 
   .work--scamuraii .plate { grid-area: 2 / 1 / 4 / 13; }
   .work--scamuraii .straddle { --size: calc((11 / 24 * (100vw - 2 * var(--gutter)) - var(--gutter)) / 4.42); }
-  .work--scamuraii .work__label { grid-area: 3 / 14 / 4 / 25; align-self: end; }
+  .work--scamuraii .work__label { grid-area: 3 / 14 / 4 / 25; align-self: end; padding-top: 2.5rem; }
 
   .work--inkshift .plate { grid-area: 1 / 9 / 2 / 27; }
   .work--inkshift .plate__print { min-height: 34vw; }

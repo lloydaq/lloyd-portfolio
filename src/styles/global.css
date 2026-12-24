@@ -595,6 +595,23 @@ kbd {
   background: var(--art-ground);
 }
 
+/* Each still is composed twice, for a plate and for a wide cover. */
+.art {
+  container-type: size;
+}
+
+@container (min-aspect-ratio: 2/1) {
+  .art__tall {
+    display: none;
+  }
+}
+
+@container (max-aspect-ratio: 1999/1000) {
+  .art__wide {
+    display: none;
+  }
+}
+
 .art canvas,
 .art__poster {
   position: absolute;

@@ -108,8 +108,9 @@ function Work({ work }: { work: Project }) {
     switchTheme(event.currentTarget, event.detail === 0 ? undefined : { x: event.clientX, y: event.clientY });
 
   return (
-    <article ref={root} id={work.id} className={`work work--${work.id}`} aria-labelledby={`${work.id}-title`}>
-      <div className="plate">
+    <article ref={root} className={`work work--${work.id}`} aria-labelledby={`${work.id}-title`}>
+      {/* The plate is what a link to the work leads to: on wide screens the article spans its pair. */}
+      <div id={work.id} className="plate">
         <div className="plate__print" data-art-surface data-morph={`art-${work.id}`} data-morph-href={work.caseStudy}>
           <Artwork id={work.id} />
           {isStudy && (

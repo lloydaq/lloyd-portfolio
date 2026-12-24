@@ -8,6 +8,8 @@ import { createServer } from 'vite';
 const OUT = new URL('../public/art/', import.meta.url);
 const jobs = [
   ...['tnd', 'datasentry', 'flowcast', 'campussignal', 'scamuraii', 'inkshift'].map((id) => ({ id, file: id, w: 1200, h: 900, density: id === 'inkshift' ? 0.6 : 1 })),
+  // And wide, for a study's cover: a piece composes itself for the room it is given.
+  ...['tnd', 'datasentry', 'flowcast', 'campussignal', 'scamuraii'].map((id) => ({ id, file: `${id}-wide`, w: 1500, h: 420 })),
   // The cover's cuts follow the letters of the name, so it is recorded from the page itself:
   // once for wide screens (wider than most, so there is field to spare) and once for tall ones.
   { id: 'cover', file: 'cover', view: { width: 1680, height: 900 }, density: 0.55 },
@@ -19,15 +21,18 @@ const vite = await createServer({ server: { port: 4175, strictPort: true }, logL
 await vite.listen();
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 try {
-  for (const job of jobs) {
-    const page = await browser.newPage({ viewport: job.view ?? { width: 1440, height: 900 }, reducedMotion: 'reduce', colorScheme: 'light' });
-    await page.goto('http://localhost:4175/', { waitUntil: 'networkidle' });
-    await page.evaluate(() => document.fonts.ready);
-    const svg = await page.evaluate(record, job);
-    await writeFile(new URL(`${job.file}.svg`, OUT), svg);
-    console.log(`${job.file}.svg ${(svg.length / 1024).toFixed(0)} KB`);
-    await page.close();
-  }
+  const next = async () => {
+    for (let job = jobs.shift(); job; job = jobs.shift()) {
+      const page = await browser.newPage({ viewport: job.view ?? { width: 1440, height: 900 }, reducedMotion: 'reduce', colorScheme: 'light' });
+      await page.goto('http://localhost:4175/', { waitUntil: 'networkidle' });
+      await page.evaluate(() => document.fonts.ready);
+      const svg = await page.evaluate(record, job);
+      await writeFile(new URL(`${job.file}.svg`, OUT), svg);
+      console.log(`${job.file}.svg ${(svg.length / 1024).toFixed(0)} KB`);
+      await page.close();
+    }
+  };
+  await Promise.all([next(), next(), next()]);
 } finally {
   await browser.close();
   await vite.close();
