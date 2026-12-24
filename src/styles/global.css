@@ -182,6 +182,7 @@ h2,
   letter-spacing: -0.03em;
   line-height: 0.92;
   text-wrap: balance;
+  word-spacing: 0.07em;
 }
 
 h2 {
@@ -327,6 +328,14 @@ code {
   white-space: nowrap;
 }
 
+/* Widths of the titles in ems of the black, so each can be set to fill a measure. */
+.straddle[data-art='tnd'] { --ems: 2.03; }
+.straddle[data-art='datasentry'] { --ems: 4.72; }
+.straddle[data-art='flowcast'] { --ems: 3.8; }
+.straddle[data-art='campussignal'] { --ems: 5.95; }
+.straddle[data-art='scamuraii'] { --ems: 4.42; }
+.straddle[data-art='inkshift'] { --ems: 3.22; }
+
 /* At this weight and tracking the dots of a double i run together. */
 .straddle[data-art='scamuraii'] .straddle__word {
   letter-spacing: -0.003em;
@@ -351,7 +360,8 @@ code {
 }
 
 @supports (animation-timeline: view()) {
-  .plate .straddle {
+  .plate .straddle,
+  .next-work .straddle {
     animation: ink-rises linear both;
     animation-timeline: view();
     animation-range: entry 0% entry 100%;
@@ -604,11 +614,13 @@ kbd {
 }
 
 /* Prints are links and pictures: the ring is drawn on top, in two tones to hold on any colour. */
+.next-work__link:focus-visible,
 .plate a:focus-visible,
 .plate button:focus-visible {
   outline: none;
 }
 
+.next-work__link:focus-visible::after,
 .plate a:focus-visible::after,
 .plate button:focus-visible::after {
   content: '';
@@ -675,6 +687,32 @@ kbd {
 ::view-transition-group(*) {
   animation-duration: 450ms;
   animation-timing-function: var(--settle);
+}
+
+/* A print keeps its proportions and a title its letters while the frame around them grows. */
+[data-art-surface],
+[data-morph^='art-'] {
+  view-transition-class: print;
+}
+
+.straddle {
+  view-transition-class: title;
+}
+
+::view-transition-group(.print) {
+  overflow: clip;
+}
+
+::view-transition-old(.print),
+::view-transition-new(.print) {
+  height: 100%;
+  object-fit: cover;
+}
+
+::view-transition-old(.title),
+::view-transition-new(.title) {
+  width: auto;
+  height: 100%;
 }
 
 ::view-transition-old(root) {

@@ -195,15 +195,6 @@
   --size: min(calc((100vw - 2 * var(--gutter)) / var(--ems)), 38vw);
 }
 
-/* Widths of the titles in ems of the black, so each can be set to fill a measure. */
-.work--tnd { --ems: 2.03; }
-.work--datasentry { --ems: 4.72; }
-.work--flowcast { --ems: 3.8; }
-.work--campussignal { --ems: 5.95; }
-.work--scamuraii { --ems: 4.42; }
-.work--inkshift { --ems: 3.22; }
-
-
 .plate__link {
   position: absolute;
   inset: 0;
@@ -499,14 +490,14 @@
   grid-column: span var(--span);
 }
 
-.evidence__list li:nth-child(-n + 2) { --ems: 5.3; }
+.evidence__list li:nth-child(-n + 2) { --ems: 5.5; }
 .evidence__list li:nth-child(1) { --span: 17; }
 .evidence__list li:nth-child(2) { --span: 31; }
 .evidence__list li:nth-child(3),
-.evidence__list li:nth-child(4) { --ems: 6.7; }
+.evidence__list li:nth-child(4) { --ems: 6.95; }
 .evidence__list li:nth-child(3) { --span: 31; }
 .evidence__list li:nth-child(4) { --span: 17; }
-.evidence__list li:nth-child(n + 5) { --ems: 5.7; }
+.evidence__list li:nth-child(n + 5) { --ems: 5.92; }
 .evidence__list li:nth-child(5) { --span: 26; }
 .evidence__list li:nth-child(6) { --span: 22; }
 
@@ -518,7 +509,7 @@
 .evidence__figure {
   display: block;
   font: 900 var(--size) / 1 var(--display);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
   text-indent: -0.03em;
   white-space: nowrap;
   transition: font-variation-settings 450ms var(--settle);
@@ -568,12 +559,12 @@
     --span: 48;
   }
 
-  .evidence__list li:nth-child(1) { --own: 1.55; }
-  .evidence__list li:nth-child(2) { --own: 3.34; }
-  .evidence__list li:nth-child(3) { --own: 4.02; }
-  .evidence__list li:nth-child(4) { --own: 2.25; }
-  .evidence__list li:nth-child(5) { --own: 2.75; }
-  .evidence__list li:nth-child(6) { --own: 2.5; }
+  .evidence__list li:nth-child(1) { --own: 1.6; }
+  .evidence__list li:nth-child(2) { --own: 3.52; }
+  .evidence__list li:nth-child(3) { --own: 4.2; }
+  .evidence__list li:nth-child(4) { --own: 2.36; }
+  .evidence__list li:nth-child(5) { --own: 2.86; }
+  .evidence__list li:nth-child(6) { --own: 2.62; }
 }
 
 /* ---------- Practice ---------- */

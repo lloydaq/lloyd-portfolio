@@ -57,7 +57,8 @@ export const make: Make = ({ w, h, seed, tones }) => {
     pen.strokeStyle = colour;
     pen.lineWidth = wide;
     pen.beginPath();
-    for (let i = 0; i < r.line.length; i++) i ? pen.lineTo(r.line[i]!.x, r.line[i]!.y) : pen.moveTo(r.line[i]!.x, r.line[i]!.y);
+    pen.moveTo(r.line[0]!.x, r.line[0]!.y);
+    for (const at of r.line.slice(1)) pen.lineTo(at.x, at.y);
     if (r.closed) pen.closePath();
     pen.stroke();
   };

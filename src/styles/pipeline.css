@@ -21,20 +21,20 @@
 .pipeline__loop {
   fill: none;
   stroke: var(--faint);
-  stroke-width: 1;
-  stroke-dasharray: 2 4;
+  stroke-width: 2;
+  stroke-dasharray: 2 5;
   vector-effect: non-scaling-stroke;
 }
 
 .pipeline__edge {
   fill: none;
-  stroke: var(--faint);
-  stroke-width: 1.5;
+  stroke: var(--ink);
+  stroke-width: 2;
   transition: stroke 200ms var(--settle);
 }
 
 .pipeline__edge.is-conditional {
-  stroke-dasharray: 6 4;
+  stroke-dasharray: 7 5;
 }
 
 .pipeline__edge.is-active {
@@ -45,7 +45,7 @@
 .pipeline__signal {
   fill: none;
   stroke: var(--accent);
-  stroke-width: 2;
+  stroke-width: 4;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   opacity: 0;
@@ -57,11 +57,6 @@
       signal-draw 420ms var(--settle) forwards,
       signal-fade 800ms ease-in-out forwards;
     animation-delay: calc(var(--i) * 150ms + 350ms), calc(var(--i) * 150ms + 1700ms);
-  }
-
-  .pipeline--animate .pipeline__graph .stage {
-    animation: stage-arrive 800ms var(--settle) both;
-    animation-delay: calc(var(--i) * 150ms + 300ms);
   }
 }
 
@@ -87,15 +82,6 @@
   }
 }
 
-@keyframes stage-arrive {
-  0% {
-    border-color: var(--faint);
-  }
-  30% {
-    border-color: var(--accent);
-  }
-}
-
 .pipeline__tag {
   position: absolute;
   padding-inline: 2px;
@@ -118,17 +104,16 @@
   justify-content: center;
   gap: 0.15em;
   margin: 0;
-  padding: 0 0.75em;
-  border: 1px solid var(--faint);
-  background: var(--raised);
+  padding: 0 0.8em;
+  border: 2px solid var(--ink);
+  background: var(--ground);
   color: var(--ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
   transition:
-    border-color 200ms var(--settle),
     background-color 200ms var(--settle),
-    box-shadow 200ms var(--settle);
+    color 200ms var(--settle);
 }
 
 .pipeline__graph .stage {
@@ -136,43 +121,31 @@
   font-size: clamp(0.75rem, 2.45cqi, 0.96875rem);
 }
 
-.stage:hover {
-  border-color: var(--secondary);
-  background: var(--raised);
+@media (hover: hover) {
+  .stage:hover {
+    background: var(--raised);
+  }
 }
 
-/* Selected: heavier border plus a filled marker, so selection never relies on colour. */
+/* The selected stage is printed solid. */
 .stage[aria-pressed='true'] {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--ink);
+  color: var(--ground);
 }
 
 .stage__label {
-  display: flex;
-  align-items: center;
-  gap: 0.45em;
   font-weight: 620;
   line-height: 1.15;
 }
 
-.stage__label::before {
-  content: '';
-  flex: none;
-  width: 0.5em;
-  height: 0.5em;
-  border: 1.5px solid var(--secondary);
-}
-
-.stage[aria-pressed='true'] .stage__label::before {
-  border-color: var(--accent);
-  background: var(--accent);
-}
-
 .stage__sub {
-  padding-left: 0.95em;
   color: var(--secondary);
   font-size: 0.86em;
   line-height: 1.2;
+}
+
+.stage[aria-pressed='true'] .stage__sub {
+  color: inherit;
 }
 
 /* Detail panel */
@@ -180,11 +153,7 @@
   min-height: 11.5rem;
   margin-top: 1.5rem;
   padding-top: 1rem;
-  border-top: 1px solid var(--faint);
-}
-
-.pipeline__detail-title {
-  font-size: 1.5rem;
+  border-top: 2px solid var(--ink);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -221,7 +190,7 @@
   left: 0;
   top: 0.78em;
   width: 0.75rem;
-  border-top: 1px solid var(--secondary);
+  border-top: 2px solid var(--ink);
 }
 
 .stage-spec__files {
@@ -256,7 +225,7 @@
 .legend-line {
   display: inline-block;
   width: 1.75rem;
-  border-top: 1.5px solid var(--secondary);
+  border-top: 2px solid var(--ink);
 }
 
 .legend-line + .legend-line,
@@ -289,12 +258,12 @@
   left: 0.3rem;
   top: 0;
   bottom: calc(-1 * 0.5rem);
-  border-left: 1.5px solid var(--faint);
+  border-left: 2px solid var(--ink);
 }
 
 /* A tick joins the rule to each stage. It hangs from the stage itself, so it
    stays level with the stage whatever sits above it in the item (the loop
-   label). Offsets are from the stage's padding box, inside its 1px border. */
+   label). Offsets are from the stage's padding box, inside its 2px border. */
 .pipeline__list .stage {
   position: relative;
 }
@@ -302,10 +271,10 @@
 .pipeline__list .stage::after {
   content: '';
   position: absolute;
-  left: calc(0.3rem - 1.5rem - 1px);
-  top: calc(1.6rem - 1px);
+  left: calc(0.3rem - 1.5rem - 2px);
+  top: calc(1.6rem - 2px);
   width: calc(1.5rem - 0.3rem);
-  border-top: 1.5px solid var(--faint);
+  border-top: 2px solid var(--ink);
 }
 
 .pipeline__list > li:first-child::before {
@@ -332,13 +301,8 @@
 .pipeline__list .stage-spec {
   margin-bottom: 0.5rem;
   padding: 0.5rem 1rem 1rem;
-  border: 1px solid var(--faint);
+  border: 2px solid var(--ink);
   border-top: 0;
-  background: var(--raised);
-}
-
-.pipeline__list .is-selected .stage {
-  border-bottom-color: var(--hairline);
 }
 
 /* Input-dependent stages get a dashed rail, matching the legend. */
@@ -354,17 +318,17 @@
 /* The per-claim loop: a dotted bracket, as in the diagram's loop frame. */
 .pipeline__list > li[data-loop] {
   padding-right: 0.75rem;
-  border-right: 1px dotted var(--faint);
+  border-right: 2px dotted var(--faint);
 }
 
 .pipeline__list > li[data-loop='first'] {
   padding-top: 0.25rem;
-  border-top: 1px dotted var(--faint);
+  border-top: 2px dotted var(--faint);
 }
 
 .pipeline__list > li[data-loop='last'] {
   padding-bottom: 0.75rem;
-  border-bottom: 1px dotted var(--faint);
+  border-bottom: 2px dotted var(--faint);
 }
 
 .pipeline__loop-label {
