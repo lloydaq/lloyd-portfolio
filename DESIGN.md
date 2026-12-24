@@ -44,8 +44,8 @@ A relief printer inks a block and cuts away what should stay paper. That is the 
    negative of the same print.
 
 Counterchange is the signature. It is on the cover (`Dsouza` stands half in the ink that holds
-the small print), under every plate on the wall, on every case study's cover and in the email
-address that closes the home page. One device in one component (`Straddle`), nowhere else.
+the small print), under every plate on the wall, on every case study's cover and
+in the email address that closes the home page. One device, nowhere else.
 
 ### Why it replaced the first hang
 
@@ -110,8 +110,8 @@ into a block are always at least 8.9 to 1 against it.
 - **Display: Fraunces Black** (900, `opsz` 144, `WONK` 0). Wood type: the name, section heads,
   titles of works, large figures. Its `SOFT` axis is the hover: serifs swell like ink spreading
   into paper. The name on the cover is the largest text on the site.
-- **Titles: Fraunces SemiBold** (600, `opsz` 30) for subtitles, standfirsts and headings inside
-  a case study.
+- **Titles: Fraunces SemiBold** (600, `opsz` 30) for subtitles, callouts and headings inside a
+  section.
 - **Text: Inter Tight**, 17–18px at 1.6, never wider than 66 characters.
 - **Labels: JetBrains Mono**: catalogue numbers, dates, code, paths, commands. Small caps for
   the terms on a wall label. Not for sentences.
@@ -125,7 +125,7 @@ into a block are always at least 8.9 to 1 against it.
 | Cover | both lines fill one measure: `measure / 2.254` and `measure / 3.042` |
 | Title of a work | 9–20vw, set per work so it fills its plate |
 | Section head | `clamp(3rem, 1.4rem + 6vw, 7.5rem)` |
-| Case study head | `clamp(2rem, 1.4rem + 2.2vw, 3.5rem)` |
+| Case study head | `clamp(2.125rem, 1.25rem + 2.9vw, 4rem)` |
 | Title | `clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem)` |
 | Text, small, tiny | 17–18px, 15px, 13px |
 
@@ -149,8 +149,10 @@ inside tables.
 | Contact | Red slab. The email address straddles its edge, then résumé, availability, colophon |
 
 **Case study**: the print edge to edge with the title straddling its block; standfirst; a narrow
-margin of wall-label facts and contents beside numbered sections whose numerals hang as wood
-type; screenshots as large captioned figures; the next work as a large plate.
+margin of wall-label facts and contents beside numbered sections. A section opens on a thick
+ink bar with its number cut into a tab of the same ink, and the contents mark the section being
+read with the same tab. Each screenshot stands right after the text it illustrates, framed in
+ink and bleeding off the right edge. The next work closes the page as a large plate.
 
 ## The art engine (`src/art/`)
 
@@ -166,7 +168,9 @@ Canvas 2D, no dependencies, no WebGL: every piece holds its frame rate without i
 - Runs only while on screen, the tab is visible and motion is welcome. With reduced motion or
   the site's switch it draws one still frame.
 - `public/art/*.svg` are posters recorded from the same code (`npm run art:posters`). They show
-  before the canvas, and instead of it where canvas is unavailable.
+  before the canvas, and instead of it where canvas is unavailable. The five works with a case
+  study have two, one composed for a plate and one for a wide cover; the page picks by the shape
+  of the frame, so the canvas takes over exactly in place.
 - Colours are read from CSS and repainted synchronously when `data-theme` changes, before the
   ink bleed takes its snapshot.
 - Everything is `aria-hidden`. The metaphors are never described as data.
@@ -186,9 +190,9 @@ Canvas 2D, no dependencies, no WebGL: every piece holds its frame rate without i
 Ink settles, paper turns. Interface motion is 150–450ms on `cubic-bezier(.16, 1, .3, 1)`; only
 the prints run longer.
 
-- **The line moves.** The edge of a block is one registered property, `--line`. As a plate
-  arrives, ink rises through its title (`animation-timeline: view()`, simply in place where that
-  is missing); on hover or focus it fills the letters. Paint only, no layout.
+- **The line moves.** Two registered properties place the edge of a block. As a plate arrives,
+  `--rise` brings the ink up through its title (`animation-timeline: view()`, simply in place
+  where that is missing); on hover or focus `--fill` floods the letters. Paint only, no layout.
 - **Swell.** Links set in Fraunces Black go from `SOFT` 0 to 100.
 - **Wipe.** Hover or focus on a plate wipes in the real screenshot; touch gets a button.
 - No scroll hijacking and no pinning. With reduced motion, from the system or the site's switch
