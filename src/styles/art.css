@@ -1,25 +1,30 @@
 /*
- * The artworks' palettes. Each project has a ground, a line and two tones, used only inside
- * its own artwork and as the thin rule on its wall label. The canvas reads these, so CSS is
- * the one place a colour is set.
+ * The prints' inks. Each project has a ground (the paper it is pulled on), a block (the solid
+ * ink that is cut) and two more, used only inside its own print, in the block its title stands
+ * in, and as the thin rule on its wall label. The canvas reads these, so CSS is the one place a
+ * colour is set. By night every print is its own negative.
  */
-[data-art] {
-  --art-ground: var(--raised);
-  --art-line: var(--ink);
-}
-[data-art='tnd'] { --art-ground: #17484e; --art-line: #efe6d2; --art-a: #8fc4b7; --art-b: #eea56a; }
-[data-art='datasentry'] { --art-ground: #ddd3ae; --art-line: #2b2a16; --art-a: #6b7434; --art-b: #b8401f; }
-[data-art='flowcast'] { --art-ground: #223d80; --art-line: #f1e9d8; --art-a: #9db4ec; --art-b: #f3b04a; }
-[data-art='campussignal'] { --art-ground: #ebd3cd; --art-line: #3a1b2c; --art-a: #96406a; --art-b: #b0601f; }
-[data-art='scamuraii'] { --art-ground: #e3a63b; --art-line: #f7c25a; --art-a: #5e1c10; --art-b: #fff0cf; }
-[data-art='inkshift'] { --art-ground: #c3cdbd; --art-line: #15130f; --art-a: #a03148; --art-b: #c3cdbd; }
+[data-art] { --art-ground: var(--raised); --art-block: var(--ink); --art-a: var(--ink); --art-b: var(--ink); }
+[data-art='tnd'] { --art-ground: #ecb23f; --art-block: #17140e; --art-a: #fff3d6; --art-b: #c8391f; }
+[data-art='datasentry'] { --art-ground: #cfe0d4; --art-block: #14221c; --art-b: #e2502a; }
+[data-art='flowcast'] { --art-ground: #f0a58c; --art-block: #1a1512; --art-a: #f7ead6; --art-b: #f2b632; }
+[data-art='campussignal'] { --art-ground: #eadcf0; --art-block: #1f1530; --art-a: #a98bd0; --art-b: #ef7d4f; }
+[data-art='scamuraii'] { --art-ground: #8fb4d9; --art-block: #14182a; --art-a: #f4ecdc; --art-b: #e2492b; }
 
-:root[data-theme='dark'] [data-art='tnd'] { --art-ground: #0f3439; --art-line: #e6dcc6; --art-a: #7fb8aa; --art-b: #eea56a; }
-:root[data-theme='dark'] [data-art='datasentry'] { --art-ground: #2c2d17; --art-line: #ddd5b0; --art-a: #a8b35a; --art-b: #f58a5c; }
-:root[data-theme='dark'] [data-art='flowcast'] { --art-ground: #152a5e; --art-line: #ece3d0; --art-a: #8aa4e4; --art-b: #f3b04a; }
-:root[data-theme='dark'] [data-art='campussignal'] { --art-ground: #3d2030; --art-line: #f0dad5; --art-a: #e08cb2; --art-b: #e6ab66; }
-:root[data-theme='dark'] [data-art='scamuraii'] { --art-ground: #4a1710; --art-line: #fff6e0; --art-a: #e09a2f; --art-b: #35100a; }
-:root[data-theme='dark'] [data-art='inkshift'] { --art-ground: #2b332b; --art-line: #efe9dd; --art-a: #e58391; --art-b: #2b332b; }
+:root[data-theme='dark'] [data-art='tnd'] { --art-ground: #211a0a; --art-block: #ecb23f; --art-a: #8a744a; --art-b: #ff7a52; }
+:root[data-theme='dark'] [data-art='datasentry'] { --art-ground: #13201b; --art-block: #b9d3c2; --art-b: #ff7d52; }
+:root[data-theme='dark'] [data-art='flowcast'] { --art-ground: #2a1712; --art-block: #f0a58c; --art-a: #2a1712; --art-b: #7a2415; }
+:root[data-theme='dark'] [data-art='campussignal'] { --art-ground: #1c1329; --art-block: #cdb4e6; --art-a: #5b4384; --art-b: #f08a5e; }
+:root[data-theme='dark'] [data-art='scamuraii'] { --art-ground: #10192c; --art-block: #8fb4d9; --art-a: #10192c; --art-b: #c43a1f; }
 
-[data-art='cover'] { --art-ground: var(--ground); --art-a: #6b665d; --art-extra-1: #17686f; --art-extra-2: #7a7a2a; --art-extra-3: #2c4f9e; --art-extra-4: #96406a; --art-extra-5: #b97a16; --art-extra-6: #b4465a; }
-:root[data-theme='dark'] [data-art='cover'] { --art-a: #8f887b; --art-extra-1: #7fb8aa; --art-extra-2: #b7bd6a; --art-extra-3: #8aa4e4; --art-extra-4: #e08cb2; --art-extra-5: #f0b04c; --art-extra-6: #e58391; }
+/* The rule on a wall label: the print's own colour, deep enough to show on paper. */
+[data-art] { --art-rule: var(--ink); }
+[data-art='tnd'] { --art-rule: #ecb23f; }
+[data-art='datasentry'] { --art-rule: #8cbca1; }
+[data-art='flowcast'] { --art-rule: #f0a58c; }
+[data-art='campussignal'] { --art-rule: #a98bd0; }
+[data-art='scamuraii'] { --art-rule: #8fb4d9; }
+
+/* The cover carries one ink from each print; Inkshift's print, all ink, lends the accent. */
+[data-art='cover'] { --art-ground: var(--ground); --art-extra-1: #c98a12; --art-extra-2: #3f7d62; --art-extra-3: #e0745a; --art-extra-4: #7d58b0; --art-extra-5: #3d74ad; --art-extra-6: #d6402b; }
+:root[data-theme='dark'] [data-art='cover'] { --art-extra-1: #ecb23f; --art-extra-2: #9cc4ab; --art-extra-3: #f0a58c; --art-extra-4: #b796dc; --art-extra-5: #8fb4d9; --art-extra-6: #ff6a4d; }
