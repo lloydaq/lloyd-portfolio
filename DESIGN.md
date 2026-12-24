@@ -44,8 +44,9 @@ A relief printer inks a block and cuts away what should stay paper. That is the 
    negative of the same print.
 
 Counterchange is the signature. It is on the cover (`Dsouza` stands half in the ink that holds
-the small print), under every plate on the wall, on every case study's cover and
-in the email address that closes the home page. One device, nowhere else.
+the small print), under every plate on the wall, on every case study's cover, in
+the email address that closes the home page and in the name on the résumé. One device, only for
+names.
 
 ### Why it replaced the first hang
 
@@ -153,6 +154,11 @@ margin of wall-label facts and contents beside numbered sections. A section open
 ink bar with its number cut into a tab of the same ink, and the contents mark the section being
 read with the same tab. Each screenshot stands right after the text it illustrates, framed in
 ink and bleeding off the right edge. The next work closes the page as a large plate.
+
+**Résumé**: the page is the sheet. The name straddles a block of ink that holds the downloads;
+each section opens on the same ink bar and tab as a case study's, with its name in the tab, over
+three columns: the section, what it was, what came of it. Print and PDF drop all of it for one
+plain column, black on white.
 
 ## The art engine (`src/art/`)
 
