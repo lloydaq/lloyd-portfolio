@@ -98,6 +98,12 @@
   text-decoration: none;
 }
 
+@media (pointer: coarse) {
+  .case__toc a {
+    min-height: 2.75rem;
+  }
+}
+
 .case__toc a::before {
   counter-increment: toc;
   content: counter(toc);

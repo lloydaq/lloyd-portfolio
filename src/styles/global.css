@@ -250,6 +250,7 @@ kbd,
 pre {
   font-family: var(--mono);
   font-size: 0.86em;
+  font-variant-ligatures: none;
 }
 
 code {
