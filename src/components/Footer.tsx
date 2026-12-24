@@ -1,8 +1,9 @@
 import { profile } from '../content/site';
 
-export function Footer() {
+/** `slab` carries on the red of the home page's contact section. */
+export function Footer({ slab = false }: { slab?: boolean }) {
   return (
-    <footer className="site-footer">
+    <footer className={slab ? 'site-footer slab slab--red' : 'site-footer'}>
       <p>
         © {new Date().getFullYear()} {profile.name}
       </p>

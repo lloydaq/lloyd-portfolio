@@ -45,9 +45,9 @@ function entryAndFonts(): Plugin {
         const entry = /<script type="module" crossorigin src="([^"]+)"><\/script>/;
         const src = entry.exec(html)?.[1];
         if (!src) throw new Error(`${ctx.path}: entry script not found`);
-        // The two faces on every first screen.
+        // The faces on every first screen.
         const fonts = Object.keys(ctx.bundle)
-          .filter((f) => /\/(fraunces|inter-tight)-(?!italic|latin)[^/]*\.woff2$/.test(f))
+          .filter((f) => /\/(fraunces-black|fraunces-title|inter-tight)-(?!latin)[^/]*\.woff2$/.test(f))
           .map((f) => `<link rel="preload" href="/${f}" as="font" type="font/woff2" crossorigin />`)
           .join('\n    ');
         // Vite's preloads for the script's chunks would compete with the first paint: they are

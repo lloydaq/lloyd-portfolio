@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type MouseEvent } from 'react';
 import { homeSections, RESUME_PAGE } from '../content/site';
-import { Drop, Search, Still, Waves } from './Icons';
+import { Disc, Search, Still, Waves } from './Icons';
 import { celebrate, createKonamiReader } from './konami';
 import { createKeyReader, focusSection, isTyping, run, shortcutsOff } from './keyShortcuts';
 import { setSiteMotionReduced, useReducedMotion, useSiteMotionReduced } from './motionPref';
@@ -140,7 +140,7 @@ export function Header({ base }: { base: '' | '/' }) {
           onClick={toggleTheme}
           aria-label={theme === 'dark' ? 'Switch to day theme' : 'Switch to night theme'}
         >
-          <Drop />
+          <Disc />
           <span className="theme-toggle__word" aria-hidden="true">
             {theme === 'dark' ? 'Day' : 'Night'}
           </span>

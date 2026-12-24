@@ -1,6 +1,6 @@
 import type { SVGProps } from 'react';
 
-// One stroke icon set, 24px grid, 1.75 stroke. Brand marks are simplified
+// One stroke icon set, 24px grid, square ends. Brand marks are simplified
 // single-colour glyphs. All decorative: the surrounding control is labelled.
 type IconProps = SVGProps<SVGSVGElement>;
 
@@ -10,9 +10,9 @@ function Base({ children, ...props }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      strokeWidth={2}
+      strokeLinecap="square"
+      strokeLinejoin="miter"
       aria-hidden="true"
       focusable="false"
       {...props}
@@ -79,10 +79,10 @@ export const Search = (p: IconProps) => (
   </Base>
 );
 
-/** A drop of ink, half filled: the theme switch. */
-export const Drop = (p: IconProps) => (
-  <Base data-icon="drop" {...p}>
-    <path d="M12 3c3.6 4.6 6.2 7.9 6.2 11.2a6.2 6.2 0 0 1-12.4 0C5.8 10.9 8.4 7.6 12 3Z" />
-    <path d="M12 3v17.4a6.2 6.2 0 0 0 6.2-6.2C18.2 10.9 15.6 7.6 12 3Z" fill="currentColor" />
+/** A disc, half ink and half paper, that turns over: the theme switch. */
+export const Disc = (p: IconProps) => (
+  <Base data-icon="disc" {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" />
   </Base>
 );

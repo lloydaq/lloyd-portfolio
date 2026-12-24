@@ -3,15 +3,14 @@
 /* Cut from @fontsource to the characters and axes used here (npm run fonts). */
 @font-face {
   font-family: 'Fraunces';
-  src: url('../fonts/fraunces.woff2') format('woff2');
-  font-weight: 100 900;
+  src: url('../fonts/fraunces-black.woff2') format('woff2');
+  font-weight: 900;
   font-display: swap;
 }
 @font-face {
   font-family: 'Fraunces';
-  src: url('../fonts/fraunces-italic.woff2') format('woff2');
-  font-style: italic;
-  font-weight: 100 900;
+  src: url('../fonts/fraunces-title.woff2') format('woff2');
+  font-weight: 600;
   font-display: swap;
 }
 @font-face {
@@ -26,7 +25,7 @@
   font-weight: 100 900;
   font-display: swap;
 }
-/* The stand-in while Inter Tight loads takes up the same room, so nothing jumps. */
+/* Stand-ins that take up the same room while the real faces load, so nothing jumps. */
 @font-face {
   font-family: 'Text Stand-in';
   src: local('Arial'), local('Liberation Sans'), local('Roboto');
@@ -35,17 +34,14 @@
   descent-override: 25.4%;
   line-gap-override: 0%;
 }
-
-/* And Fraunces's: a touch larger than the real thing, so the largest paint is the first one. */
 @font-face {
   font-family: 'Display Stand-in';
-  src: local('Georgia'), local('Noto Serif'), local('Liberation Serif');
-  size-adjust: 107%;
-}
-@font-face {
-  font-family: 'Name Stand-in';
-  src: local('Georgia'), local('Noto Serif'), local('Liberation Serif');
-  size-adjust: 112%;
+  src: local('Georgia Bold'), local('Georgia'), local('Noto Serif Bold'), local('Liberation Serif Bold');
+  font-weight: 100 900;
+  size-adjust: 104%;
+  ascent-override: 98%;
+  descent-override: 25%;
+  line-gap-override: 0%;
 }
 
 /* ---------- Tokens ---------- */
@@ -67,10 +63,11 @@
 
   --small: 0.9375rem;
   --tiny: 0.8125rem;
+  --title: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
 
   --gutter: clamp(1.25rem, 3.4vw, 4rem);
   --gap: 1.5rem;
-  --room: clamp(5rem, 3rem + 7vw, 10rem);
+  --room: clamp(5rem, 3rem + 6vw, 9rem);
   --header: 4rem;
 
   --settle: cubic-bezier(0.16, 1, 0.3, 1);
@@ -87,6 +84,45 @@
   --accent: #ff6a4d;
   --accent-text: #ff6a4d;
   color-scheme: dark;
+}
+
+/* A slab of solid colour. It re-maps the tokens, so nothing inside needs rules of its own. */
+.slab {
+  background: var(--ground);
+  color: var(--ink);
+}
+
+.slab--ink {
+  --ground: #15130f;
+  --ink: #f3eee4;
+  --secondary: #b9b1a3;
+  --faint: #a29a8c;
+  --hairline: #37332c;
+  --accent: #ff6a4d;
+  --accent-text: #ff6a4d;
+}
+
+:root[data-theme='dark'] .slab--ink {
+  --ground: #1a1815;
+  --ink: #efe9dd;
+}
+
+.slab--red {
+  --ground: #b3321f;
+  --ink: #f3eee4;
+  --secondary: #f3eee4;
+  --faint: #f3eee4;
+  --hairline: #cf6a55;
+  --accent: #f3eee4;
+  --accent-text: #f3eee4;
+}
+
+:root[data-theme='dark'] .slab--red {
+  --ground: #8f2818;
+  --ink: #efe9dd;
+  --secondary: #efe9dd;
+  --faint: #efe9dd;
+  --accent: #efe9dd;
 }
 
 /* ---------- Base ---------- */
@@ -116,7 +152,7 @@ body {
 }
 
 ::selection {
-  background: var(--ink);
+  background: var(--accent-text);
   color: var(--ground);
 }
 
@@ -137,14 +173,25 @@ ol {
   list-style: none;
 }
 
+/* Wood type. */
 h1,
 h2,
-h3 {
+.black {
   font-family: var(--display);
-  font-weight: 400;
-  font-variation-settings: 'opsz' 144, 'SOFT' 0;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(3rem, 1.4rem + 6vw, 7.5rem);
+}
+
+h3,
+.title {
+  font: 600 var(--title) / 1.15 var(--display);
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
@@ -175,7 +222,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -185,8 +232,7 @@ main:focus,
   outline: none;
 }
 
-img,
-video {
+img {
   display: block;
   max-width: 100%;
   height: auto;
@@ -227,6 +273,91 @@ code {
   font: 400 var(--tiny) / 1.5 var(--mono);
 }
 
+/* The terms of a wall label: small caps in the mono, value beside or below. */
+.terms dt {
+  color: var(--faint);
+  font: 400 1.0625rem / 1.3 var(--mono);
+  font-variant-caps: all-small-caps;
+}
+
+.terms dd {
+  font-size: var(--small);
+  line-height: 1.45;
+}
+
+.terms b {
+  font-weight: 600;
+}
+
+/* ---------- Straddle: type half in a block of ink, half on paper ---------- */
+
+/* `--rise` brings the block up as it arrives, `--fill` floods the letters on hover. */
+@property --rise {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --fill {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.straddle {
+  --at: 54.6%;
+  --line: calc(var(--at) * var(--rise) + (100% - var(--at)) * var(--fill));
+  position: relative;
+  display: block;
+  background: linear-gradient(var(--art-block) var(--line), transparent var(--line));
+  font-size: var(--size);
+  transition: --fill 450ms var(--settle);
+}
+
+.straddle__word {
+  display: block;
+  padding: 0.14em var(--gutter) 0.08em;
+  margin: 0;
+  background: linear-gradient(var(--ground) var(--line), var(--ink) var(--line));
+  background-clip: text;
+  color: transparent;
+  font: 900 1em / 1 var(--display);
+  letter-spacing: -0.03em;
+  text-indent: -0.02em;
+  white-space: nowrap;
+}
+
+/* At this weight and tracking the dots of a double i run together. */
+.straddle[data-art='scamuraii'] .straddle__word {
+  letter-spacing: -0.003em;
+}
+
+/* Selected letters need a colour of their own. */
+.straddle__word::selection {
+  color: #f3eee4;
+}
+
+@media (forced-colors: active) {
+  .straddle__word {
+    background: none;
+    color: CanvasText;
+  }
+}
+
+@keyframes ink-rises {
+  from {
+    --rise: 0;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .plate .straddle {
+    animation: ink-rises linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 100%;
+  }
+}
+
 /* ---------- Header ---------- */
 
 .site-header {
@@ -237,15 +368,14 @@ code {
   align-items: center;
   gap: 1rem;
   height: var(--header);
-  padding-inline: var(--gutter);
+  padding-right: var(--gutter);
   background: var(--ground);
-  border-bottom: 1px solid var(--hairline);
 }
 
 .skip-link {
   position: absolute;
   top: 0.5rem;
-  left: var(--gutter);
+  left: calc(var(--header) + 1rem);
   z-index: 1;
   padding: 0.75rem 1rem;
   background: var(--ink);
@@ -257,16 +387,22 @@ code {
   transform: none;
 }
 
+/* The mark: a block of ink in the corner of the sheet. */
 .site-header__name {
   display: grid;
   place-items: center;
-  min-width: 2.75rem;
-  height: 2.75rem;
-  margin-left: -0.35rem;
-  font: 400 1.75rem / 1 var(--display);
-  font-variation-settings: 'opsz' 72, 'SOFT' 0;
-  letter-spacing: -0.06em;
+  width: calc(var(--header) + var(--gutter) * 0.5);
+  height: var(--header);
+  background: var(--ink);
+  color: var(--ground);
+  font: 900 1.75rem / 1 var(--display);
+  letter-spacing: -0.05em;
   text-decoration: none;
+  transition: font-variation-settings 300ms var(--settle);
+}
+
+.site-header__name:focus-visible {
+  outline-offset: -6px;
 }
 
 .site-nav {
@@ -284,6 +420,7 @@ code {
   min-height: 2.75rem;
   padding-inline: 0.75rem;
   font-size: var(--small);
+  font-weight: 540;
   text-decoration: none;
 }
 
@@ -291,6 +428,7 @@ code {
   display: flex;
   align-items: center;
   gap: 0.25rem;
+  margin-right: -0.7rem;
 }
 
 .tool {
@@ -304,6 +442,7 @@ code {
   border: 0;
   background: none;
   font-size: var(--small);
+  font-weight: 540;
 }
 
 @media (hover: hover) {
@@ -311,12 +450,16 @@ code {
   .theme-toggle:hover .theme-toggle__word,
   .tool--palette:hover span {
     text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.3em;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
   }
 
   .motion-toggle:hover {
     color: var(--accent-text);
+  }
+
+  .site-header__name:hover {
+    font-variation-settings: 'SOFT' 100;
   }
 }
 
@@ -340,7 +483,7 @@ code {
 
 kbd {
   padding: 0.05rem 0.4rem;
-  border: 1px solid var(--faint);
+  box-shadow: inset 0 0 0 1px var(--faint);
   color: var(--secondary);
   font-size: 0.75rem;
 }
@@ -370,10 +513,6 @@ kbd {
     display: none;
   }
 
-  .site-tools {
-    margin-right: -0.7rem;
-  }
-
   .theme-toggle {
     min-width: 5rem;
   }
@@ -395,15 +534,17 @@ kbd {
   gap: 0.6rem;
   min-height: 3rem;
   padding: 0.5rem 1.25rem;
-  border: 1.5px solid var(--ink);
+  border: 2px solid var(--ink);
   border-radius: 0;
-  background: var(--ground);
+  background: none;
   color: var(--ink);
   font-size: 1rem;
-  font-weight: 540;
+  font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
-  transition: background-color 200ms, color 200ms;
+  transition:
+    background-color 200ms,
+    color 200ms;
 }
 
 .button--primary {
@@ -418,8 +559,8 @@ kbd {
   }
 
   .button--primary:hover {
-    background: var(--accent-text);
-    border-color: var(--accent-text);
+    background: none;
+    color: var(--ink);
   }
 }
 
@@ -428,9 +569,6 @@ kbd {
 }
 
 .back-link {
-  /* Above the large title below it, whose letters reach further up than its line. */
-  position: relative;
-  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -438,24 +576,7 @@ kbd {
   font-size: var(--small);
 }
 
-/* Links that are pictures: the ring is drawn on top, in two tones to hold on any colour. */
-.plate__link:focus-visible,
-.next-work__link:focus-visible {
-  outline: none;
-}
-
-.plate__link:focus-visible::after,
-.next-work__link:focus-visible::after {
-  content: '';
-  position: absolute;
-  inset: 8px;
-  z-index: 3;
-  border: 3px solid var(--ground);
-  outline: 3px solid var(--ink);
-  pointer-events: none;
-}
-
-/* ---------- Artwork ---------- */
+/* ---------- Prints ---------- */
 
 .art {
   position: absolute;
@@ -470,39 +591,36 @@ kbd {
   inset: 0;
   width: 100%;
   height: 100%;
+  transition: opacity 400ms;
 }
 
-.art canvas {
+.art canvas,
+.art[data-hung] .art__poster {
   opacity: 0;
-  transition: opacity 400ms;
 }
 
 .art[data-hung] canvas {
   opacity: 1;
 }
 
-.art__poster {
-  transition: opacity 400ms;
+/* Prints are links and pictures: the ring is drawn on top, in two tones to hold on any colour. */
+.plate a:focus-visible,
+.plate button:focus-visible {
+  outline: none;
 }
 
-.art[data-hung] .art__poster {
-  opacity: 0;
+.plate a:focus-visible::after,
+.plate button:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  z-index: 3;
+  border: 3px solid var(--ground);
+  outline: 3px solid var(--ink);
+  pointer-events: none;
 }
 
-/* The cover is composed twice, for wide screens and tall ones. */
-@media (min-aspect-ratio: 1/1) {
-  .art__tall {
-    display: none;
-  }
-}
-
-@media (max-aspect-ratio: 999/1000) {
-  .art__wide {
-    display: none;
-  }
-}
-
-/* ---------- Next work, footer, toast ---------- */
+/* ---------- Footer, toast ---------- */
 
 .site-footer {
   display: flex;
@@ -510,9 +628,7 @@ kbd {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 2rem;
-  padding: 1.5rem var(--gutter);
-  border-top: 1px solid var(--hairline);
-  color: var(--secondary);
+  padding: 1.25rem var(--gutter);
   font-size: var(--small);
 }
 
