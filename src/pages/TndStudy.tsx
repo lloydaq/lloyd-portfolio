@@ -166,18 +166,16 @@ export function TndStudy() {
             keeps the result in <code>sessionStorage</code> for the results page.
           </p>
         </div>
-        <div className="case__figure">
-          <PipelineDiagram
-            animate={false}
-            initial="retrieve"
-            caption={
-              <span>
-                <b>Figure 1.</b> The request path through TND’s nine stages. Select a stage for its
-                limits and source files.
-              </span>
-            }
-          />
-        </div>
+        <PipelineDiagram
+          animate={false}
+          initial="retrieve"
+          caption={
+            <span>
+              <b>Figure 1.</b> The request path through TND’s nine stages. Select a stage for its
+              limits and source files.
+            </span>
+          }
+        />
       </section>
 
       <section id="implementation" className="case__section" aria-labelledby="implementation-h">
@@ -463,7 +461,7 @@ export function TndStudy() {
 
       <section id="limitations" className="case__section" aria-labelledby="limitations-h">
         <h2 id="limitations-h">Current limitations</h2>
-        <table className="spec-table spec-table--stack limits-table">
+        <table className="spec-table spec-table--stack">
           <caption>Operating limits, enforced in code</caption>
           <thead>
             <tr>

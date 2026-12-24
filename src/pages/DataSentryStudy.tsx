@@ -318,7 +318,7 @@ export function DataSentryStudy() {
 
       <section id="limitations" className="case__section" aria-labelledby="limitations-h">
         <h2 id="limitations-h">Current limitations</h2>
-        <table className="spec-table spec-table--stack limits-table">
+        <table className="spec-table spec-table--stack">
           <caption>Default operating limits, each overridable by an environment variable</caption>
           <thead>
             <tr>

@@ -556,18 +556,8 @@
 
 /* ---------- Figures ---------- */
 
-.case__gallery {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2.5rem var(--gap);
-}
-
-.case__section > .case__gallery {
+.case__section > .case__shot {
   margin-top: 3rem;
-}
-
-.case__gallery-lead {
-  grid-column: 1 / -1;
 }
 
 .figure__frame {
@@ -575,8 +565,8 @@
   background: var(--raised);
 }
 
-/* The first screenshot runs off the edge of the sheet, as the prints do. */
-.case__gallery-lead .figure__frame {
+/* A screenshot runs off the edge of the sheet, as the prints do. */
+.case__shot .figure__frame {
   margin-right: calc(-1 * var(--gutter));
   border-right: 0;
 }
@@ -603,10 +593,6 @@
 }
 
 @media (max-width: 47.99rem) {
-  .case__gallery {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .figure__full {
     display: flex;
     align-items: center;
