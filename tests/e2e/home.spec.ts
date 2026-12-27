@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { open } from './helpers';
 
 const WORKS = ['tnd', 'datasentry', 'flowcast', 'campussignal', 'scamuraii', 'inkshift'];
@@ -429,5 +429,54 @@ test.describe('glass', () => {
       expect(style[0], pane).toMatch(/^rgb\(/);
       expect(['none', undefined], pane).toContain(style[1]);
     }
+  });
+});
+
+test.describe('ambient light', () => {
+  const lights = (page: Page) =>
+    page.locator('.glow').evaluateAll((els) =>
+      els
+        .filter((e) => getComputedStyle(e).display !== 'none')
+        .map((e) => {
+          const style = getComputedStyle(e);
+          return { at: e.className.split('--')[1], z: style.zIndex, playing: e.getAnimations().map((a) => a.playState), properties: e.getAnimations().flatMap((a) => (a.effect as KeyframeEffect).getKeyframes().flatMap((k) => Object.keys(k))) };
+        }),
+    );
+
+  test('three lights behind the page, moving by transform and opacity, and only while on screen', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, '/');
+    const cover = page.locator('.glow--cover');
+    await expect(cover).toHaveAttribute('data-seen', 'true');
+    const found = await lights(page);
+    expect(found.map((l) => l.at)).toEqual(['cover', 'flowcast', 'inkshift']);
+    expect(found.map((l) => l.z)).toEqual(['-1', '-1', '-1']);
+    expect(found.map((l) => l.playing)).toEqual([['running'], ['paused'], ['paused']]);
+    const moved = new Set(found.flatMap((l) => l.properties).filter((p) => !['offset', 'computedOffset', 'easing', 'composite'].includes(p)));
+    expect([...moved].sort()).toEqual(['opacity', 'transform']);
+
+    await page.locator('#inkshift').scrollIntoViewIfNeeded();
+    await expect(cover).not.toHaveAttribute('data-seen', 'true');
+    await expect(page.locator('.glow--inkshift')).toHaveAttribute('data-seen', 'true');
+    expect((await lights(page)).find((l) => l.at === 'cover')!.playing).toEqual(['paused']);
+  });
+
+  test('two still lights on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, '/');
+    const found = await lights(page);
+    expect(found.map((l) => l.at)).toEqual(['cover', 'flowcast']);
+    expect(found.flatMap((l) => l.playing)).toEqual([]);
+  });
+
+  test('still for reduced motion and for the motion switch', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, '/');
+    expect((await lights(page)).flatMap((l) => l.playing)).toEqual([]);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect.poll(async () => (await lights(page))[0]!.playing).toEqual(['running']);
+    await page.keyboard.press('m');
+    await expect.poll(async () => (await lights(page)).flatMap((l) => l.playing)).toEqual([]);
   });
 });

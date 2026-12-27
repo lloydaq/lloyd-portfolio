@@ -9,6 +9,7 @@
   --ink: #f3eee4;
   --secondary: #c4bcaf;
   --accent: #ff6a4d;
+  --glow: rgb(200 48 28 / 0.25);
   --photo: min(100svh, 87.625rem); /* its height, at most its own 1402px */
   position: relative;
   display: flex;
@@ -188,9 +189,113 @@
   }
 }
 
+/* ---------- The light ---------- */
+
+/*
+ * Three soft lights behind the page: at the portrait's shoulder, under FlowCast and above Inkshift,
+ * where the paper is empty. Plain gradients, no filter; only transform and opacity move, and only
+ * while the light is on screen (Glow.tsx). The falloff is stepped so that it ends without an edge.
+ */
+.glow {
+  position: absolute;
+  z-index: -1;
+  width: var(--glow-size);
+  height: var(--glow-size);
+  margin: calc(var(--glow-size) / -2) 0 0 calc(var(--glow-size) / -2);
+  background: radial-gradient(
+    closest-side,
+    var(--glow),
+    color-mix(in srgb, var(--glow) 78%, transparent) 22%,
+    color-mix(in srgb, var(--glow) 42%, transparent) 46%,
+    color-mix(in srgb, var(--glow) 14%, transparent) 72%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.glow--cover {
+  --glow-size: 92svh;
+  top: 62%;
+  left: calc(100% - var(--photo) * 0.68);
+}
+
+.glow--flowcast {
+  --glow-size: 76vw;
+  top: 94%;
+  left: 82%;
+}
+
+.glow--inkshift {
+  --glow-size: 72vw;
+  top: 4%;
+  left: 12%;
+}
+
+/* On phones and tablets there are two, and they do not move. */
+@media (max-width: 63.99rem) {
+  .glow--cover {
+    --glow-size: 64svh;
+    top: 30svh;
+    left: 50%;
+  }
+
+  .glow--flowcast {
+    --glow-size: 150vw;
+    top: 100%;
+  }
+
+  .glow--inkshift {
+    display: none;
+  }
+}
+
+@media (min-width: 64rem) {
+  .glow {
+    animation: glow-drifts 36s ease-in-out infinite alternate paused;
+  }
+
+  .glow--flowcast {
+    animation-duration: 44s;
+  }
+
+  .glow--inkshift {
+    animation-duration: 52s;
+    animation-direction: alternate-reverse;
+  }
+
+  .glow[data-seen] {
+    animation-play-state: running;
+  }
+}
+
+@keyframes glow-drifts {
+  from {
+    opacity: 0.7;
+    transform: translate(-4%, 3%) scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(4%, -3%) scale(1.04);
+  }
+}
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  .glow {
+    display: none;
+  }
+}
+
 /* ---------- The works ---------- */
 
+.hang {
+  position: relative;
+}
+
 .works {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
   padding-block: var(--pad) var(--room);
 }
 

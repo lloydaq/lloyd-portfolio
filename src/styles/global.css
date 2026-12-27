@@ -60,6 +60,10 @@
   --glass-label-shadow: 0 8px 32px rgb(21 19 15 / 0.12);
   --glass-bar-shadow: 0 4px 24px rgb(21 19 15 / 0.08);
 
+  /* The light at its brightest. By day it is faint and leans to amber: red turns this paper pink,
+     and anything less red than the paper itself makes it look dirty (glow.test.ts). */
+  --glow: rgb(255 146 62 / 0.09);
+
   --header: 4rem;
 
   --settle: cubic-bezier(0.16, 1, 0.3, 1);
@@ -77,6 +81,7 @@
   --accent-text: #ff6a4d;
   --glass-label-shadow: 0 8px 32px rgb(0 0 0 / 0.5);
   --glass-bar-shadow: 0 4px 24px rgb(0 0 0 / 0.4);
+  --glow: rgb(200 48 28 / 0.25);
   color-scheme: dark;
 }
 

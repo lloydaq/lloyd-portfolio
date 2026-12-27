@@ -178,6 +178,12 @@ where the browser cannot blur, and for visitors who ask for less transparency or
 phones and tablets nothing lies behind a label, so it is a solid card, and the bar blurs less. Over
 the hero the bar is dark in both themes.
 
+**The light** is three soft warm glows behind the home page: at the portrait's shoulder, under FlowCast
+and above Inkshift, where the paper is empty. They are gradients, not filters; they drift by transform
+and opacity over 36 to 52 seconds, and rest while off screen. By day the light is faint and amber, so
+the paper turns neither pink nor dirty (`src/styles/glow.test.ts`). Phones and tablets have two, and
+they do not move.
+
 **Case study**: the print edge to edge with the title straddling its block; standfirst; a narrow
 margin of wall-label facts and contents beside numbered sections. A section opens on a thick
 ink bar with its number cut into a tab of the same ink, and the contents mark the section being

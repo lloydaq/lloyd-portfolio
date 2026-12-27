@@ -3,6 +3,7 @@ import { Artwork } from '../components/Artwork';
 import { Below } from '../components/Below';
 import { Whole } from '../components/Code';
 import { Footer } from '../components/Footer';
+import { Glow } from '../components/Glow';
 import { Header } from '../components/Header';
 import { ArrowDown, ArrowLeft, ArrowRight } from '../components/Icons';
 import { Straddle } from '../components/Straddle';
@@ -35,6 +36,7 @@ const portraitSet = (format: string) => portrait.widths.map((w) => `/portrait/ll
 function Cover() {
   return (
     <section id="top" className="cover" aria-labelledby="name">
+      <Glow at="cover" />
       <picture className="cover__portrait">
         <source type="image/avif" srcSet={portraitSet('avif')} sizes={portrait.sizes} />
         <img
@@ -462,6 +464,7 @@ export function Home() {
           <section id="projects" className="works" aria-labelledby="works-h">
             {WALL.map((group, i) => (
               <div key={group[0]} className={`hang hang--${group.join('-')}`}>
+                {(group[0] === 'flowcast' || group[0] === 'inkshift') && <Glow at={group[0]} />}
                 {i === 0 && <h2 id="works-h">The works</h2>}
                 {group.map((id) => (
                   <Work key={id} work={projects.find((p) => p.id === id)!} />
