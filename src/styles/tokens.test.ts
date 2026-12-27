@@ -22,8 +22,8 @@ describe.each(sheets)('%s keeps to the scales in tokens.css', (file) => {
 
   it('spaces with tokens; ems belong to lettering only', () => {
     const off = all.filter(({ prop, value }) => /^(padding|margin|gap|row-gap|column-gap)/.test(prop) && /\d(rem|px)|vw|vh/.test(value.replace(/100vw/g, '')));
-    // The one exception places CampusSignal's title on the wall's own columns.
-    expect(off.filter(({ value }) => !value.includes('/ 24'))).toEqual([]);
+    // Two exceptions: CampusSignal's title stands on the wall's own columns, and the cover lies over a screen of the works.
+    expect(off.filter(({ value }) => !value.includes('/ 24') && value !== '-100svh')).toEqual([]);
   });
 
   it('sizes type with tokens', () => {

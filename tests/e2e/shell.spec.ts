@@ -410,10 +410,11 @@ test.describe('desktop motion', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, '/');
     const link = page.locator('.site-nav').getByRole('link', { name: 'Contact' });
-    await link.click();
+    // With motion on, because the cover is longer then.
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.evaluate(() => document.querySelector('#contact')!.scrollIntoView({ behavior: 'instant' }));
     const jump = await lands();
 
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('about:blank');
     await wake(page);
     await link.click();

@@ -89,10 +89,10 @@ export function Header({ base }: { base: '' | '/' }) {
   const toggleTheme = (event: MouseEvent<HTMLButtonElement>) =>
     switchTheme(event.currentTarget, event.detail === 0 ? undefined : { x: event.clientX, y: event.clientY });
 
-  // The hero is dark in both themes, and so is the bar for as long as it lies on it.
+  // The bar is dark for as long as it lies on the cover.
   const [overCover, setOverCover] = useState(base === '');
   useEffect(() => {
-    const cover = document.querySelector('.cover');
+    const cover = document.querySelector('.cover__extent');
     if (!cover || typeof IntersectionObserver === 'undefined') return;
     const seen = new IntersectionObserver(([entry]) => setOverCover(entry!.isIntersecting), { rootMargin: '-64px 0px 0px' });
     seen.observe(cover);

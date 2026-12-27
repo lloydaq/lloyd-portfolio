@@ -19,49 +19,154 @@ test('the cover says who, what, one proof, and whether he is available', async (
   expect(name).toBeGreaterThan(1.8 * Math.max(...rest));
 });
 
-test('the portrait is never upscaled, nothing lies on the face, and it is dark in both themes', async ({ page }) => {
+test('the samurai is whole beside the words, and nothing lies on its face', async ({ page }) => {
+  // At rest: it settles into place for a second when motion is on.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const [width, height] of [[360, 740], [390, 844], [768, 1024], [1024, 768], [1440, 900], [1920, 1080], [2560, 1600]] as const) {
     await page.setViewportSize({ width, height });
     await open(page, '/');
     const found = await page.evaluate(() => {
-      const img = document.querySelector<HTMLImageElement>('.cover__portrait img')!;
+      const img = document.querySelector<HTMLImageElement>('.cover__figure img')!;
       const box = img.getBoundingClientRect();
-      // object-fit: cover, from the top.
-      const scale = Math.max(box.width / 1122, box.height / 1402);
-      const left = box.left + (box.width - 1122 * scale) / 2;
-      // Hair to chin and ear to ear, in the photo's own pixels.
-      const face = { left: left + 320 * scale, right: left + 780 * scale, top: box.top + 205 * scale, bottom: box.top + 845 * scale };
-      const over = Array.from(document.querySelectorAll('.site-header, .cover__band, .cover__scroll, .cover__words > *')).filter((e) => {
+      const part = (x0: number, x1: number, y0: number, y1: number) => ({ left: box.left + x0 * box.width, right: box.left + x1 * box.width, top: box.top + y0 * box.height, bottom: box.top + y1 * box.height });
+      // Horns to chin; and the blade at the height of the name, as shares of the picture.
+      const face = part(0.29, 0.64, 0.01, 0.36);
+      const blade = part(0.03, 0.2, 0.08, 0.36);
+      const words = Array.from(document.querySelectorAll('.site-header, .cover__scroll, .cover__words > *')).map((e) => {
         // The words themselves, not the empty end of their line.
         const range = document.createRange();
         range.selectNodeContents(e);
-        const r = e.matches('.cover__words > *') ? range.getBoundingClientRect() : e.getBoundingClientRect();
-        return r.left < face.right && r.right > face.left && r.top < face.bottom && r.bottom > face.top;
+        return { name: e.className, box: e.matches('.cover__words > *') ? range.getBoundingClientRect() : e.getBoundingClientRect() };
       });
-      return { scale, over: over.map((e) => e.className), loaded: img.currentSrc };
+      const over = (p: typeof face) => words.filter(({ box: r }) => r.left < p.right && r.right > p.left && r.top < p.bottom && r.bottom > p.top).map((w) => w.name);
+      // The blade leans: its box and the name's may share a corner, so only the tip counts beside the first line.
+      return { face: over(face), blade: over({ ...blade, right: blade.left + 0.02 * box.width, bottom: blade.top + 0.04 * box.height }), wide: innerWidth >= 1024, inside: face.left >= 0 && face.right <= innerWidth, loaded: img.currentSrc };
     });
-    expect(found.scale, `${width}x${height}`).toBeLessThanOrEqual(1.001);
-    expect(found.over, `${width}x${height}`).toEqual([]);
-    expect(found.loaded).toMatch(/\/portrait\/lloyd-\d+\.(avif|webp)$/);
+    expect(found.face, `${width}x${height}`).toEqual([]);
+    if (found.wide) expect(found.blade, `${width}x${height}`).toEqual([]);
+    expect(found.inside, `${width}x${height}`).toBe(true);
+    expect(found.loaded).toMatch(/\/figures\/samurai-\d+\.(avif|webp)$/);
   }
-  const ground = () => page.locator('.cover').evaluate((e) => getComputedStyle(e).backgroundImage + getComputedStyle(e).color);
-  const first = await ground();
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.keyboard.press('t');
-  expect(await ground()).toBe(first);
 });
 
-test('the portrait is preloaded with the same choices the page makes, and fetched once', async ({ browser, browserName }) => {
+test('no word on the cover is cut off or covered on a small, short or zoomed screen', async ({ page }) => {
+  for (const [width, height] of [[320, 256], [320, 568], [320, 640], [352, 624], [360, 640], [375, 667], [390, 664], [844, 390], [1024, 640], [1280, 640]] as const) {
+    await page.setViewportSize({ width, height });
+    await open(page, '/');
+    const found = await page.evaluate(() => {
+      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      const [stage, words, scroll, last] = [box('.cover__stage'), document.querySelector('.cover__words')!, box('.cover__scroll'), box('.cover__open')];
+      const over = scroll.width > 0 && scroll.left < last.right && scroll.top < last.bottom && scroll.bottom > last.top;
+      return { below: last.bottom <= stage.bottom, above: words.firstElementChild!.getBoundingClientRect().top >= box('.site-header').bottom, over };
+    });
+    expect(found, `${width}x${height}`).toEqual({ below: true, above: true, over: false });
+  }
+});
+
+test.describe('the way in', () => {
+  const timeline = (page: Page) => page.evaluate(() => CSS.supports('animation-timeline: view()') && CSS.supports('animation-range: contain 0% contain 100%'));
+  const look = (page: Page) =>
+    page.evaluate(() => {
+      const opacity = (s: string) => Number(getComputedStyle(document.querySelector(s)!).opacity);
+      return { scale: Number(getComputedStyle(document.querySelector('.cover__figure')!).scale.replace('none', '1')), words: opacity('.cover__words'), stage: opacity('.cover__stage') };
+    });
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`goes in by scrolling, comes back the same way, and leaves the works clear (${colorScheme})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'no-preference' });
+      await open(page, '/');
+      test.skip(!(await timeline(page)), 'No scroll timelines here: the cover is an ordinary first screen.');
+      expect(await look(page)).toEqual({ scale: 1, words: 1, stage: 1 });
+      const at = async (share: number) => {
+        await page.evaluate((k) => window.scrollTo({ top: k * 1.5 * innerHeight, behavior: 'instant' }), share);
+        // The look follows with the next frames: wait until it holds still.
+        let last = '';
+        await expect.poll(async () => {
+          const now = JSON.stringify(await look(page));
+          const still = now === last;
+          last = now;
+          return still;
+        }, { intervals: [150] }).toBe(true);
+        return look(page);
+      };
+      const sizes = [];
+      for (const share of [0.1, 0.2, 0.3, 0.4, 0.5]) sizes.push((await at(share)).scale);
+      expect(sizes).toEqual([...sizes].sort((a, b) => a - b));
+      expect(sizes[4]).toBeGreaterThan(8);
+      expect((await look(page)).words).toBe(0);
+      await at(1);
+      await expect.poll(async () => (await look(page)).stage).toBe(0);
+      // What is behind can be clicked, although the cover still lies over it.
+      const top = await page.evaluate(() => document.elementFromPoint(innerWidth / 2, innerHeight / 2)!.closest('.cover'));
+      expect(top).toBeNull();
+      await at(0);
+      await expect.poll(() => look(page)).toEqual({ scale: 1, words: 1, stage: 1 });
+    });
+  }
+
+  test('is not there with less motion: the works follow the first screen', async ({ page }) => {
+    for (const how of ['system', 'switch']) {
+      await page.emulateMedia({ reducedMotion: how === 'system' ? 'reduce' : 'no-preference' });
+      await open(page, '/');
+      if (how === 'switch') await page.keyboard.press('m');
+      await expect.poll(() => page.evaluate(() => document.querySelector('#projects')!.getBoundingClientRect().top - innerHeight)).toBeLessThanOrEqual(1);
+      const moving = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
+      expect(moving, how).toBe(0);
+    }
+  });
+
+  test('the motion switch keeps the place of whoever has read past it', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Uses the keyboard shortcut.');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await open(page, '/');
+    const top = () => page.locator('#practice').evaluate((e) => Math.round(e.getBoundingClientRect().top));
+    await page.locator('#practice').evaluate((e) => e.scrollIntoView({ behavior: 'instant' }));
+    const before = await top();
+    for (let i = 0; i < 2; i++) {
+      await page.keyboard.press('m');
+      await page.waitForTimeout(200);
+      expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test('a keyboard that comes back to the cover sees where it is', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Keyboard, checked on desktop.');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await open(page, '/');
+    await page.locator('.cover__scroll').focus();
+    await page.evaluate(() => window.scrollTo({ top: 1.4 * innerHeight, behavior: 'instant' }));
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.locator('.cover').getByRole('link', { name: 'Résumé' })).toBeFocused();
+    await expect.poll(async () => (await look(page)).words).toBe(1);
+  });
+});
+
+test('the other three figures wait until they are near, and say nothing to a screen reader', async ({ page }) => {
+  const fetched: string[] = [];
+  page.on('request', (r) => r.url().includes('/figures/') && fetched.push(r.url()));
+  await open(page, '/');
+  await page.waitForLoadState('networkidle');
+  expect(fetched.filter((url) => !url.includes('samurai'))).toEqual([]);
+  for (const [section, name] of [['.evidence__figurehead', 'hood'], ['.practice__view', 'dusk'], ['.contact__figure', 'robot']] as const) {
+    const img = page.locator(`${section} img`);
+    await expect(img).toHaveAttribute('alt', '');
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((e) => (e as HTMLImageElement).currentSrc)).toContain(name);
+    await expect.poll(() => img.evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  }
+});
+
+test('the samurai is preloaded with the same choices the page makes, and fetched once', async ({ browser, browserName }) => {
   for (const [width, height, deviceScaleFactor] of [[360, 740, 2], [390, 664, 3], [412, 839, 2.625], [768, 1024, 2], [1440, 900, 1]] as const) {
     const phone = browserName === 'chromium' && width < 1000 ? { isMobile: true, hasTouch: true } : {};
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor, ...phone });
     const page = await context.newPage();
     const fetched: string[] = [];
-    page.on('request', (r) => r.url().includes('/portrait/') && fetched.push(r.url()));
+    page.on('request', (r) => r.url().includes('/figures/samurai') && fetched.push(r.url()));
     await open(page, '/');
     await page.waitForLoadState('networkidle');
     const preload = page.locator('link[rel="preload"][as="image"]');
-    const source = page.locator('.cover__portrait source');
+    const source = page.locator('.cover__figure source');
     expect(await preload.getAttribute('imagesrcset')).toBe(await source.getAttribute('srcset'));
     expect(await preload.getAttribute('imagesizes')).toBe(await source.getAttribute('sizes'));
     expect(new Set(fetched).size, `${width}px: ${fetched.join(' ')}`).toBe(1);
@@ -73,7 +178,7 @@ test('the cover fits its screen at every width', async ({ page }) => {
   for (const [width, height] of [[360, 740], [390, 844], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]] as const) {
     await page.setViewportSize({ width, height });
     await open(page, '/');
-    const bottom = await page.locator('.cover').evaluate((e) => e.getBoundingClientRect().bottom);
+    const bottom = await page.locator('.cover__stage').evaluate((e) => e.getBoundingClientRect().bottom);
     expect(bottom, `${width}x${height}`).toBeLessThanOrEqual(height + 1);
   }
 });
@@ -165,7 +270,7 @@ test.describe('the works', () => {
     const page = await context.newPage();
     const shots: { url: string; bytes: number }[] = [];
     page.on('response', async (r) => {
-      if (/\.(avif|webp|png)$/.test(r.url()) && !r.url().includes('/portrait/')) shots.push({ url: r.url(), bytes: (await r.body()).length });
+      if (/\.(avif|webp|png)$/.test(r.url()) && !r.url().includes('/figures/samurai')) shots.push({ url: r.url(), bytes: (await r.body()).length });
     });
     await open(page, '/');
     const button = page.locator('#tnd').getByRole('button', { name: 'Show screenshot of TND' });
@@ -283,9 +388,9 @@ test('copy email reports the result', async ({ page, browserName }) => {
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('lloyd25dsouza@gmail.com');
 });
 
-test('the page stays short: 12 screens on a desktop, 16 on a phone, 1,200 words', async ({ browser, browserName }) => {
+test('the page stays short: 13 screens on a desktop, 18 on a phone, 1,200 words', async ({ browser, browserName }) => {
   test.skip(browserName !== 'chromium', 'Measured once, in Chromium.');
-  for (const [width, height, most, touch] of [[1440, 900, 12, false], [390, 844, 16, true]] as const) {
+  for (const [width, height, most, touch] of [[1440, 900, 13, false], [390, 844, 18, true]] as const) {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
     const page = await context.newPage();
     await open(page, '/');

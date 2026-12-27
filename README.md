@@ -3,7 +3,7 @@
 Personal portfolio of Lloyd Dsouza, AI/ML engineering student. It has eight
 static pages:
 
-- `/` — home, a small exhibition of prints: a cover with his portrait, the six works with
+- `/` — home, a small exhibition of prints: a cover with a samurai the page scrolls into, the six works with
   wall labels, the evidence, how he works, a chronology, an index of materials, and contact. Depth lives in
   the case studies. The design system is in `DESIGN.md`.
 - `/work/tnd/` — case study of **TND (Trustworthy News Detector)**.
@@ -153,12 +153,12 @@ Delete the file to analyse again. FlowCast is captured from its static demo
 build (the `gh-pages` branch) and CampusSignal from a local run with its
 `seed-demo` data; `CHROME_PATH` points the script at an installed browser.
 
-`public/og.jpg` is the link preview: his portrait and name, inside the middle square that WhatsApp crops to.
+`public/og.jpg` is the link preview: the samurai and his name, inside the middle square that WhatsApp crops to.
 `public/og.png` is the same picture at the address older links use. `node scripts/make-og.mjs` renders both
 (with `npm run preview` running).
 
-`public/portrait/` holds the hero's photo in four widths, AVIF and WebP, made by
-`node scripts/make-portrait.mjs <photo>`. The original is not in the repository.
+`public/figures/` holds the home page's four pictures in a few widths, AVIF and WebP, made by
+`node scripts/make-figures.mjs <folder>`. The originals are not in the repository.
 
 ## Project structure
 

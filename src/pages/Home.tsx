@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent } from 'react';
 import { Artwork } from '../components/Artwork';
 import { Below } from '../components/Below';
 import { Whole } from '../components/Code';
+import { Figure } from '../components/Figure';
 import { Footer } from '../components/Footer';
 import { Glow } from '../components/Glow';
 import { Header } from '../components/Header';
@@ -16,8 +17,8 @@ import { projects, usedIn, type Project } from '../content/showcase';
 import {
   availability,
   catalogue,
+  figures,
   heroProof,
-  portrait,
   profile,
   RESUME_FULL_PAGE,
   RESUME_PAGE,
@@ -31,47 +32,54 @@ const PORTFOLIO_REPO = 'https://github.com/lloydaq/lloyd-portfolio';
 
 /* ---------- Cover ---------- */
 
-const portraitSet = (format: string) => portrait.widths.map((w) => `/portrait/lloyd-${w}.${format} ${w}w`).join(', ');
+/** A keyboard that comes back up to the cover's links finds them faded: go to where they show. */
+const backToCover = (event: FocusEvent<HTMLElement>) => {
+  if (event.target.matches(':focus-visible')) window.scrollTo({ top: 0, behavior: 'instant' });
+};
 
 function Cover() {
   return (
     <section id="top" className="cover" aria-labelledby="name">
-      <Glow at="cover" />
-      <picture className="cover__portrait">
-        <source type="image/avif" srcSet={portraitSet('avif')} sizes={portrait.sizes} />
-        <img
-          src="/portrait/lloyd-960.webp"
-          srcSet={portraitSet('webp')}
-          sizes={portrait.sizes}
-          width={portrait.width}
-          height={portrait.height}
-          alt={portrait.alt}
-          fetchPriority="high"
-        />
-      </picture>
-      {/* His name again, passing by at the foot: decoration, drawn by the stylesheet, in two equal halves so it can loop. */}
-      <div className="cover__band" data-name={`${profile.name} `.repeat(3)} aria-hidden="true" />
-      <div className="cover__words">
-        <h1 id="name" className="cover__name">
-          {profile.name}
-        </h1>
-        <p className="cover__role title">{profile.role}, building intelligence that shows its work.</p>
-        <p className="cover__proof">{heroProof}</p>
-        <div className="actions">
-          <a className="button button--primary" href="#projects">
-            <span className="button__face">View Projects</span>
-          </a>
-          <a className="button" href={RESUME_PAGE}>
-            Résumé
-          </a>
+      {/* How far down the page the cover still shows, for the bar. */}
+      <span className="cover__extent" aria-hidden="true" />
+      <div className="cover__stage" onFocus={backToCover}>
+        {/* His name again, passing by behind the figure: decoration, drawn by the stylesheet, in two equal halves so it can loop. */}
+        <div className="cover__back">
+          <Glow at="cover" />
+          <div className="cover__band" data-name={`${profile.name} `.repeat(3)} aria-hidden="true" />
         </div>
-        <p className="cover__open">
-          {availability.detail}. {availability.where}. <span className="nowrap">Last confirmed {shortDate(availability.asOf)}.</span>
-        </p>
+        {/* The page scrolls into the eye by day, and into the black of the mask by night. */}
+        <div className="cover__figure">
+          <Figure of={figures.samurai} first />
+          <svg className="cover__eyes" viewBox="0 0 1150 220" fill="currentColor" aria-hidden="true">
+            <path d="M33 80C45 64 55 60 69 62C85 72 105 84 135 90C200 94 240 102 279 110C330 130 370 155 412 173C385 192 330 206 279 206C220 200 160 186 121 167C85 148 60 118 33 80Z" />
+            <path d="M685 190C700 150 716 141 748 135C800 128 850 112 902 90C950 70 985 50 1030 43C1065 41 1095 34 1119 29C1095 52 1070 72 1025 108C990 135 950 157 902 173C850 190 770 200 710 184Z" />
+          </svg>
+        </div>
+        <span className="cover__shade" aria-hidden="true" />
+        <div className="cover__words">
+          <h1 id="name" className="cover__name">
+            {profile.name}
+          </h1>
+          <p className="cover__role title">{profile.role}, building intelligence that shows its work.</p>
+          <p className="cover__proof">{heroProof}</p>
+          <div className="actions">
+            <a className="button button--primary" href="#projects">
+              <span className="button__face">View Projects</span>
+            </a>
+            <a className="button" href={RESUME_PAGE}>
+              Résumé
+            </a>
+          </div>
+          <p className="cover__open">
+            {availability.detail}. {availability.where}. <span className="nowrap">Last confirmed {shortDate(availability.asOf)}.</span>
+          </p>
+        </div>
+        <a className="cover__scroll" href="#projects">
+          Scroll <ArrowDown />
+        </a>
+        <span className="cover__light" aria-hidden="true" />
       </div>
-      <a className="cover__scroll" href="#projects">
-        Scroll <ArrowDown />
-      </a>
     </section>
   );
 }
@@ -384,6 +392,9 @@ function Contact() {
         </a>
       </p>
       <div className="contact__block slab slab--red">
+        <div className="contact__figure">
+          <Figure of={figures.robot} />
+        </div>
         <div className="actions">
           <button type="button" className="button button--primary" onClick={() => void copy(profile.email)}>
             <span className="button__face">Copy email address</span>
@@ -474,9 +485,14 @@ export function Home() {
           </section>
 
           <section id="evidence" className="evidence slab slab--ink" aria-labelledby="evidence-h">
-            <div className="section-head">
-              <h2 id="evidence-h">The evidence</h2>
-              <p>One figure for each work, linked to where it comes from.</p>
+            <div className="evidence__opening">
+              <div className="evidence__figurehead">
+                <Figure of={figures.hood} />
+              </div>
+              <div className="section-head">
+                <h2 id="evidence-h">The evidence</h2>
+                <p>One figure for each work, linked to where it comes from.</p>
+              </div>
             </div>
             <ul className="evidence__list">
               {evidenceOrder.map((p) => (
@@ -493,6 +509,9 @@ export function Home() {
           </section>
 
           <section id="practice" className="practice" aria-labelledby="practice-h">
+            <div className="practice__view">
+              <Figure of={figures.dusk} />
+            </div>
             <h2 id="practice-h">Practice</h2>
             <ol className="title">
               <li>Every technical claim is traceable to code, tests or the repository.</li>

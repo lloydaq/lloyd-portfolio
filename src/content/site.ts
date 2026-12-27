@@ -124,19 +124,35 @@ export const availability = {
 /** The hero's one line of proof (owner, 2026-12-27). The Scamuraii study states the same result. */
 export const heroProof = 'Top 10 of 25 shortlisted teams, ForgeX 2026';
 
-/** The hero's photo: copies made by scripts/make-portrait.mjs, never wider than the original. */
-export const portrait = {
-  alt: 'Lloyd Dsouza, wearing glasses and a black T-shirt, in front of a dark wall with a red light behind.',
-  widths: [480, 720, 960, 1122],
-  width: 1122,
-  height: 1402,
+/** A picture in public/figures, made by scripts/make-figures.mjs. Pictures only: nothing on the site rests on them. */
+export interface Figure {
+  name: string;
+  /** Empty where the picture says nothing that the words do not. */
+  alt: string;
+  widths: readonly number[];
+  width: number;
+  height: number;
+  sizes: string;
+}
+
+/** The owner's four figures (2026-12-27): one leads, and one stands in each of three sections. */
+export const figures = {
   /**
-   * Beside the text it is as tall as the screen. Above it the size is fixed, because a phone picks
-   * the preload before it knows its own width, and a size that depends on it is fetched twice.
-   * index.html preloads with the same.
+   * One size for every screen: the page picks the preload before it knows its own width, and a size
+   * that depends on it is fetched twice. The largest copy is 23 KB. index.html preloads the same.
    */
-  sizes: '(min-width: 64rem) and (min-aspect-ratio: 1/1) min(80vh, 1122px), 560px',
-} as const;
+  samurai: {
+    name: 'samurai',
+    alt: 'A samurai in black armour, sword drawn, on red.',
+    widths: [1440, 2000],
+    width: 1200,
+    height: 1200,
+    sizes: '1120px',
+  },
+  hood: { name: 'hood', alt: '', widths: [640, 1050], width: 1050, height: 1500, sizes: '(min-width: 64rem) 54vw, 100vw' },
+  dusk: { name: 'dusk', alt: '', widths: [480, 736], width: 736, height: 1308, sizes: '(min-width: 64rem) 42vw, 100vw' },
+  robot: { name: 'robot', alt: '', widths: [640, 960, 1440], width: 1200, height: 1200, sizes: '(min-width: 64rem) 50vw, 100vw' },
+} as const satisfies Record<string, Figure>;
 
 /** Home sections in page order. The ids predate this design, so old links still land. */
 export const homeSections: readonly { id: string; label: string; key: string }[] = [

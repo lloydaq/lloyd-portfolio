@@ -1,43 +1,124 @@
 /* ---------- Cover ---------- */
 
 /*
- * Dark in both themes, because the photo is. The background repeats the photo's own left edge,
- * colour for colour from top to bottom, and the photo fades into it, so no frame shows.
+ * A poster in two inks: black on red, and the paper for the letters. The figure is a cut-out, so
+ * the light, the name and the figure lie at three depths and part as the page scrolls.
  */
 .cover {
-  --ground: #0f0c0c;
+  --ground: #c01102;
   --ink: #f3eee4;
-  --secondary: #c4bcaf;
-  --accent: #ff6a4d;
-  --glow: rgb(200 48 28 / 0.25);
-  --photo: min(100svh, 87.625rem); /* its height, at most its own 1402px */
+  --secondary: #f3eee4;
+  --accent: #f3eee4;
+  --glow: rgb(255 92 48 / 0.5);
+  --figure: min(124svh, 78vw);
+  --figure-left: calc(100vw - var(--figure) * 0.84);
+  --figure-top: calc(var(--header) + var(--s-8));
+  /* The eye the page scrolls into, as a share of the figure. */
+  --eye-x: 0.5002;
+  --eye-y: 0.2532;
+  --page: #f3eee4;
+  --band: min(26svh, 18vw);
   position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 100svh;
   margin-top: calc(-1 * var(--header));
-  isolation: isolate;
-  overflow: clip;
-  background: linear-gradient(#141111, #1b1617 25%, #201919 50%, #241b1b 70%, #221a1a 75%, #161212 80%, #0f0c0c 85%, #0b090a);
   color: var(--ink);
   color-scheme: dark;
 }
 
-/* Beside the text: as tall as the screen, on its right edge. */
-.cover__portrait {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  height: var(--photo);
-  aspect-ratio: 1122 / 1402;
-  mask: linear-gradient(90deg, transparent, #000 26%), linear-gradient(transparent, #000 12%);
-  mask-composite: intersect;
+/* By night the red is an ember, and the way in is between the eyes, into the black. */
+:root[data-theme='dark'] .cover {
+  --ground: #9a0f04;
+  --glow: rgb(255 72 32 / 0.4);
+  --eye-x: 0.4665;
+  --eye-y: 0.253;
+  --page: #0f0e0c;
 }
 
-.cover__portrait img {
+.cover__extent {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cover__stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  isolation: isolate;
+  overflow: clip;
+  background: linear-gradient(var(--ground) 40%, color-mix(in srgb, var(--ground) 62%, #000));
+}
+
+.cover__back {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.cover__figure {
+  position: absolute;
+  top: var(--figure-top);
+  left: var(--figure-left);
+  width: var(--figure);
+  height: var(--figure);
+  transform-origin: calc(var(--eye-x) * 100%) calc(var(--eye-y) * 100%);
+  pointer-events: none;
+}
+
+.cover__figure img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  animation: figure-arrives 1.4s var(--settle);
+}
+
+/*
+ * The eyes once more, drawn as shapes and at 12.5 times their size, so that their edge is still an
+ * edge when one of them is as large as the page. They take over from the picture on the way in.
+ */
+.cover__eyes {
+  position: absolute;
+  top: 24%;
+  left: 41%;
+  width: 143.75%;
+  overflow: visible;
+  color: var(--page);
+  /* Black around them, over the soft edge of the picture's own. */
+  stroke: #000;
+  stroke-width: 44;
+  paint-order: stroke;
+  opacity: 0;
+  transform: scale(0.08);
+  transform-origin: 0 0;
+}
+
+@keyframes figure-arrives {
+  from {
+    transform: translateY(4%) scale(1.05);
+  }
+}
+
+/* Ink pools at the foot, where the armour already is, and on a phone it carries the words. */
+.cover__shade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 36%;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.55));
+  pointer-events: none;
+}
+
+/* What the eye opens on: the paper of the next section. */
+.cover__light {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--page);
+  opacity: 0;
+  pointer-events: none;
+}
+
+:root[data-theme='dark'] .cover__eyes {
+  color: #f6e2b4;
 }
 
 .cover__words {
@@ -48,14 +129,14 @@
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  /* Clear of the face, which starts a quarter of the way into the photo. */
-  width: calc(100vw - var(--photo) * 0.6);
-  padding: calc(var(--header) + var(--s-16)) 0 calc(var(--band) * 0.9) var(--gutter);
+  /* Clear of the blade, which leans away from the words. */
+  width: calc(100vw - var(--figure) * 0.68);
+  padding: calc(var(--header) + var(--s-24)) 0 var(--s-48) var(--gutter);
 }
 
 /* 3.05 is the width of "Dsouza" in ems. */
 .cover__name {
-  font-size: min((100vw - var(--gutter) - var(--photo) * 0.62) / 3.05, 17.5svh);
+  font-size: min((100vw - var(--gutter) - var(--figure) * 0.83) / 3.05, 17.5svh);
   /* Room under a y when the name is on one line. */
   padding-bottom: 0.14em;
   line-height: 0.9;
@@ -63,7 +144,7 @@
 }
 
 .cover__role {
-  max-width: 24em;
+  max-width: 22em;
   margin-top: var(--s-24);
 }
 
@@ -80,28 +161,24 @@
 }
 
 .cover__open {
-  max-width: 30em;
+  max-width: 28em;
   margin-top: var(--s-24);
   color: var(--secondary);
 }
 
-/* The name passing by at the foot, over the shirt and never as high as the face. */
+/* The name passing by at the foot, printed under the figure. */
 .cover__band {
   position: absolute;
   bottom: 0;
   left: 0;
   display: flex;
   width: max-content;
-  color: rgb(243 238 228 / 0.09);
+  color: rgb(0 0 0 / 0.16);
   font: 900 var(--band) / 1 var(--display);
   letter-spacing: -0.03em;
   white-space: pre;
   user-select: none;
   animation: band-passes 60s linear infinite;
-}
-
-.cover {
-  --band: min(20svh, 16vw);
 }
 
 .cover__band::before,
@@ -139,31 +216,31 @@
 
 /* Above the text: phones, tablets and anything taller than it is wide. */
 @media (max-width: 63.99rem), (max-aspect-ratio: 999/1000) {
+  /* The picture ends in the armour: no edge where it does. */
+  .cover__figure img {
+    mask: linear-gradient(#000 60%, transparent 90%);
+  }
+
   .cover {
-    --photo: min(39svh, 100vw);
-    --band: min(9svh, 18vw);
+    --figure: min(66svh, 132vw);
+    --figure-left: calc(50vw - var(--figure) * 0.47);
+    --band: min(16svh, 30vw);
   }
 
-  .cover__portrait {
-    position: relative;
-    right: auto;
-    align-self: center;
-    margin-top: var(--s-16);
-    width: var(--photo);
-    height: var(--photo);
-    aspect-ratio: auto;
-    mask: linear-gradient(90deg, transparent, #000 30%, #000 68%, transparent), linear-gradient(transparent, #000 16%, #000 80%, transparent);
-    mask-composite: intersect;
+  .cover__shade {
+    height: 74%;
+    background: linear-gradient(transparent, rgb(12 4 2 / 0.86) 46%, #0c0402);
   }
 
-  .cover__portrait img {
-    object-position: top;
+  .cover__band {
+    bottom: auto;
+    top: 24svh;
   }
 
   .cover__words {
-    justify-content: flex-start;
+    justify-content: flex-end;
     width: auto;
-    padding: 0 var(--gutter) var(--s-48);
+    padding: calc(var(--figure-top) + var(--figure) * 0.4) var(--gutter) var(--s-64);
   }
 
   .cover__role,
@@ -182,17 +259,182 @@
   }
 }
 
-/* Taller phones and tablets have room for more of the photo. */
-@media (max-width: 63.99rem) and (min-height: 50rem), (max-aspect-ratio: 999/1000) and (min-height: 50rem) {
+/* A short phone: the words need the room, and the page plainly goes on. */
+@media (max-width: 63.99rem) and (max-height: 45rem) {
+  .cover__scroll {
+    display: none;
+  }
+
+  .cover__words {
+    padding-top: calc(var(--figure-top) + var(--figure) * 0.34);
+    padding-bottom: var(--s-24);
+  }
+}
+
+/* A phone on its side: beside each other again. */
+@media (max-width: 63.99rem) and (min-aspect-ratio: 5/4) {
   .cover {
-    --photo: min(48svh, 100vw);
+    --figure: min(130svh, 58vw);
+    --figure-left: calc(100vw - var(--figure) * 0.9);
+  }
+
+  .cover__words {
+    padding-top: calc(var(--header) + var(--s-24));
+  }
+
+  .cover__shade {
+    height: 45%;
+  }
+}
+
+/*
+ * The way in. The cover stays put for a screen and a half of scrolling while the figure comes
+ * closer. By day one eye opens until it is the paper of the works; by night the eyes pass on either
+ * side, and the works come out of the black. It follows the scroll itself, both ways, without a
+ * script. Without scroll timelines, with less motion, or on a screen too low to hold all its words
+ * (a phone on its side, a page zoomed in), the cover is an ordinary first screen.
+ */
+@supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 22rem) and (min-height: 39rem) {
+    :root:not([data-motion='reduce']) .cover {
+      --travel: 150svh;
+      z-index: 1;
+      height: calc(100svh + var(--travel));
+      margin-bottom: -100svh;
+      pointer-events: none;
+      view-timeline: --cover block;
+      /* From the very first pixel: the default leaves out the room kept for the bar. */
+      view-timeline-inset: 0;
+    }
+
+    :root:not([data-motion='reduce']) .cover__extent {
+      height: calc(var(--travel) * 0.7 + var(--header));
+      inset-block-end: auto;
+    }
+
+    :root:not([data-motion='reduce']) .cover__stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      animation: cover-goes linear both;
+      animation-timeline: --cover;
+      animation-range: contain 76% contain 86%;
+    }
+
+    :root:not([data-motion='reduce']) .cover__figure {
+      will-change: scale, translate;
+      animation:
+        cover-nears linear both,
+        cover-centres cubic-bezier(0.45, 0, 0.55, 1) both;
+      animation-timeline: --cover, --cover;
+      animation-range: contain 0% contain 77%, contain 0% contain 44%;
+    }
+
+    :root[data-theme='dark']:not([data-motion='reduce']) .cover__figure {
+      animation-name: cover-nears-by-night, cover-centres;
+      animation-range: contain 0% contain 72%, contain 0% contain 40%;
+    }
+
+    :root:not([data-motion='reduce']) .cover__eyes {
+      will-change: transform, opacity;
+      animation: cover-lights linear both;
+      animation-timeline: --cover;
+      animation-range: contain 14% contain 26%;
+    }
+
+    :root:not([data-motion='reduce']) :is(.cover__words, .cover__scroll) {
+      pointer-events: auto;
+      animation: cover-words linear both;
+      animation-timeline: --cover;
+      animation-range: contain 1% contain 20%;
+    }
+
+    /* Out of the way, and out of the drawing, once the figure is all there is to see. */
+    :root:not([data-motion='reduce']) .cover__back {
+      animation: cover-hides linear both;
+      animation-timeline: --cover;
+      animation-range: contain 12% contain 28%;
+    }
+
+    :root:not([data-motion='reduce']) .cover__shade {
+      animation: cover-goes linear both;
+      animation-timeline: --cover;
+      animation-range: contain 14% contain 34%;
+    }
+
+    :root:not([data-motion='reduce']) .cover__light {
+      animation: cover-lights linear both;
+      animation-timeline: --cover;
+      animation-range: contain 68% contain 76%;
+    }
+
+    :root[data-theme='dark']:not([data-motion='reduce']) .cover__stage {
+      animation-range: contain 60% contain 78%;
+    }
+  }
+}
+
+/* Each step doubles the size, on the curve of 2 to the x, so the approach never changes pace. */
+@keyframes cover-nears {
+  0% { scale: 1; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
+  12.5% { scale: 2; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
+  25% { scale: 4; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
+  37.5% { scale: 8; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
+  50% { scale: 16; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
+  62.5% { scale: 32; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
+  75% { scale: 64; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
+  87.5% { scale: 128; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
+  100% { scale: 256; }
+}
+
+@keyframes cover-nears-by-night {
+  0% { scale: 1; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
+  16.67% { scale: 2; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
+  33.33% { scale: 4; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
+  50% { scale: 8; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
+  66.67% { scale: 16; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
+  83.33% { scale: 32; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
+  100% { scale: 64; }
+}
+
+/* From where it stands to the middle of the screen. */
+@keyframes cover-centres {
+  to {
+    translate: calc(50vw - var(--figure-left) - var(--figure) * var(--eye-x)) calc(50svh - var(--figure-top) - var(--figure) * var(--eye-y));
+  }
+}
+
+@keyframes cover-words {
+  to {
+    opacity: 0;
+    translate: 0 -14svh;
+    pointer-events: none;
+  }
+}
+
+@keyframes cover-hides {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes cover-goes {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes cover-lights {
+  to {
+    opacity: 1;
   }
 }
 
 /* ---------- The light ---------- */
 
 /*
- * Three soft lights behind the page: at the portrait's shoulder, under FlowCast and above Inkshift,
+ * Three soft lights behind the page: at the samurai's helmet, under FlowCast and above Inkshift,
  * where the paper is empty. Plain gradients, no filter; only transform and opacity move, and only
  * while the light is on screen (Glow.tsx). The falloff is stepped so that it ends without an edge.
  */
@@ -214,9 +456,9 @@
 }
 
 .glow--cover {
-  --glow-size: 92svh;
-  top: 62%;
-  left: calc(100% - var(--photo) * 0.68);
+  --glow-size: calc(var(--figure) * 1.1);
+  top: calc(var(--figure-top) + var(--figure) * 0.26);
+  left: calc(var(--figure-left) + var(--figure) * 0.47);
 }
 
 .glow--flowcast {
@@ -234,9 +476,7 @@
 /* On phones and tablets there are two, and they do not move. */
 @media (max-width: 63.99rem) {
   .glow--cover {
-    --glow-size: 64svh;
-    top: 30svh;
-    left: 50%;
+    --glow-size: calc(var(--figure) * 1.2);
   }
 
   .glow--flowcast {
@@ -624,7 +864,62 @@
 /* ---------- The evidence ---------- */
 
 .evidence {
-  padding: var(--pad) var(--gutter);
+  position: relative;
+  overflow: clip;
+  padding: 0 var(--gutter) var(--pad);
+}
+
+/* The section opens on a figure that comes out of the dark, with the title at its foot. */
+.evidence__opening {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 92svh;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: calc(var(--header) + var(--s-32)) var(--gutter) var(--s-48);
+}
+
+.evidence__opening .section-head {
+  position: relative;
+  z-index: 1;
+}
+
+.evidence__figurehead {
+  position: absolute;
+  inset: 0 0 -12svh;
+  overflow: clip;
+  mask: linear-gradient(#000 38%, transparent 78%);
+  pointer-events: none;
+}
+
+.evidence__figurehead img {
+  width: 100%;
+  height: 112%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+@media (min-width: 64rem) {
+  .evidence__opening {
+    min-height: 100svh;
+  }
+
+  .evidence__opening .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 46vw;
+  }
+
+  .evidence__opening h2 {
+    font-size: var(--fs-display);
+  }
+
+  .evidence__figurehead {
+    left: 44%;
+    mask: linear-gradient(90deg, transparent, #000 34%), linear-gradient(#000 60%, transparent 98%);
+    mask-composite: intersect;
+  }
 }
 
 /* One figure leads; the other five stand beside it as rows. */
@@ -723,20 +1018,53 @@
 .practice {
   display: grid;
   gap: var(--s-32);
-  padding: var(--room) var(--gutter);
+  padding: 0 var(--gutter) var(--room);
+}
+
+.practice__view {
+  position: relative;
+  height: 84svh;
+  margin-inline: calc(-1 * var(--gutter));
+  overflow: clip;
+}
+
+/* Taller than its frame, so that it can move behind it. */
+.practice__view img {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 118%;
+  object-fit: cover;
+  object-position: 50% 78%;
 }
 
 .practice ol {
   display: grid;
-  gap: var(--s-24);
-  max-width: 24em;
+  gap: var(--s-48);
+  max-width: 22em;
   font-size: var(--fs-statement);
 }
 
 @media (min-width: 64rem) {
   .practice {
-    grid-template-columns: 1fr 1fr;
-    gap: var(--gutter);
+    grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--s-64) var(--column);
+    padding-block: 0 var(--room);
+  }
+
+  .practice__view {
+    grid-row: 1 / span 2;
+    height: 118svh;
+    margin-right: 0;
+  }
+
+  .practice h2 {
+    padding-top: var(--room);
+  }
+
+  .practice ol {
+    align-content: center;
+    gap: var(--s-64);
   }
 }
 
@@ -972,7 +1300,55 @@
 }
 
 .contact__block {
-  padding: calc(var(--size) * 0.45 + var(--s-32)) var(--gutter) var(--s-32);
+  position: relative;
+  overflow: clip;
+  padding: calc(var(--size) * 0.45 + var(--s-32)) var(--gutter) 0;
+}
+
+/* It stands on the ink of the footer. */
+.contact__figure {
+  pointer-events: none;
+}
+
+.contact__figure img {
+  width: 100%;
+  height: auto;
+}
+
+/* On a phone it comes last, as wide as the page. */
+@media (max-width: 63.99rem) {
+  .contact__block {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .contact__figure {
+    order: 1;
+    width: min(100vw, 40rem);
+    margin: calc(-1 * var(--s-32)) calc(-1 * var(--gutter)) 0 auto;
+  }
+}
+
+@media (min-width: 64rem) {
+  .contact__block {
+    min-height: 52vw;
+  }
+
+  .contact__figure {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 50vw;
+  }
+
+  .contact__block .actions,
+  .contact__columns {
+    max-width: 42vw;
+  }
+
+  .contact__columns {
+    padding-bottom: var(--s-64);
+  }
 }
 
 .contact__status {
@@ -996,4 +1372,87 @@
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
+}
+
+/* ---------- Scroll ---------- */
+
+/*
+ * Pictures move a little slower than the page, as if they stood behind it, and titles come up to
+ * meet it. All of it follows the scroll, and only by transform.
+ */
+@supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
+  @media (prefers-reduced-motion: no-preference) {
+    .evidence__figurehead img {
+      animation: figure-emerges linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+
+    .practice__view img {
+      animation: view-passes linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+
+    .contact__figure img {
+      animation: figure-rises linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+
+    .plate__print > .art {
+      animation: print-settles linear both;
+      animation-timeline: view();
+      animation-range: entry 0% contain 60%;
+    }
+
+    .evidence h2,
+    .practice h2,
+    .practice li,
+    .chronology h2,
+    .materials h2,
+    .contact h2 {
+      animation: title-rises linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 34%;
+    }
+  }
+}
+
+@keyframes figure-emerges {
+  from {
+    transform: translateY(-10%) scale(1.16);
+  }
+
+  to {
+    transform: translateY(6%) scale(1);
+  }
+}
+
+@keyframes view-passes {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(14%);
+  }
+}
+
+@keyframes figure-rises {
+  from {
+    transform: translateY(34%);
+  }
+}
+
+@keyframes print-settles {
+  from {
+    transform: scale(1.14);
+  }
+}
+
+@keyframes title-rises {
+  from {
+    transform: translateY(3rem);
+  }
 }

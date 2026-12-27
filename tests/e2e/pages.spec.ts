@@ -44,12 +44,12 @@ for (const { name, path } of pages) {
       expect(kept).toBe(painted);
     });
 
-    test('has one h1, ordered headings, and alt text on every image', async ({ page }) => {
+    test('has one h1, ordered headings, and alt text on every image that says something', async ({ page }) => {
       await open(page, path);
       await expect(page.locator('h1')).toHaveCount(1);
       const levels = await page.$$eval('h1, h2, h3, h4', (hs) => hs.map((h) => Number(h.tagName[1])));
       for (let i = 1; i < levels.length; i++) expect(levels[i]! - levels[i - 1]!).toBeLessThanOrEqual(1);
-      const missingAlt = await page.$$eval('img', (imgs) => imgs.filter((i) => !i.getAttribute('alt')).length);
+      const missingAlt = await page.$$eval('img', (imgs) => imgs.filter((i) => (i.src.includes('/figures/') ? !i.hasAttribute('alt') : !i.getAttribute('alt'))).length);
       expect(missingAlt).toBe(0);
     });
 

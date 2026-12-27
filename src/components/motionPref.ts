@@ -22,6 +22,10 @@ export const prefersReducedMotion = (): boolean => siteMotionReduced() || (syste
 /** Turns the site's own reduce-motion switch on or off, and remembers it. */
 export function setSiteMotionReduced(reduce: boolean): void {
   const root = document.documentElement;
+  // The home page's cover is longer with motion on: whoever has read past it keeps their place.
+  const works = document.getElementById('projects');
+  const top = () => works?.getBoundingClientRect().top ?? 0;
+  const before = top();
   if (reduce) root.dataset.motion = 'reduce';
   else delete root.dataset.motion;
   try {
@@ -30,6 +34,7 @@ export function setSiteMotionReduced(reduce: boolean): void {
   } catch {
     // Storage unavailable (private mode): the choice lasts for this page only.
   }
+  if (before < 0) window.scrollBy({ top: top() - before, behavior: 'instant' });
   window.dispatchEvent(new Event(EVENT));
 }
 

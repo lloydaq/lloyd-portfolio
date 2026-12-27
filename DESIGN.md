@@ -54,7 +54,7 @@ The first version of this gallery (22 December 2026) drew every work in thin pen
 light Fraunces beside it. It was correct and quiet: six delicate pictures that needed a second
 look. A recruiter on a phone does not give a second look. Prints are read at arm's length.
 
-### What was sketched (the covers were replaced by the portrait on 27 December 2026)
+### What was sketched (the covers were replaced on 27 December 2026, first by the portrait, then by the samurai)
 
 Covers and walls were built with the real type, art and copy, and compared as screenshots.
 
@@ -154,31 +154,42 @@ for prints and `--measure` for text. Six widths are composed: 360, 390, 768, 102
 are square: blocks are cut, not moulded. Rules are thick (6px, ink) or not there; hairlines only
 inside tables.
 
-**Home** (at most 12 desktop screens, 16 phone screens, 1,200 words)
+**Home** (at most 13 desktop screens, 18 phone screens, 1,200 words; the way in and the figures take two)
 
 | Section | Composition |
 |---|---|
-| Cover | Full-bleed and dark in both themes: portrait on the right, then name, role, one proof line and View Projects on the left. Phones: portrait above, text below |
+| Cover | Full-bleed red poster: samurai on the right, then name, role, one proof line and View Projects on the left. Phones: samurai above, text below on ink. Scrolling goes in through its eyes |
 | The works | Interlocked pair, full-bleed FlowCast, interlocked pair mirrored, Inkshift wide |
-| The evidence | Ink slab. FlowCast's error leads at full size; the other five figures stand beside it as rows |
-| Practice | Three sentences at title size beside the head |
+| The evidence | Ink slab, opened by a figure as tall as the screen. FlowCast's error leads at full size; the other five figures stand beside it as rows |
+| Practice | Three sentences at title size beside a tall picture that moves slower than the page |
 | Chronology | A horizontal rule of ink notched once per milestone, scroll-snapped |
 | Materials | Six groups in three columns, each entry with the numbers of the works that use it |
-| Contact | Red slab. The email address straddles its edge, then résumé, availability, colophon |
+| Contact | Red slab. The email address straddles its edge, then résumé, availability, colophon beside the machine. The footer is ink |
 
-**The portrait** is the owner's own photo, never enlarged past its 1402px and never retouched. The
-cover's background repeats the photo's left edge, colour for colour from top to bottom, and a mask
-fades the photo into it. Nothing may lie on the face: the band with the name passes over the shirt
-only. The photo is the page's largest paint, so `index.html` preloads it.
+**The four figures** are pictures the owner chose (27 December 2026) in place of the portrait. Each
+has one section, and none carries information: the samurai leads the cover, the white hood opens the
+evidence, the figure at dusk stands beside Practice, and the machine stands on the footer in Contact.
+The samurai and the machine are cut out of their red, so they stand on the page's own
+(`scripts/make-figures.mjs`). The cover is a poster in two inks: black on red, paper for the letters,
+an ember red by night. The blade never touches the name on a wide screen. The samurai is the page's
+largest paint, so `index.html` preloads it; the other three load as they come near.
+
+**The way in.** The cover stays put for a screen and a half of scrolling and the page goes into the
+samurai. By day one eye opens until it is the paper of the works. By night the eyes pass on either side and the
+works come out of the black. The size doubles in equal steps on the curve of 2 to the x, so the pace never
+changes; the eyes are shapes, not pixels, so their edge stays an edge. It is CSS alone
+(`animation-timeline`), follows the scroll in both directions, and moves only transform and opacity. The bar has no
+blur over the cover, and the light and the passing name leave the drawing once they are covered: both cost
+frames. A browser without scroll timelines, and a visitor with less motion, gets an ordinary first screen.
 
 **Glass** is on two things only: the bar, which floats over everything, and the project labels, which
 lie over the edge of their prints. A thin light edge, a soft shadow, and a tint as thin as AA allows
 over pure black and pure white (`src/styles/glass.test.ts`). A pane never covers a title. It is solid
 where the browser cannot blur, and for visitors who ask for less transparency or more contrast. On
 phones and tablets nothing lies behind a label, so it is a solid card, and the bar blurs less. Over
-the hero the bar is dark in both themes.
+the cover the bar is dark in both themes, darker and without blur.
 
-**The light** is three soft warm glows behind the home page: at the portrait's shoulder, under FlowCast
+**The light** is three soft warm glows behind the home page: at the samurai's helmet, under FlowCast
 and above Inkshift, where the paper is empty. They are gradients, not filters; they drift by transform
 and opacity over 36 to 52 seconds, and rest while off screen. By day the light is faint and amber, so
 the paper turns neither pink nor dirty (`src/styles/glow.test.ts`). Phones and tablets have two, and
@@ -236,7 +247,8 @@ the prints run longer.
 - **Swell.** Links set in Fraunces Black go from `SOFT` 0 to 100.
 - **Wipe.** A pointer that comes to a plate, or keyboard focus, wipes in the real screenshot;
   touch gets a button. A pointer that only rests while the page scrolls under it changes nothing.
-- The page never pins and never scrolls anywhere the visitor did not send it. With reduced motion, from the system or the site's switch
+- The page never scrolls anywhere the visitor did not send it. Only the cover stays put while it scrolls (see The way in); below it, pictures
+  move slower than the page and titles rise 3rem to meet it, tied to the scroll. With reduced motion, from the system or the site's switch
   (`m`), motion is removed, not shortened.
 
 The **ink theme switch** (`themeSwitch.ts`, published as Inkshift) bleeds from the exact point
