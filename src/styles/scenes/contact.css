@@ -192,8 +192,8 @@
 @supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
   @media screen and (prefers-reduced-motion: no-preference) and (min-width: 22rem) and (min-height: 34rem) {
     :root:not([data-motion='reduce']) .crack {
-      --draw: 60lvh;
-      --tear: 88lvh;
+      --draw: 90lvh;
+      --tear: 130lvh;
       /* Contact begins under the sheet, where the tear does. */
       --lap: calc(-100lvh - var(--tear));
       --wide: max(56lvh, min(100vw, 135lvh));
@@ -310,7 +310,7 @@
     }
 
     :root:not([data-motion='reduce']) .contact {
-      --tear: 88lvh;
+      --tear: 130lvh;
       padding: 0;
       scroll-margin-top: calc(-1 * (var(--tear) + var(--header) + 1.5rem));
       view-timeline: --contact block;
@@ -415,7 +415,7 @@
 
   @media screen and (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 34rem) {
     :root:not([data-motion='reduce']) .crack {
-      --draw: 110lvh;
+      --draw: 150lvh;
     }
   }
 }

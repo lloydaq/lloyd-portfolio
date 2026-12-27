@@ -154,7 +154,7 @@ for prints and `--measure` for text. Six widths are composed: 360, 390, 768, 102
 are square: blocks are cut, not moulded. Rules are thick (6px, ink) or not there; hairlines only
 inside tables.
 
-**Home** (at most 24 desktop screens and 31 phone screens with motion on, 16 and 22 without; 1,200 words. The scenes take the difference)
+**Home** (at most 31 desktop screens and 38 phone screens with motion on, 16 and 22 without; 1,200 words. The scenes take the difference)
 
 | Section | Composition |
 |---|---|
@@ -175,7 +175,7 @@ the letters, an ember red by night. The blade never touches the name on a wide s
 page's largest paint, so `index.html` preloads it; the others load as they come near. The painter of the fire
 is named in the colophon, and the painter's mark stays on the file.
 
-**The way in.** The cover stays put for 2.15 screens of scrolling. In the first 1.15 the page goes into the
+**The way in.** The cover stays put for 2.7 screens of scrolling. In the first 1.7 the page goes into the
 samurai: his eyes are holes, the fire shows through them, and one opens until the page is inside the
 painting. In the last one the works come up over it like a sheet of paper. The size doubles in equal steps on
 the curve of 2 to the x, so the pace never changes; the edge of the eye is a shape, not pixels, so it stays an

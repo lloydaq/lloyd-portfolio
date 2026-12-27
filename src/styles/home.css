@@ -308,8 +308,8 @@
 @supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
   @media screen and (prefers-reduced-motion: no-preference) and (min-width: 22rem) and (min-height: 34rem) {
     :root:not([data-motion='reduce']) .cover {
-      /* Going in takes the first 53.5% of the way, the works coming up the rest. */
-      --zoom: 115lvh;
+      /* Going in takes the first 63% of the way, the works coming up the rest. */
+      --zoom: 170lvh;
       height: calc(200lvh + var(--zoom));
       margin-bottom: -100lvh;
       view-timeline: --cover block;
@@ -344,20 +344,20 @@
         cover-centres cubic-bezier(0.45, 0, 0.55, 1) both,
         cover-goes linear both;
       animation-timeline: auto, --cover, --cover, --cover;
-      animation-range: normal, contain 0% contain 53.5%, contain 0% contain 31%, contain 51% contain 54%;
+      animation-range: normal, contain 0% contain 63%, contain 0% contain 36.5%, contain 60% contain 63.6%;
     }
 
     :root:not([data-motion='reduce']) .cover__lids {
       will-change: transform, opacity;
       animation: cover-lights linear both;
       animation-timeline: --cover;
-      animation-range: contain 8% contain 13%;
+      animation-range: contain 9.4% contain 15.3%;
     }
 
     :root:not([data-motion='reduce']) .cover__eyes {
       animation: cover-goes linear both;
       animation-timeline: --cover;
-      animation-range: contain 15% contain 27%;
+      animation-range: contain 17.7% contain 31.8%;
     }
 
     /* It is there once the figure hides it, and it draws back as the page comes in. */
@@ -365,33 +365,33 @@
       display: block;
       animation: cover-lights linear both;
       animation-timeline: --cover;
-      animation-range: contain 13% contain 16%;
+      animation-range: contain 15.3% contain 18.8%;
     }
 
     :root:not([data-motion='reduce']) .cover__fire img {
       will-change: transform;
       animation: fire-draws-back linear both;
       animation-timeline: --cover;
-      animation-range: contain 14% contain 100%;
+      animation-range: contain 16.5% contain 100%;
     }
 
     :root:not([data-motion='reduce']) :is(.cover__words, .cover__scroll) {
       animation: cover-words linear both;
       animation-timeline: --cover;
-      animation-range: contain 1% contain 14%;
+      animation-range: contain 1.2% contain 16.5%;
     }
 
     /* Out of the way, and out of the drawing, once the figure is all there is to see. */
     :root:not([data-motion='reduce']) .cover__back {
       animation: cover-hides linear both;
       animation-timeline: --cover;
-      animation-range: contain 8% contain 19%;
+      animation-range: contain 9.4% contain 22.4%;
     }
 
     :root:not([data-motion='reduce']) .cover__shade {
       animation: cover-goes linear both;
       animation-timeline: --cover;
-      animation-range: contain 10% contain 24%;
+      animation-range: contain 11.8% contain 28.2%;
     }
   }
 }
@@ -414,7 +414,7 @@
     transform: scale(1.4);
   }
 
-  46% {
+  56% {
     transform: scale(1);
   }
 

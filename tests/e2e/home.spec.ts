@@ -78,7 +78,7 @@ test.describe('the way in', () => {
       test.skip(!(await timeline(page)), 'No scroll timelines here: the cover is an ordinary first screen.');
       expect(await look(page)).toEqual({ scale: 1, words: 1, fire: 0 });
       const at = async (share: number) => {
-        await page.evaluate((k) => window.scrollTo({ top: k * 2.15 * innerHeight, behavior: 'instant' }), share);
+        await page.evaluate((k) => window.scrollTo({ top: k * 2.7 * innerHeight, behavior: 'instant' }), share);
         // The look follows with the next frames: wait until it holds still.
         let last = '';
         await expect.poll(async () => {
@@ -96,7 +96,7 @@ test.describe('the way in', () => {
       expect((await look(page)).words).toBe(0);
       await expect.poll(async () => (await look(page)).fire).toBe(1);
       // Through the eye: nothing of the figure is left, and the works have not begun.
-      await at(0.535);
+      await at(0.628);
       const [left, works] = await page.evaluate(() => [Number(getComputedStyle(document.querySelector('.cover__figure')!).opacity), document.querySelector('#projects')!.getBoundingClientRect().top - innerHeight]);
       expect(left).toBeLessThan(0.3);
       expect(works).toBeGreaterThanOrEqual(-1);
@@ -190,7 +190,7 @@ test.describe('the way in', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await open(page, '/');
     await page.locator('.cover__scroll').focus();
-    await page.evaluate(() => window.scrollTo({ top: 1.4 * innerHeight, behavior: 'instant' }));
+    await page.evaluate(() => window.scrollTo({ top: 1.9 * innerHeight, behavior: 'instant' }));
     await page.keyboard.press('Shift+Tab');
     await expect(page.locator('.cover').getByRole('link', { name: 'Résumé' })).toBeFocused();
     await expect.poll(async () => (await look(page)).words).toBe(1);
@@ -345,7 +345,8 @@ test.describe('the works', () => {
     const plate = page.locator('#tnd');
     const top = await plate.evaluate((el) => el.getBoundingClientRect().top);
     await page.mouse.move(300, 400);
-    await page.mouse.wheel(0, top - 100);
+    // The wheel moves the page 0.7 of what it turns (glide.ts).
+    await page.mouse.wheel(0, (top - 100) / 0.7);
     await expect.poll(() => plate.evaluate((el) => el.matches(':hover'))).toBe(true);
     // Longer than the wipe takes to start and finish.
     await page.waitForTimeout(700);
@@ -493,9 +494,9 @@ test('copy email reports the result', async ({ page, browserName }) => {
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('lloyd25dsouza@gmail.com');
 });
 
-test('the page stays short: 24 screens on a desktop, 31 on a phone, fewer without motion, 1,200 words', async ({ browser, browserName }) => {
+test('the page stays short: 31 screens on a desktop, 38 on a phone, fewer without motion, 1,200 words', async ({ browser, browserName }) => {
   test.skip(browserName !== 'chromium', 'Measured once, in Chromium.');
-  for (const [width, height, most, still, touch] of [[1440, 900, 24, 16, false], [390, 844, 31, 22, true]] as const) {
+  for (const [width, height, most, still, touch] of [[1440, 900, 31, 16, false], [390, 844, 38, 22, true]] as const) {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
     const page = await context.newPage();
     const screens = () => page.evaluate(() => document.documentElement.scrollHeight / innerHeight);

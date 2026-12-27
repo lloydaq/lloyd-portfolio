@@ -369,11 +369,11 @@ test.describe('desktop motion', () => {
     await expect(page.locator('html')).toHaveClass(/lenis/);
   };
 
-  test('the wheel glides to the same place the browser would go', async ({ page }) => {
+  test('the wheel glides, at 0.7 of the pace of the browser', async ({ page }) => {
     await wake(page);
     await page.mouse.wheel(0, 600);
     await expect.poll(() => y(page)).toBeGreaterThan(0);
-    await expect.poll(() => y(page)).toBe(600);
+    await expect.poll(() => y(page)).toBe(420);
     // The keyboard scrolls as ever, and ends a glide under way.
     await page.mouse.wheel(0, 2000);
     await expect.poll(() => y(page)).toBeGreaterThan(700);

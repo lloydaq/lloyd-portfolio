@@ -540,7 +540,7 @@
     :root:not([data-motion='reduce']) .work {
       --sheet: min(100svh - var(--header) - var(--s-64), 165vw);
       /* How long a sheet is alone before its label shows. */
-      --hold: 24lvh;
+      --hold: 45lvh;
       display: grid;
       margin-top: 0;
     }

@@ -20,12 +20,12 @@ const evidenceOrder = [...projects].sort((a, b) => Number(b.id === LEAD) - Numbe
 
 /**
  * Where the figures share one screen, the keyboard brings its own to the front: the page goes to the
- * middle of its hold. In shares of the way, as evidence.css has it: 60 for each figure, 318 in all.
+ * middle of its hold. In shares of the way, as evidence.css has it: 90 for each figure, 480 in all.
  */
 const showFigure = ({ target, currentTarget: list }: FocusEvent<HTMLElement>) => {
   const sheet = target.parentElement!;
   if (getComputedStyle(sheet).position !== 'sticky' || !target.matches(':focus-visible')) return;
-  const share = (60 * [...list.children].indexOf(sheet) + 9) / 318;
+  const share = (90 * [...list.children].indexOf(sheet) + 15) / 480;
   window.scrollTo({ top: list.getBoundingClientRect().top + scrollY + share * (list.offsetHeight - sheet.offsetHeight), behavior: 'instant' });
 };
 

@@ -14,7 +14,9 @@ export function glide(): () => void {
  */
 function smoothScroll(): () => void {
   const lenis = new Lenis({
-    lerp: 0.12,
+    lerp: 0.1,
+    // The scenes are read at the pace of the wheel, and a whole notch of it was too much at once.
+    wheelMultiplier: 0.7,
     // Sideways is for the chronology's own row.
     virtualScroll: ({ deltaX, deltaY }) => Math.abs(deltaY) > Math.abs(deltaX),
     // The palette scrolls its own list, and the page behind it stays put.

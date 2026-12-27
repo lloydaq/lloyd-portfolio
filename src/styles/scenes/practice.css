@@ -52,16 +52,16 @@
 /*
  * The camera. The dusk hangs on the wall as a small print and comes closer until it is the whole
  * screen; then the camera rises, the figure and the title on its ground sink, and the three
- * principles are written on the sky above it. The last 40% is the chronology coming up over it.
+ * principles are written on the sky above it. The last 29% is the chronology coming up over it.
  */
 @supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
   @media screen and (prefers-reduced-motion: no-preference) and (min-width: 22rem) and (min-height: 34rem) {
     :root:not([data-motion='reduce']) .practice {
-      /* 1% of the way is 2.5lvh. */
-      height: 350lvh;
+      /* 1% of the way is 3.4lvh. */
+      height: 440lvh;
       margin-bottom: -100lvh;
       /* A link lands on the print once it is open, with the title on it. */
-      scroll-margin-top: calc(-23lvh - var(--header) - 1.5rem);
+      scroll-margin-top: calc(-32lvh - var(--header) - 1.5rem);
       view-timeline: --practice block;
       view-timeline-inset: 0;
     }
@@ -78,7 +78,7 @@
       transform-origin: 50% 20%;
       animation: view-opens cubic-bezier(0.4, 0, 0.6, 1) both;
       animation-timeline: --practice;
-      animation-range: entry 70% contain 8%;
+      animation-range: entry 70% contain 9.4%;
     }
 
     :root:not([data-motion='reduce']) .practice__view {
@@ -99,7 +99,7 @@
       will-change: transform;
       animation: camera-rises cubic-bezier(0.4, 0, 0.3, 1) both;
       animation-timeline: --practice;
-      animation-range: contain 9% contain 70%;
+      animation-range: contain 10.6% contain 82.4%;
     }
 
     /* The sky darkens behind the words. */
@@ -110,7 +110,7 @@
       background: linear-gradient(rgb(12 4 2 / 0.68) 72%, transparent);
       animation: is-lit linear both;
       animation-timeline: --practice;
-      animation-range: contain 12% contain 24%;
+      animation-range: contain 14.1% contain 28.2%;
     }
 
     :root:not([data-motion='reduce']) .practice h2 {
@@ -122,7 +122,7 @@
       text-align: center;
       animation: title-sinks cubic-bezier(0.4, 0, 1, 1) both;
       animation-timeline: --practice;
-      animation-range: contain 10% contain 24%;
+      animation-range: contain 11.8% contain 28.2%;
     }
 
     :root:not([data-motion='reduce']) .practice ol {
@@ -138,17 +138,17 @@
     :root:not([data-motion='reduce']) .practice li {
       animation: principle-rests linear both;
       animation-timeline: --practice;
-      animation-range: contain var(--next) contain 60%;
+      animation-range: contain var(--next) contain 70.6%;
     }
 
-    :root:not([data-motion='reduce']) .practice li:nth-child(1) { --from: 20%; --next: 31%; }
-    :root:not([data-motion='reduce']) .practice li:nth-child(2) { --from: 32%; --next: 43%; }
-    :root:not([data-motion='reduce']) .practice li:nth-child(3) { --from: 44%; --next: 60%; animation: none; }
+    :root:not([data-motion='reduce']) .practice li:nth-child(1) { --from: 23.5%; --next: 36.5%; }
+    :root:not([data-motion='reduce']) .practice li:nth-child(2) { --from: 37.7%; --next: 50.6%; }
+    :root:not([data-motion='reduce']) .practice li:nth-child(3) { --from: 51.8%; --next: 70.6%; animation: none; }
 
     :root:not([data-motion='reduce']) .practice li span {
       animation: title-inks linear both;
       animation-timeline: --practice;
-      animation-range: contain calc(var(--from) + var(--at) * 0.18%) contain calc(var(--from) + (var(--at) + var(--long)) * 0.18%);
+      animation-range: contain calc(var(--from) + var(--at) * 0.212%) contain calc(var(--from) + (var(--at) + var(--long)) * 0.212%);
     }
   }
 }

@@ -61,7 +61,7 @@ Most student portfolios list many projects and claim skills. This one makes one 
 - **Rebuilt from scratch (owner, 2026-12-24):** same concept, facts and base palette, new design. The works are relief prints, cut by code from one block of ink, and every title stands half in its block and half on paper. It replaces the first hang (merged 2026-12-22) and every look before that; none of their layouts, artworks or components remain.
 - Pinned by the same brief: no generic dark developer look, neon glow, bento grids, purple-blue AI gradients, blobs or stock images; no emoji; no skill levels or percentages; artworks are visual metaphors and are never presented as data.
 - Kept through every redesign: the ink theme switch (bleeds from the exact point pressed, a second press pulls it back), the Reduce motion switch (`m`), the Konami easter egg, and the terminal's commands, now a command palette (`/` or Ctrl/Cmd+K).
-- Home page ceilings (2026-12-27): 24 desktop screens and 31 phone screens with motion on, 16 and 22 without, 1,200 words. A browser test holds them. The owner asked for scroll scenes in every section.
+- Home page ceilings (2026-12-27): 31 desktop screens and 38 phone screens with motion on, 16 and 22 without, 1,200 words. A browser test holds them. The owner asked for scroll scenes in every section, and then for them to move more slowly.
 
 ## Evidence on Hand
 

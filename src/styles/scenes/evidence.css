@@ -165,11 +165,11 @@
    * figure. The next sheet comes up to that line and rests: the two figures are cut there, the upper
    * half of one on the lower half of the other, and slide apart. A screen too low for that keeps the list.
    *
-   * The way is 60lvh for each sheet: it is read for 18 and gives way to the next in 42.
+   * The way is 90lvh for each sheet: it is read for 30 and gives way to the next in 60.
    */
   @media screen and (prefers-reduced-motion: no-preference) and (min-width: 22rem) and (min-height: 34rem) {
     :root:not([data-motion='reduce']) .evidence {
-      --hold: 45lvh;
+      --hold: 70lvh;
       /* What a phone's address bar covers until it folds away. */
       --bar: calc(100lvh - 100svh);
       /* A link to the section lands where the light is full. */
@@ -193,7 +193,7 @@
 
     :root:not([data-motion='reduce']) .evidence__figurehead img {
       animation-timeline: --evidence;
-      animation-range: entry 0% contain 145lvh;
+      animation-range: entry 0% contain 170lvh;
     }
 
     /* The dark, with a hole in it for the light. Drawn small and scaled, so it costs one screen. */
@@ -211,7 +211,7 @@
     :root:not([data-motion='reduce']) .evidence__list {
       display: grid;
       grid-template: 100% / 100%;
-      height: 418lvh;
+      height: 580lvh;
       margin: 0 calc(-1 * var(--gutter));
       view-timeline: --press block;
       view-timeline-inset: 0;
@@ -221,7 +221,7 @@
       /* The line, and the widest line of the figure in ems. */
       --line: 43lvh;
       --size: min((100vw - 2 * var(--gutter)) / var(--wide), 86lvh);
-      --at: calc(var(--i) * 60lvh);
+      --at: calc(var(--i) * 90lvh);
       grid-area: 1 / 1;
       position: sticky;
       top: 0;
@@ -263,8 +263,8 @@
       /* One for each: with a single name the minifier writes both out with a duration of 0s. */
       animation-timeline: --press, --press;
       animation-range:
-        contain calc(var(--at) - 42lvh) contain var(--at),
-        contain calc(var(--at) + 18lvh) contain calc(var(--at) + 60lvh);
+        contain calc(var(--at) - 60lvh) contain var(--at),
+        contain calc(var(--at) + 30lvh) contain calc(var(--at) + 90lvh);
     }
 
     /* The first comes with its sheet. */
@@ -285,7 +285,7 @@
     :root:not([data-motion='reduce']) .evidence__list li + li a:not(:focus-visible) .evidence__label {
       animation: caption-is-set linear both;
       animation-timeline: --press;
-      animation-range: contain calc(var(--at) - 17lvh) contain calc(var(--at) - 8lvh);
+      animation-range: contain calc(var(--at) - 24lvh) contain calc(var(--at) - 11lvh);
     }
 
     :root:not([data-motion='reduce']) .evidence__list .evidence__label::before {
@@ -308,7 +308,7 @@
     :root:not([data-motion='reduce']) .evidence__list li + li {
       animation: sheet-prints linear both;
       animation-timeline: --press;
-      animation-range: contain calc(var(--at) - 42lvh) contain var(--at);
+      animation-range: contain calc(var(--at) - 60lvh) contain var(--at);
     }
 
     .evidence__list [data-art='flowcast'] { --wide: 4; }
