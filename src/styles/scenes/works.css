@@ -30,6 +30,11 @@
   flex-direction: column;
 }
 
+/* A layer of its own only where the works are piled up (at the end of this file). */
+.plate__sheet {
+  display: contents;
+}
+
 .plate__print {
   position: relative;
   flex: 1;
@@ -323,18 +328,386 @@
   .work--inkshift .work__label { grid-area: 1 / 2 / 2 / 11; align-self: end; margin-bottom: calc(3 * var(--col) - var(--s-64)); }
 }
 
+/* ---------- The proofs ---------- */
+
+/*
+ * Every print arrives as an uncut block of its own ink and is opened in the shape of what it shows:
+ * a fingerprint from its core, a table by its columns, a road along its length, a building window by
+ * window, a voice from its line, a blot from its drop. The shapes are drawn from one number, so they
+ * all keep the same pace. The clip is on the art, never on the frame around it, which has to be
+ * whole when it becomes a case study's cover.
+ */
+@property --pull {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
 @supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
   @media (prefers-reduced-motion: no-preference) {
-    .plate__print > .art {
-      animation: print-settles linear both;
+    :root:not([data-motion='reduce']) .plate {
+      /* Open by the time the plate is where a link to it leads. */
+      --from: 15vh;
+      --to: calc(100vh - var(--s-128));
+      view-timeline: --plate block;
+      view-timeline-inset: 0;
+    }
+
+    :root:not([data-motion='reduce']) .plate__print {
+      background: var(--art-block);
+    }
+
+    :root:not([data-motion='reduce']) .plate__print > .art {
+      clip-path: var(--opening);
+      /* The second takes the clip off once the print is open: at rest there is nothing to cut. The
+         length is not used, but the build writes 0s for a list without one, and nothing would play. */
+      animation:
+        print-opens 1s linear backwards,
+        print-is-open 1s linear forwards;
+      animation-timeline: --plate;
+      animation-range:
+        cover var(--from) cover var(--to),
+        cover var(--to) cover 100%;
+    }
+
+    /* The title comes up through the edge of the ink and changes colour as it crosses. */
+    :root:not([data-motion='reduce']) .plate .straddle {
+      overflow: clip;
+      /* Below the screen until it starts: it needs no first frame, and is whole there. */
+      animation-fill-mode: none;
+      animation-timeline: --plate;
+      animation-range: cover calc(var(--from) + 10vh) cover calc(var(--to) - 4vh);
+    }
+
+    :root:not([data-motion='reduce']) .plate .straddle__word {
+      --under: calc((1 - var(--rise)) * 1.1em);
+      background-image: linear-gradient(var(--ground) calc(var(--line) - var(--under)), var(--ink) calc(var(--line) - var(--under)));
+      transform: translateY(var(--under));
+    }
+
+    .work--tnd .art {
+      --opening: ellipse(calc(var(--pull) * 84%) calc(var(--pull) * 84%) at 50% 45%);
+    }
+
+    /* Columns as wide as the tiles, which stay where they are. */
+    .work--datasentry .art {
+      --large: 1;
+      --tile: 16.667%;
+      --opening: polygon(
+        0 0,
+        0 calc(var(--pull) * 180% - 10%),
+        var(--tile) calc(var(--pull) * 180% - 10%),
+        var(--tile) calc(var(--pull) * 180% - 55%),
+        calc(2 * var(--tile)) calc(var(--pull) * 180% - 55%),
+        calc(2 * var(--tile)) calc(var(--pull) * 180% - 28%),
+        calc(3 * var(--tile)) calc(var(--pull) * 180% - 28%),
+        calc(3 * var(--tile)) calc(var(--pull) * 180% - 80%),
+        calc(4 * var(--tile)) calc(var(--pull) * 180% - 80%),
+        calc(4 * var(--tile)) calc(var(--pull) * 180%),
+        calc(5 * var(--tile)) calc(var(--pull) * 180%),
+        calc(5 * var(--tile)) calc(var(--pull) * 180% - 46%),
+        calc(6 * var(--tile)) calc(var(--pull) * 180% - 46%),
+        calc(6 * var(--tile)) calc(var(--pull) * 180% - 20%),
+        calc(7 * var(--tile)) calc(var(--pull) * 180% - 20%),
+        calc(7 * var(--tile)) calc(var(--pull) * 180% - 66%),
+        calc(8 * var(--tile)) calc(var(--pull) * 180% - 66%),
+        calc(8 * var(--tile)) calc(var(--pull) * 180% - 36%),
+        calc(9 * var(--tile)) calc(var(--pull) * 180% - 36%),
+        100% 0
+      );
+    }
+
+    /* Out along the road first, then away from it on both sides. */
+    .work--flowcast .art {
+      --out: min(var(--pull) * 2, 1) * 130%;
+      --wide: (12% + max(0, var(--pull) - 0.35) * 80%);
+      --opening: polygon(
+        calc(-10% - var(--wide)) calc(110% - var(--wide)),
+        calc(-10% - var(--wide) + var(--out)) calc(110% - var(--wide) - var(--out)),
+        calc(-10% + var(--wide) + var(--out)) calc(110% + var(--wide) - var(--out)),
+        calc(-10% + var(--wide)) calc(110% + var(--wide))
+      );
+    }
+
+    .work--campussignal .art {
+      --w0: clamp(0, var(--pull) * 2.6 - 0, 1);
+      --w1: clamp(0, var(--pull) * 2.6 - 0.4, 1);
+      --w2: clamp(0, var(--pull) * 2.6 - 0.8, 1);
+      --w3: clamp(0, var(--pull) * 2.6 - 1.2, 1);
+      --w4: clamp(0, var(--pull) * 2.6 - 1.6, 1);
+      --opening: polygon(
+        0 0,
+        calc(30% - var(--w0) * 30.1%) calc(13% - var(--w0) * 13.1%),
+        calc(30% + var(--w0) * 30.1%) calc(13% - var(--w0) * 13.1%),
+        calc(30% + var(--w0) * 30.1%) calc(13% + var(--w0) * 13.1%),
+        calc(30% - var(--w0) * 30.1%) calc(13% + var(--w0) * 13.1%),
+        calc(30% - var(--w0) * 30.1%) calc(13% - var(--w0) * 13.1%),
+        0 0,
+        calc(80% - var(--w3) * 20.1%) calc(19% - var(--w3) * 19.1%),
+        calc(80% + var(--w3) * 20.1%) calc(19% - var(--w3) * 19.1%),
+        calc(80% + var(--w3) * 20.1%) calc(19% + var(--w3) * 19.1%),
+        calc(80% - var(--w3) * 20.1%) calc(19% + var(--w3) * 19.1%),
+        calc(80% - var(--w3) * 20.1%) calc(19% - var(--w3) * 19.1%),
+        0 0,
+        calc(17% - var(--w2) * 17.1%) calc(44% - var(--w2) * 18.1%),
+        calc(17% + var(--w2) * 17.1%) calc(44% - var(--w2) * 18.1%),
+        calc(17% + var(--w2) * 17.1%) calc(44% + var(--w2) * 18.1%),
+        calc(17% - var(--w2) * 17.1%) calc(44% + var(--w2) * 18.1%),
+        calc(17% - var(--w2) * 17.1%) calc(44% - var(--w2) * 18.1%),
+        0 0,
+        calc(47% - var(--w4) * 13.1%) calc(44% - var(--w4) * 18.1%),
+        calc(47% + var(--w4) * 13.1%) calc(44% - var(--w4) * 18.1%),
+        calc(47% + var(--w4) * 13.1%) calc(44% + var(--w4) * 18.1%),
+        calc(47% - var(--w4) * 13.1%) calc(44% + var(--w4) * 18.1%),
+        calc(47% - var(--w4) * 13.1%) calc(44% - var(--w4) * 18.1%),
+        0 0,
+        calc(80% - var(--w1) * 20.1%) calc(54% - var(--w1) * 16.1%),
+        calc(80% + var(--w1) * 20.1%) calc(54% - var(--w1) * 16.1%),
+        calc(80% + var(--w1) * 20.1%) calc(54% + var(--w1) * 16.1%),
+        calc(80% - var(--w1) * 20.1%) calc(54% + var(--w1) * 16.1%),
+        calc(80% - var(--w1) * 20.1%) calc(54% - var(--w1) * 16.1%),
+        0 0,
+        calc(17% - var(--w1) * 17.1%) calc(81% - var(--w1) * 19.1%),
+        calc(17% + var(--w1) * 17.1%) calc(81% - var(--w1) * 19.1%),
+        calc(17% + var(--w1) * 17.1%) calc(81% + var(--w1) * 19.1%),
+        calc(17% - var(--w1) * 17.1%) calc(81% + var(--w1) * 19.1%),
+        calc(17% - var(--w1) * 17.1%) calc(81% - var(--w1) * 19.1%),
+        0 0,
+        calc(47% - var(--w3) * 13.1%) calc(81% - var(--w3) * 19.1%),
+        calc(47% + var(--w3) * 13.1%) calc(81% - var(--w3) * 19.1%),
+        calc(47% + var(--w3) * 13.1%) calc(81% + var(--w3) * 19.1%),
+        calc(47% - var(--w3) * 13.1%) calc(81% + var(--w3) * 19.1%),
+        calc(47% - var(--w3) * 13.1%) calc(81% - var(--w3) * 19.1%),
+        0 0,
+        calc(80% - var(--w2) * 20.1%) calc(85% - var(--w2) * 15.1%),
+        calc(80% + var(--w2) * 20.1%) calc(85% - var(--w2) * 15.1%),
+        calc(80% + var(--w2) * 20.1%) calc(85% + var(--w2) * 15.1%),
+        calc(80% - var(--w2) * 20.1%) calc(85% + var(--w2) * 15.1%),
+        calc(80% - var(--w2) * 20.1%) calc(85% - var(--w2) * 15.1%),
+        0 0
+      );
+    }
+
+    .work--scamuraii .art {
+      --opening: polygon(
+        0% calc(44.5% - var(--pull) * 64%),
+        8% calc(44.5% - var(--pull) * 96%),
+        17% calc(44.5% - var(--pull) * 60%),
+        25% calc(44.5% - var(--pull) * 130%),
+        33% calc(44.5% - var(--pull) * 60%),
+        42% calc(44.5% - var(--pull) * 110%),
+        50% calc(44.5% - var(--pull) * 60%),
+        58% calc(44.5% - var(--pull) * 180%),
+        67% calc(44.5% - var(--pull) * 60%),
+        75% calc(44.5% - var(--pull) * 190%),
+        83% calc(44.5% - var(--pull) * 60%),
+        92% calc(44.5% - var(--pull) * 120%),
+        100% calc(44.5% - var(--pull) * 60%),
+        100% calc(45.5% + var(--pull) * 60%),
+        92% calc(45.5% + var(--pull) * 120%),
+        83% calc(45.5% + var(--pull) * 60%),
+        75% calc(45.5% + var(--pull) * 190%),
+        67% calc(45.5% + var(--pull) * 60%),
+        58% calc(45.5% + var(--pull) * 180%),
+        50% calc(45.5% + var(--pull) * 60%),
+        42% calc(45.5% + var(--pull) * 110%),
+        33% calc(45.5% + var(--pull) * 60%),
+        25% calc(45.5% + var(--pull) * 130%),
+        17% calc(45.5% + var(--pull) * 60%),
+        8% calc(45.5% + var(--pull) * 96%),
+        0% calc(45.5% + var(--pull) * 64%)
+      );
+    }
+
+    .work--inkshift .art {
+      --opening: polygon(
+        calc(40% + var(--pull) * 89%) calc(56% + var(--pull) * 3%),
+        calc(40% + var(--pull) * 125%) calc(56% + var(--pull) * 11%),
+        calc(40% + var(--pull) * 92%) calc(56% + var(--pull) * 13%),
+        calc(40% + var(--pull) * 84%) calc(56% + var(--pull) * 41%),
+        calc(40% + var(--pull) * 125%) calc(56% + var(--pull) * 68%),
+        calc(40% + var(--pull) * 82%) calc(56% + var(--pull) * 51%),
+        calc(40% + var(--pull) * 55%) calc(56% + var(--pull) * 75%),
+        calc(40% + var(--pull) * 61%) calc(56% + var(--pull) * 91%),
+        calc(40% + var(--pull) * 48%) calc(56% + var(--pull) * 83%),
+        calc(40% + var(--pull) * 5%) calc(56% + var(--pull) * 89%),
+        calc(40% + var(--pull) * 1%) calc(56% + var(--pull) * 129%),
+        calc(40% - var(--pull) * 5%) calc(56% + var(--pull) * 92%),
+        calc(40% - var(--pull) * 40%) calc(56% + var(--pull) * 88%),
+        calc(40% - var(--pull) * 51%) calc(56% + var(--pull) * 99%),
+        calc(40% - var(--pull) * 51%) calc(56% + var(--pull) * 85%),
+        calc(40% - var(--pull) * 71%) calc(56% + var(--pull) * 62%),
+        calc(40% - var(--pull) * 133%) calc(56% + var(--pull) * 105%),
+        calc(40% - var(--pull) * 80%) calc(56% + var(--pull) * 55%),
+        calc(40% - var(--pull) * 91%) calc(56% + var(--pull) * 13%),
+        calc(40% - var(--pull) * 134%) calc(56% + var(--pull) * 12%),
+        calc(40% - var(--pull) * 95%) calc(56% + var(--pull) * 3%),
+        calc(40% - var(--pull) * 95%) calc(56% - var(--pull) * 20%),
+        calc(40% - var(--pull) * 134%) calc(56% - var(--pull) * 35%),
+        calc(40% - var(--pull) * 95%) calc(56% - var(--pull) * 31%),
+        calc(40% - var(--pull) * 67%) calc(56% - var(--pull) * 58%),
+        calc(40% - var(--pull) * 84%) calc(56% - var(--pull) * 80%),
+        calc(40% - var(--pull) * 63%) calc(56% - var(--pull) * 68%),
+        calc(40% - var(--pull) * 17%) calc(56% - var(--pull) * 88%),
+        calc(40% - var(--pull) * 22%) calc(56% - var(--pull) * 151%),
+        calc(40% - var(--pull) * 8%) calc(56% - var(--pull) * 92%),
+        calc(40% + var(--pull) * 22%) calc(56% - var(--pull) * 89%),
+        calc(40% + var(--pull) * 35%) calc(56% - var(--pull) * 118%),
+        calc(40% + var(--pull) * 33%) calc(56% - var(--pull) * 89%),
+        calc(40% + var(--pull) * 48%) calc(56% - var(--pull) * 75%),
+        calc(40% + var(--pull) * 78%) calc(56% - var(--pull) * 110%),
+        calc(40% + var(--pull) * 58%) calc(56% - var(--pull) * 71%),
+        calc(40% + var(--pull) * 87%) calc(56% - var(--pull) * 32%),
+        calc(40% + var(--pull) * 111%) calc(56% - var(--pull) * 35%),
+        calc(40% + var(--pull) * 92%) calc(56% - var(--pull) * 23%)
+      );
+    }
+  }
+
+  /*
+   * The pile, on phones and tablets. A sheet stays under the bar while its label comes up over it, and
+   * the next one lands on it, square: each plate reaches one sheet into the work that follows, so a
+   * sheet is let go in the moment it is covered.
+   */
+  @media (prefers-reduced-motion: no-preference) and (max-width: 63.99rem) and (min-width: 22rem) and (min-height: 34rem) {
+    :root:not([data-motion='reduce']) .work {
+      --sheet: min(100svh - var(--header) - var(--s-64), 165vw);
+      /* How long a sheet is alone before its label shows. */
+      --hold: 24lvh;
+      display: grid;
+      margin-top: 0;
+    }
+
+    :root:not([data-motion='reduce']) .hang + .hang {
+      margin-top: 0;
+    }
+
+    :root:not([data-motion='reduce']) .plate {
+      --from: 12lvh;
+      --to: calc(108lvh - var(--header));
+      grid-area: 1 / 1;
+      width: auto;
+      margin: 0 0 calc(-1 * var(--sheet));
+      /* Links land where the print is open and its sheet still on top. */
+      scroll-margin-top: calc(-1 * var(--s-24) - 22lvh);
+      pointer-events: none;
+    }
+
+    :root:not([data-motion='reduce']) .plate__sheet {
+      position: sticky;
+      top: var(--header);
+      display: flex;
+      flex-direction: column;
+      height: var(--sheet);
+      background: var(--ground);
+      pointer-events: auto;
+      transform-origin: 50% 0;
+      animation: sheet-recedes linear both;
+      animation-timeline: --plate;
+      animation-range: cover calc(100% - 100lvh - var(--sheet)) cover calc(100% - var(--header) - var(--sheet));
+    }
+
+    /* A covered sheet falls into the shade. A veil, so that the one below never shows through it. */
+    :root:not([data-motion='reduce']) .plate__sheet::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: var(--ground);
+      opacity: 0;
+      pointer-events: none;
+      animation: sheet-dims linear both;
+      animation-timeline: --plate;
+      animation-range: inherit;
+    }
+
+    :root:not([data-motion='reduce']) .plate__print {
+      min-height: 0;
+    }
+
+    :root:not([data-motion='reduce']) .plate .straddle {
+      --size: min(calc((100vw - 2 * var(--gutter)) / var(--ems)), 38vw, 30svh);
+    }
+
+    :root:not([data-motion='reduce']) .work__label {
+      grid-area: 1 / 1;
+      align-self: start;
+      margin-block: calc(var(--sheet) + var(--hold)) var(--s-48);
+    }
+
+    /* The last one has nothing to go under. */
+    :root:not([data-motion='reduce']) .work--inkshift .plate {
+      margin-bottom: 0;
+    }
+
+    :root:not([data-motion='reduce']) .work--inkshift .work__label {
+      margin-bottom: 0;
+    }
+
+    /* Reached with the keyboard, a sheet comes out on top of whatever lies on it. */
+    :root:not([data-motion='reduce']) .plate:has(:focus-visible) {
+      z-index: 3;
+    }
+
+    :root:not([data-motion='reduce']) :is(.work--inkshift .plate, .plate:has(:focus-visible)) .plate__sheet,
+    :root:not([data-motion='reduce']) :is(.work--inkshift .plate, .plate:has(:focus-visible)) .plate__sheet::after {
+      animation: none;
+    }
+  }
+
+  /* On the wall the second print of a pair and the panes of glass lie nearer: they travel further. */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 64rem) {
+    .work--tnd .art {
+      --opening: ellipse(calc(var(--pull) * 100%) calc(var(--pull) * 140%) at 36% 47%);
+    }
+
+    .work--datasentry .art {
+      --tile: 11.112%;
+    }
+
+    :root:not([data-motion='reduce']) :is(.work--datasentry, .work--scamuraii) .plate {
+      animation: nearer linear;
+      animation-timeline: --plate;
+      animation-range: cover 0% cover var(--to);
+    }
+
+    :root:not([data-motion='reduce']) .work__label {
+      --near: var(--s-96);
+      animation: nearer linear;
       animation-timeline: view();
-      animation-range: entry 0% contain 60%;
+      animation-range: cover 0% cover 55%;
     }
   }
 }
 
-@keyframes print-settles {
+@keyframes print-opens {
   from {
-    transform: scale(1.14);
+    --pull: 0;
+    transform: scale(var(--large, 1.14));
+  }
+}
+
+@keyframes print-is-open {
+  from,
+  to {
+    clip-path: none;
+  }
+}
+
+@keyframes sheet-recedes {
+  to {
+    transform: scale(0.92);
+  }
+}
+
+@keyframes sheet-dims {
+  to {
+    opacity: 0.7;
+  }
+}
+
+@keyframes nearer {
+  from {
+    transform: translateY(var(--near, 9vw));
   }
 }
