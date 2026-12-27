@@ -124,13 +124,21 @@ test.describe('the way in', () => {
     test.skip(isMobile, 'Uses the keyboard shortcut.');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await open(page, '/');
-    const top = () => page.locator('#practice').evaluate((e) => Math.round(e.getBoundingClientRect().top));
-    await page.locator('#practice').evaluate((e) => e.scrollIntoView({ behavior: 'instant' }));
-    const before = await top();
-    for (let i = 0; i < 2; i++) {
-      await page.keyboard.press('m');
+    // A scene is longer than its still layout, so what holds is the scene in view and, back on, the exact place.
+    for (const id of ['flowcast', 'evidence', 'practice', 'about', 'engineering', 'contact']) {
+      const box = () => page.locator(`#${id}`).evaluate((e) => e.getBoundingClientRect().toJSON() as DOMRect);
+      const middle = page.viewportSize()!.height / 2;
+      await page.locator(`#${id}`).evaluate((e) => e.scrollIntoView({ behavior: 'instant' }));
       await page.waitForTimeout(200);
-      expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
+      const before = await box();
+      for (let i = 0; i < 2; i++) {
+        await page.keyboard.press('m');
+        await page.waitForTimeout(200);
+        const now = await box();
+        expect(now.top, id).toBeLessThan(middle);
+        expect(now.bottom, id).toBeGreaterThan(middle);
+        if (i) expect(Math.abs(now.top - before.top), id).toBeLessThanOrEqual(2);
+      }
     }
   });
 
@@ -170,7 +178,7 @@ test('the other figures wait until they are near, and say nothing to a screen re
   // The fire is behind the eyes, on the first screen.
   expect(fetched.filter((url) => !/samurai|fire/.test(url))).toEqual([]);
   for (const [section, name] of [['.evidence__figurehead', 'hood'], ['.practice__view', 'dusk'], ['.materials__dragon', 'dragon'], ['.crack', 'crack'], ['.contact__figure', 'robot']] as const) {
-    const img = page.locator(`${section} img`);
+    const img = page.locator(`${section} img`).first();
     await expect(img).toHaveAttribute('alt', '');
     await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate((e) => (e as HTMLImageElement).currentSrc)).toContain(name);
@@ -375,7 +383,8 @@ test('the chronology is in order and scrolls from the keyboard', async ({ page }
   await expect(track.getByRole('heading', { name: 'ForgeX 2026: top 10' })).toBeInViewport();
   await expect(page.getByRole('button', { name: 'Later' })).toHaveAttribute('aria-disabled', 'true');
   await page.getByRole('button', { name: 'Earlier' }).click();
-  await expect.poll(() => track.evaluate((e) => e.scrollLeft)).toBeGreaterThan(100);
+  // The page carries the row along where scrolling can drive it; elsewhere the row scrolls by itself.
+  await expect.poll(() => track.evaluate((e) => e.firstElementChild!.getBoundingClientRect().left)).toBeLessThan(-100);
 });
 
 test('the index of materials points at the works that use them', async ({ page }) => {
@@ -410,14 +419,17 @@ test('copy email reports the result', async ({ page, browserName }) => {
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('lloyd25dsouza@gmail.com');
 });
 
-test('the page stays short: 16 screens on a desktop, 22 on a phone, 1,200 words', async ({ browser, browserName }) => {
+test('the page stays short: 24 screens on a desktop, 31 on a phone, fewer without motion, 1,200 words', async ({ browser, browserName }) => {
   test.skip(browserName !== 'chromium', 'Measured once, in Chromium.');
-  for (const [width, height, most, touch] of [[1440, 900, 16, false], [390, 844, 22, true]] as const) {
+  for (const [width, height, most, still, touch] of [[1440, 900, 24, 16, false], [390, 844, 31, 22, true]] as const) {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
     const page = await context.newPage();
+    const screens = () => page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
     await open(page, '/');
-    expect(await page.evaluate(() => document.documentElement.scrollHeight / innerHeight), `${width}px`).toBeLessThanOrEqual(most);
+    expect(await screens(), `${width}px`).toBeLessThanOrEqual(most);
     expect(await page.evaluate(() => document.querySelector('main')!.innerText.split(/\s+/).length)).toBeLessThanOrEqual(1200);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await screens(), `${width}px, still`).toBeLessThanOrEqual(still);
     await context.close();
   }
 });

@@ -37,8 +37,10 @@ export function setSiteMotionReduced(reduce: boolean): void {
   }
   if (here && was) {
     const { top, height } = here.getBoundingClientRect();
-    // Its start stays put while it shows; further in, the same share of it has been read.
-    window.scrollBy({ top: top - (was.top < 0 ? (was.top * height) / was.height : was.top), behavior: 'instant' });
+    // Its start stays put while it shows; further in, the same share of its way has been read.
+    const way = (h: number) => Math.max(h - innerHeight, 0);
+    const at = was.top < 0 && way(was.height) ? (was.top * way(height)) / way(was.height) : was.top;
+    window.scrollBy({ top: top - at, behavior: 'instant' });
   }
   window.dispatchEvent(new Event(EVENT));
 }

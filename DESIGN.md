@@ -154,7 +154,7 @@ for prints and `--measure` for text. Six widths are composed: 360, 390, 768, 102
 are square: blocks are cut, not moulded. Rules are thick (6px, ink) or not there; hairlines only
 inside tables.
 
-**Home** (at most 16 desktop screens, 22 phone screens, 1,200 words; the way in and the figures take five)
+**Home** (at most 24 desktop screens and 31 phone screens with motion on, 16 and 22 without; 1,200 words. The scenes take the difference)
 
 | Section | Composition |
 |---|---|
@@ -164,7 +164,7 @@ inside tables.
 | Practice | Three sentences at title size beside a tall picture that moves slower than the page |
 | Chronology | A horizontal rule of ink notched once per milestone, scroll-snapped |
 | Materials | Six groups in two columns, each entry with the numbers of the works that use it, beside a dragon as long as the list |
-| Contact | Red slab. The email address straddles its edge, then résumé, availability, colophon beside the machine. The footer is ink |
+| Contact | Red slab. The email address stands on it, and straddles its edge in the still layout; then résumé, availability, colophon beside the machine. The footer is ink |
 
 **The figures** are pictures the owner chose (27 December 2026) in place of the portrait. None carries
 information. The samurai leads the cover with a fire in his eyes, the white hood opens the evidence, the
@@ -184,6 +184,24 @@ and opacity. The stage is `100lvh` high: a phone's address bar folds away on the
 the works showed under it. The bar has no blur over the cover, and the light and the passing name leave the
 drawing once they are covered: both cost frames. A browser without scroll timelines, a visitor with less
 motion and a screen too low for the words get an ordinary first screen.
+
+**The scenes** (27 December 2026). Every section of the home page has one gesture of its own, tied to the
+scroll in both directions, and each comes from the ink and paper world. One file and one stylesheet each
+(`src/pages/home/`, `src/styles/scenes/`):
+
+| Section | Gesture |
+|---|---|
+| The works | Each print arrives as a solid block of its ink and opens in its own shape: an iris, columns, a road, rooms, a sound wave, a blot. On phones and tablets it stays under the bar while its label comes over it, and the next sheet lands on top |
+| The evidence | The five figures are printed one after another at full size on a held sheet; the next one cuts the last on a line |
+| Practice | The picture opens to the whole screen, and the three sentences are inked letter by letter |
+| Chronology | The page carries the row along; an eye like the samurai's opens at each milestone and shuts behind it |
+| Materials | The dragon flies behind the index while the rules are brushed on |
+| Contact | One touch cracks the sheet, the sheet tears in two, and the red is behind it |
+| Case studies | The print is held while the text comes over it, an ink bar uncovers each screenshot, the pipeline is drawn |
+
+They follow the same rules as the way in: CSS alone, transform, opacity and clipping, no layout; everything
+readable at rest and wherever a link lands; the still layout where scroll timelines are missing or motion is
+unwelcome. Script only tells the Chronology's and the Evidence's controls where the page is.
 
 **Glass** is on two things only: the bar, which floats over everything, and the project labels, which
 lie over the edge of their prints. A thin light edge, a soft shadow, and a tint as thin as AA allows
@@ -250,10 +268,10 @@ the prints run longer.
 - **Swell.** Links set in Fraunces Black go from `SOFT` 0 to 100.
 - **Wipe.** A pointer that comes to a plate, or keyboard focus, wipes in the real screenshot;
   touch gets a button. A pointer that only rests while the page scrolls under it changes nothing.
-- The page never scrolls anywhere the visitor did not send it. Only the cover stays put while it scrolls (see The way in); below it, pictures
-  move slower than the page, the dragon and the crack are drawn as they come, and titles are wiped on inside their own box (not those of Evidence and Practice, which have a picture above), tied to the scroll.
+- The page never scrolls anywhere the visitor did not send it. Scenes that stay put while it scrolls still answer every
+  notch of it (see The scenes), and titles are wiped on inside their own box (not those of Evidence and Practice, which have a picture above).
   A title never moves over what follows it, and is whole wherever a link lands. With reduced motion, from the system or the site's switch
-  (`m`), motion is removed, not shortened.
+  (`m`), motion is removed, not shortened, and the switch keeps the reader in the scene they are in.
 
 The **ink theme switch** (`themeSwitch.ts`, published as Inkshift) bleeds from the exact point
 pressed, a second press pulls it back, and it is instant with reduced motion. The pressed control
