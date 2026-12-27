@@ -41,6 +41,38 @@ function milestones(): Milestone[] {
   ];
 }
 
+const LIDS = 'M8 200C24 128 84 106 150 102C236 96 306 80 392 44C346 150 250 234 150 236C90 237 44 226 8 200Z';
+
+/**
+ * An eye of the samurai's kind, cut in two inks: rays and a pupil in the block's, all else in the
+ * print's. The lid that comes down is ink too, and leaves a line that tapers. The first one holds
+ * the shape for all of them.
+ */
+function Eye({ first }: { first: boolean }) {
+  return (
+    <svg className="track__eye" viewBox="0 0 400 244" aria-hidden="true">
+      {first && (
+        <clipPath id="lids">
+          <path d={LIDS} />
+        </clipPath>
+      )}
+      <path d="M34 138C84 74 226 74 338 38C226 90 98 88 34 138ZM112 62C184 42 264 34 330 6C264 48 190 52 112 62Z" />
+      <g clipPath="url(#lids)">
+        <path d="M0 0H400V244H0Z" />
+        <g className="track__iris">
+          <circle cx="200" cy="154" r="84" strokeWidth="5" />
+          <circle cx="200" cy="154" r="67" strokeWidth="24" strokeDasharray="2.2 4.8" />
+          <circle cx="200" cy="154" r="50" strokeWidth="22" strokeDasharray="3.4 3.6" />
+          <circle cx="200" cy="154" r="20" strokeWidth="40" />
+        </g>
+        <path className="track__lid" d="M8 200C44 221 90 230 150 229C246 226 338 146 392 44V-200H8Z" />
+      </g>
+      {/* Over the seam between the clip and the lid. */}
+      <path className="track__rim" d={LIDS} strokeWidth="3" />
+    </svg>
+  );
+}
+
 export function Chronology() {
   const track = useRef<HTMLOListElement>(null);
   // The latest first, so the row opens on the work and not on school.
@@ -115,6 +147,7 @@ export function Chronology() {
         >
           {items.map((m, i) => (
             <li key={m.title} className="track__item" data-art={m.work} style={{ '--i': i } as CSSProperties}>
+              <Eye first={i === 0} />
               <p className="track__when title">{m.when}</p>
               <h3>{m.title}</h3>
               <p>{m.detail}</p>

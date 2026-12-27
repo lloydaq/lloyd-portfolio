@@ -12,7 +12,16 @@
 
 .chronology__stage {
   --item: min(19rem, 78vw);
-  --eye: 0.65rem;
+  --eye: 3rem;
+}
+
+/* The slab's own ink, for what is cut out of it. */
+.track {
+  --block-ink: #15130f;
+}
+
+:root[data-theme='dark'] .track {
+  --block-ink: #1a1815;
 }
 
 .chronology__steps {
@@ -59,16 +68,22 @@
   scroll-snap-align: start;
 }
 
-/* Cut by hand: the lids are straight strokes. */
-.track__item::before {
-  content: '';
+.track__eye {
   position: absolute;
   top: 0;
   left: 0;
-  width: calc(var(--eye) * 5.4);
   height: var(--eye);
-  background: #f3eee4;
-  clip-path: polygon(0 50%, 12% 22%, 32% 4%, 54% 0, 74% 14%, 90% 34%, 100% 50%, 90% 66%, 74% 86%, 54% 100%, 32% 96%, 12% 78%);
+  fill: #f3eee4;
+}
+
+.track__iris,
+.track__rim {
+  fill: none;
+  stroke: var(--block-ink);
+}
+
+.track__lid {
+  display: none;
 }
 
 .track__when {
@@ -108,8 +123,13 @@
     }
 
     :root:not([data-motion='reduce']) .chronology__stage {
-      --item: max(36vw, min(80vw, 24rem));
-      --eye: calc((var(--item) - var(--s-24)) * 0.5);
+      --item: max(40vw, min(100vw, 30rem));
+      --date: min(21.5vw, 10.5svh);
+      --head: min(12vw, var(--fs-display));
+      /* The paper holds the longest milestone, the ink has the rest, and the eye what the title leaves. */
+      --block: calc(100lvh - 2 * var(--date) - 5.5rem - 12svh);
+      --left: calc(var(--block) - var(--header) - var(--head) * 1.1 - var(--s-64));
+      --eye: min(var(--left), (var(--item) - 2 * var(--gutter)) * 0.61);
       position: sticky;
       top: 0;
       height: 100lvh;
@@ -120,18 +140,18 @@
       align-items: start;
       flex-wrap: nowrap;
       gap: var(--s-16);
-      /* What is under it holds the longest milestone. */
-      height: max(50lvh, 100lvh - 23rem);
+      height: var(--block);
       padding-top: calc(var(--header) + var(--s-24));
     }
 
     /* On one line with the buttons on the narrowest phone. */
     :root:not([data-motion='reduce']) .chronology h2 {
-      font-size: min(12vw, var(--fs-display));
+      font-size: var(--head);
     }
 
     :root:not([data-motion='reduce']) .track {
       width: max-content;
+      padding: 0;
       overflow: visible;
       will-change: transform;
       animation: time-passes linear both;
@@ -141,28 +161,40 @@
 
     :root:not([data-motion='reduce']) .track__item {
       --step: calc(100% / var(--last));
-      --cut: #f3eee4;
-      padding-right: var(--s-24);
+      padding-inline: var(--gutter);
     }
 
-    :root:not([data-motion='reduce']) .track__item:not([data-art='inkshift'])[data-art] {
-      --cut: var(--art-rule);
+    :root:not([data-motion='reduce']) .track__item:not([data-art='inkshift'])[data-art] .track__eye {
+      fill: var(--art-rule);
     }
 
-    :root:not([data-motion='reduce']) .track__item::before,
-    :root:not([data-motion='reduce']) .track__when {
-      animation: eye-opens linear both;
+    :root:not([data-motion='reduce']) :is(.track__lid, .track__iris, .track__when) {
+      animation: lid-lifts linear both;
       animation-timeline: --chronology;
       animation-range: contain calc((var(--i) - 1) * var(--step)) contain calc((var(--i) + 1) * var(--step));
     }
 
-    :root:not([data-motion='reduce']) .track__item::before {
-      width: calc(100% - var(--s-24));
-      background: radial-gradient(circle at 50% 44%, #15130f calc(var(--eye) * 0.33), var(--cut) calc(var(--eye) * 0.335));
+    :root:not([data-motion='reduce']) .track__eye {
+      /* On a tall phone it stands clear of the paper too. */
+      top: calc((var(--eye) - var(--left)) * 0.42);
+      left: var(--gutter);
+      overflow: visible;
+    }
+
+    /* The lid is the ink of the block itself. */
+    :root:not([data-motion='reduce']) .track__lid {
+      display: block;
+      fill: var(--block-ink);
+    }
+
+    :root:not([data-motion='reduce']) .track__iris {
+      animation-name: eye-follows;
     }
 
     :root:not([data-motion='reduce']) .track__when {
-      font: 900 min(17vw, 8svh, var(--fs-8)) / 1 var(--display);
+      /* Always the day over the year. */
+      width: 4.4em;
+      font: 900 var(--date) / 0.95 var(--display);
       text-wrap: wrap;
       letter-spacing: -0.03em;
       transform-origin: 0 100%;
@@ -170,7 +202,8 @@
     }
 
     :root:not([data-motion='reduce']) .track__item h3 {
-      font-size: var(--fs-title);
+      font-size: clamp(var(--fs-1), 6vw, var(--fs-2));
+      margin-top: var(--s-16);
     }
 
     :root:not([data-motion='reduce']) .track__item h3 + p {
@@ -185,16 +218,29 @@
   }
 }
 
-/* The upper lid lifts; the lower one stays. */
-@keyframes eye-opens {
-  0%,
-  100% {
-    clip-path: polygon(0 62%, 10% 69%, 24% 82%, 42% 91%, 60% 93%, 76% 88%, 90% 80%, 100% 76%, 86% 90%, 66% 100%, 44% 98%, 24% 88%, 10% 74%);
-  }
-
+@keyframes lid-lifts {
   35%,
   65% {
-    clip-path: polygon(0 62%, 10% 38%, 24% 14%, 42% 0, 60% 2%, 76% 18%, 90% 44%, 100% 76%, 86% 90%, 66% 100%, 44% 98%, 24% 88%, 10% 74%);
+    transform: translateY(-150px);
+  }
+}
+
+/* It looks at the visitor as it passes, and turns up under the lid. */
+@keyframes eye-follows {
+  from {
+    transform: translate(26px, -44px);
+  }
+
+  35% {
+    transform: translate(8px);
+  }
+
+  65% {
+    transform: translate(-8px);
+  }
+
+  to {
+    transform: translate(-26px, -44px);
   }
 }
 
