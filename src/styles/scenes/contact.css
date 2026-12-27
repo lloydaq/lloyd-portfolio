@@ -4,6 +4,10 @@
   pointer-events: none;
 }
 
+.crack__half--right {
+  display: none;
+}
+
 .crack img {
   width: 100%;
   height: auto;
@@ -101,6 +105,7 @@
 
 /* It stands on the ink of the footer. */
 .contact__figure {
+  position: relative;
   pointer-events: none;
 }
 
@@ -109,7 +114,17 @@
   height: auto;
 }
 
-/* On a phone it comes last, as wide as the page. */
+/* His eyes, lit, over the two points of light in the picture. */
+.contact__figure::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle closest-side at 49.7% 24.9%, rgb(255 222 206) 2%, rgb(255 72 32 / 0.95) 7%, rgb(255 72 32 / 0.3) 16%, transparent 44%),
+    radial-gradient(circle closest-side at 40.8% 31.2%, rgb(255 222 206) 1.6%, rgb(255 72 32 / 0.95) 5.6%, rgb(255 72 32 / 0.3) 13%, transparent 35%);
+}
+
+/* On a phone it comes last, and larger than the page. */
 @media (max-width: 63.99rem) {
   .contact__block {
     display: flex;
@@ -118,8 +133,9 @@
 
   .contact__figure {
     order: 1;
-    width: min(100vw, 40rem);
-    margin: calc(-1 * var(--s-32)) calc(-1 * var(--gutter)) 0 auto;
+    width: min(128vw, 44rem);
+    margin: calc(-1 * var(--s-64)) calc(-1 * var(--gutter)) 0 auto;
+    translate: min(0px, (100vw - min(128vw, 44rem)) * 0.6) 0;
   }
 }
 
@@ -168,40 +184,302 @@
   min-height: 2.75rem;
 }
 
+/*
+ * The last shot. The crack runs down to his finger while the page travels along it; at the touch the
+ * sheet tears along that line, and Contact stands behind it on red. The page of Contact is held still
+ * meanwhile, so the section is longer by the tear, and a link to it lands where the tear is over.
+ * Without scroll timelines, with less motion or on a low screen, one follows the other as above.
+ */
 @supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
-  @media (prefers-reduced-motion: no-preference) {
-    .crack img {
-      mask-image: linear-gradient(transparent, #000 6% 84%, transparent 99%), linear-gradient(#000 calc(var(--drawn) * 125% - 25%), transparent calc(var(--drawn) * 125%));
-      mask-composite: intersect;
-      animation: is-drawn linear both;
-      animation-timeline: view();
-      animation-range: entry 8% entry 88%;
+  @media (prefers-reduced-motion: no-preference) and (min-width: 22rem) and (min-height: 39rem) {
+    :root:not([data-motion='reduce']) .crack {
+      --draw: 45lvh;
+      --tear: 88lvh;
+      /* Contact begins under the sheet, where the tear does. */
+      --lap: calc(-100lvh - var(--tear));
+      --wide: max(56lvh, min(100vw, 135lvh));
+      position: relative;
+      z-index: 1;
+      width: auto;
+      height: calc(100lvh + var(--draw) + var(--tear));
+      margin: 0 0 var(--lap);
+      view-timeline: --crack block;
+      view-timeline-inset: 0;
     }
 
-    @media (min-width: 64rem) {
-      .crack img {
-        mask-image:
-          linear-gradient(transparent, #000 6% 84%, transparent 99%), linear-gradient(90deg, transparent, #000 16%),
-          linear-gradient(#000 calc(var(--drawn) * 125% - 25%), transparent calc(var(--drawn) * 125%));
-      }
+    :root:not([data-motion='reduce']) .crack__stage {
+      position: sticky;
+      top: 0;
+      height: 100lvh;
+      overflow: clip;
     }
 
-    .contact__figure img {
-      animation: figure-rises linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 90%;
+    :root:not([data-motion='reduce']) .crack__half {
+      position: absolute;
+      inset: 0;
+      display: block;
+      transform-origin: 37% 100%;
+      will-change: transform;
+      animation: sheet-tears linear both;
+      animation-timeline: --crack;
+      animation-range: contain var(--draw) contain calc(var(--draw) + var(--tear) * 0.86);
     }
 
-    .contact h2 {
-      animation: title-inks linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 11%;
+    /* Until the tear the other half is the whole sheet: no seam shows, and nothing is drawn twice. */
+    :root:not([data-motion='reduce']) .crack__half--left {
+      --side: -1;
+      animation-name: sheet-waits, sheet-tears;
+      animation-timing-function: step-end, linear;
+      animation-range: contain calc(var(--draw) - 1px) contain var(--draw), contain var(--draw) contain calc(var(--draw) + var(--tear) * 0.86);
     }
+
+    :root:not([data-motion='reduce']) .crack__half--right .crack__sheet {
+      clip-path: polygon(200% 0, var(--seam), 200% 100%);
+      animation: sheet-is-whole step-end both;
+      animation-timeline: --crack;
+      animation-range: contain calc(var(--draw) - 1px) contain var(--draw);
+    }
+
+    /* As wide as the page, or as high as it takes to see his face under his finger. */
+    :root:not([data-motion='reduce']) .crack__travel {
+      --seam: 51% 0, 51.5% 3%, 50% 4%, 50.5% 8%, 48.5% 9%, 48% 12%, 50.5% 13%, 51% 16%, 53% 17%, 49.5% 19%, 48% 22%, 46.5% 23%, 52% 27%, 50.5% 28%, 51% 31%, 52.5% 32%, 49.5% 35%, 50.5% 37%, 48.5% 40%, 51% 42%, 50% 46%, 52% 48%, 50.5% 50%, 52% 51%, 50.5% 53%, 52% 57%, 50.5% 58%, 49% 60%, 49% 62%, 46% 64%, 47% 65%, 45% 68%, 42.5% 70%, 43.5% 71%, 41% 73%, 41.5% 74%, 41% 76%, 39% 77%, 41% 80%, 38% 84%, 39.5% 87%, 37% 89%, 37% 92%, 38.5% 95%, 37% 97%, 36% 100%;
+      position: absolute;
+      top: 0;
+      left: min(0px, (100vw - var(--wide)) / 2);
+      width: var(--wide);
+      will-change: transform;
+      animation: page-follows cubic-bezier(0.4, 0, 0.6, 1) both;
+      animation-timeline: --crack;
+      animation-range: entry 60% contain var(--draw);
+    }
+
+    :root:not([data-motion='reduce']) .crack__sheet {
+      position: relative;
+      overflow: visible;
+      clip-path: polygon(0 0, var(--seam), 0 100%);
+    }
+
+    /* The paper, which goes on beside the picture on a wide screen. */
+    :root:not([data-motion='reduce']) .crack__sheet::before {
+      content: '';
+      position: absolute;
+      inset: 0 min(0px, var(--wide) - 100vw) 0 0;
+      background: var(--ground);
+    }
+
+    /* A tear lays the core of the paper bare, on one side only. */
+    :root:not([data-motion='reduce']) .crack__half--left .crack__travel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: #f3eee4;
+      clip-path: polygon(0 0, var(--seam), 0 100%);
+      transform: translate(0.9%, -0.7%);
+    }
+
+    :root:not([data-motion='reduce']) .crack img {
+      position: relative;
+      mask: linear-gradient(transparent, #000 6%) intersect, linear-gradient(90deg, #000 94%, transparent);
+      animation: none;
+    }
+
+    /* What is not drawn yet lies under paper, which draws back to a point, down to the fingertip. */
+    :root:not([data-motion='reduce']) .crack picture {
+      display: block;
+    }
+
+    :root:not([data-motion='reduce']) .crack__blank {
+      position: absolute;
+      inset: 0 0 40.6%;
+      clip-path: polygon(0 0, 100% 0, 100% 85.5%, 52.8% 85.5%, 52.8% 100%, 50.7% 100%, 50.7% 85.5%, 0 85.5%);
+    }
+
+    :root:not([data-motion='reduce']) .crack__blank::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: conic-gradient(from -72deg at 51% 16%, var(--ground), transparent 7deg 137deg, var(--ground) 144deg);
+      animation: crack-runs linear both;
+      animation-timeline: --crack;
+      animation-range: entry 8% contain calc(var(--draw) * 0.85);
+    }
+
+    /* The keyboard goes ahead of the scroll: what it reaches is never under the paper. */
+    :root:not([data-motion='reduce']) .crack:has(+ .contact :focus-visible) {
+      visibility: hidden;
+    }
+
+    :root:not([data-motion='reduce']) .contact {
+      --tear: 88lvh;
+      padding: 0;
+      scroll-margin-top: calc(-1 * (var(--tear) + var(--header) + 1.5rem));
+      view-timeline: --contact block;
+      view-timeline-inset: 0;
+    }
+
+    :root:not([data-motion='reduce']) #resume {
+      scroll-margin-top: calc(-1 * var(--tear));
+    }
+
+    :root:not([data-motion='reduce']) .contact::after {
+      content: '';
+      display: block;
+      height: var(--tear);
+    }
+
+    :root:not([data-motion='reduce']) .contact__page {
+      position: sticky;
+      top: 0;
+      overflow: clip;
+      padding-top: calc(var(--header) + var(--s-32));
+    }
+
+    /* Held still, it would eat the scroll that brings a focused link into view: then it lets go. */
+    :root:not([data-motion='reduce']) .contact:has(:focus-visible)::after {
+      display: none;
+    }
+
+    :root:not([data-motion='reduce']) .contact__page:has(:focus-visible) {
+      position: relative;
+      padding-top: calc(var(--tear) + var(--header) + var(--s-32));
+    }
+
+    /* Behind the paper it is red from edge to edge, and the word fills it. */
+    :root:not([data-motion='reduce']) .contact__block {
+      overflow: visible;
+    }
+
+    :root:not([data-motion='reduce']) .contact__block::before {
+      content: '';
+      position: absolute;
+      inset: auto 0 100%;
+      height: 200lvh;
+      background: inherit;
+    }
+
+    :root:not([data-motion='reduce']) .contact h2 {
+      position: relative;
+      z-index: 1;
+      color: #f3eee4;
+      font-size: min((100vw - 2 * var(--gutter)) / 3.3, 38svh);
+      line-height: 1;
+    }
+
+    :root:not([data-motion='reduce']) .contact__email {
+      margin: var(--s-24) 0 calc(var(--size) * -0.4);
+    }
+
+    :root:not([data-motion='reduce']) .contact__email a {
+      background: none;
+      color: #f3eee4;
+    }
+
+    /* The address comes up out of its own line, one half after the other. */
+    :root:not([data-motion='reduce']) .contact__email span {
+      display: inline-block;
+      animation: address-rises cubic-bezier(0.2, 0.6, 0.3, 1) both;
+      animation-timeline: --contact;
+      animation-range: contain calc(var(--tear) * 0.38) contain calc(var(--tear) * 0.78);
+    }
+
+    :root:not([data-motion='reduce']) .contact__email span + span {
+      animation-range: contain calc(var(--tear) * 0.48) contain calc(var(--tear) * 0.88);
+    }
+
+    /* He gets up in the last half screen, with his eyes out, and opens them when he stands. */
+    :root:not([data-motion='reduce']) .contact__figure {
+      animation: figure-rises cubic-bezier(0.3, 0.5, 0.5, 1) both;
+      animation-timeline: --contact;
+      animation-range: contain calc(100% - 50lvh) contain calc(100% - 6lvh);
+    }
+
+    :root:not([data-motion='reduce']) .contact__figure::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(1.7% 1.2% at 49.6% 24.8%, #0a0908 80%, transparent),
+        radial-gradient(1.8% 1.4% at 40.7% 31.2%, #0a0908 80%, transparent);
+    }
+
+    :root:not([data-motion='reduce']) .contact__figure::after {
+      animation: eyes-open linear both;
+      animation-timeline: --contact;
+      animation-range: contain calc(100% - 7lvh) contain calc(100% - 1lvh);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 39rem) {
+    :root:not([data-motion='reduce']) .crack {
+      --draw: 80lvh;
+    }
+  }
+}
+
+/* The top gives first; then the halves go. */
+@keyframes sheet-tears {
+  0% {
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+
+  40% {
+    transform: translateX(calc(var(--side, 1) * 5vw)) rotate(calc(var(--side, 1) * 5deg));
+  }
+
+  99.9% {
+    visibility: visible;
+  }
+
+  to {
+    transform: translateX(calc(var(--side, 1) * 84vw)) rotate(calc(var(--side, 1) * 14deg));
+    visibility: hidden;
+  }
+}
+
+@keyframes sheet-waits {
+  from {
+    visibility: hidden;
+  }
+}
+
+@keyframes sheet-is-whole {
+  from {
+    clip-path: none;
+  }
+}
+
+@keyframes page-follows {
+  to {
+    transform: translateY(min(0px, max(100lvh - 2 * var(--wide), 20lvh - 1.02 * var(--wide))));
+  }
+}
+
+@keyframes crack-runs {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes address-rises {
+  from {
+    clip-path: inset(0 -10% 100%);
+    transform: translateY(100%);
+  }
+
+  to {
+    clip-path: inset(-20% -10% -30%);
   }
 }
 
 @keyframes figure-rises {
   from {
-    transform: translateY(34%);
+    transform: translateY(85%);
+  }
+}
+
+@keyframes eyes-open {
+  from {
+    opacity: 0;
   }
 }
