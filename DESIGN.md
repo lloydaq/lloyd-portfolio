@@ -171,6 +171,13 @@ cover's background repeats the photo's left edge, colour for colour from top to 
 fades the photo into it. Nothing may lie on the face: the band with the name passes over the shirt
 only. The photo is the page's largest paint, so `index.html` preloads it.
 
+**Glass** is on two things only: the bar, which floats over everything, and the project labels, which
+lie over the edge of their prints. A thin light edge, a soft shadow, and a tint as thin as AA allows
+over pure black and pure white (`src/styles/glass.test.ts`). A pane never covers a title. It is solid
+where the browser cannot blur, and for visitors who ask for less transparency or more contrast. On
+phones and tablets nothing lies behind a label, so it is a solid card, and the bar blurs less. Over
+the hero the bar is dark in both themes.
+
 **Case study**: the print edge to edge with the title straddling its block; standfirst; a narrow
 margin of wall-label facts and contents beside numbered sections. A section opens on a thick
 ink bar with its number cut into a tab of the same ink, and the contents mark the section being

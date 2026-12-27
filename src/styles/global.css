@@ -52,6 +52,14 @@
   --accent: #d6402b;
   --accent-text: #b3321f;
 
+  /* Glass, solid until the block below finds that it can be frosted. Two depths: the project labels
+     lie on the prints, and the bar floats over everything. */
+  --glass-label: var(--raised);
+  --glass-bar: var(--ground);
+  --glass-edge: var(--hairline);
+  --glass-label-shadow: 0 8px 32px rgb(21 19 15 / 0.12);
+  --glass-bar-shadow: 0 4px 24px rgb(21 19 15 / 0.08);
+
   --header: 4rem;
 
   --settle: cubic-bezier(0.16, 1, 0.3, 1);
@@ -67,7 +75,71 @@
   --hairline: #2a2723;
   --accent: #ff6a4d;
   --accent-text: #ff6a4d;
+  --glass-label-shadow: 0 8px 32px rgb(0 0 0 / 0.5);
+  --glass-bar-shadow: 0 4px 24px rgb(0 0 0 / 0.4);
   color-scheme: dark;
+}
+
+/*
+ * What shows through glass can be anything from black to white, so text on it is set in stronger
+ * colours, and the tints are as thin as WCAG AA allows over both (glass.test.ts works it out).
+ */
+.glass {
+  --secondary: #3f3b35;
+  --faint: #3f3b35;
+  --accent-text: #8a2010;
+}
+
+:root[data-theme='dark'] .glass,
+.glass[data-over-cover] {
+  --secondary: #d3ccbf;
+  --faint: #d3ccbf;
+  --accent-text: #ffa48f;
+}
+
+/* Over the hero, which is dark in both themes, the bar is too. */
+.glass[data-over-cover] {
+  --ground: #0f0e0c;
+  --ink: #f3eee4;
+  --glass-bar: var(--ground);
+  --glass-edge: #2a2723;
+  --glass-bar-shadow: none;
+  color: var(--ink);
+  color-scheme: dark;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
+    :root {
+      --glass-label: rgb(251 248 242 / 0.78);
+      --glass-bar: rgb(243 238 228 / 0.8);
+      --glass-edge: rgb(255 255 255 / 0.6);
+    }
+
+    :root[data-theme='dark'] {
+      --glass-label: rgb(26 24 21 / 0.8);
+      --glass-bar: rgb(15 14 12 / 0.78);
+      --glass-edge: rgb(255 255 255 / 0.16);
+    }
+
+    .glass[data-over-cover] {
+      --glass-bar: rgb(15 14 12 / 0.78);
+      --glass-edge: rgb(255 255 255 / 0.12);
+    }
+
+    /* A lighter blur on phones, where it costs more. */
+    .site-header {
+      -webkit-backdrop-filter: blur(10px) saturate(1.4);
+      backdrop-filter: blur(10px) saturate(1.4);
+    }
+
+    @media (min-width: 64rem) {
+      .site-header {
+        -webkit-backdrop-filter: blur(20px) saturate(1.4);
+        backdrop-filter: blur(20px) saturate(1.4);
+      }
+    }
+  }
 }
 
 /* A slab of solid colour. It re-maps the tokens, so nothing inside needs rules of its own. */
@@ -387,7 +459,10 @@ code {
   gap: var(--s-16);
   height: var(--header);
   padding-right: var(--gutter);
-  background: var(--ground);
+  border-bottom: 1px solid var(--glass-edge);
+  background: var(--glass-bar);
+  box-shadow: var(--glass-bar-shadow);
+  transition: background-color 250ms, border-color 250ms;
 }
 
 .skip-link {
@@ -410,7 +485,7 @@ code {
   display: grid;
   place-items: center;
   width: calc(var(--header) + var(--gutter) * 0.5);
-  height: var(--header);
+  height: 100%;
   background: var(--ink);
   color: var(--ground);
   font: 900 var(--fs-2) / 1 var(--display);

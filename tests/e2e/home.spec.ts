@@ -377,3 +377,57 @@ test('keyboard focus shows on every plate, with motion on', async ({ page, isMob
   await page.keyboard.press('Tab');
   expect(await ring('.next-work__link')).toBe('"" 3px 3px 3');
 });
+
+test.describe('glass', () => {
+  test('a label lies over its print on wide screens, and never over a title', async ({ page }) => {
+    for (const width of [360, 768, 1024, 1280, 1440, 1920, 2560, 3840]) {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, '/');
+      const found = await page.evaluate(() => {
+        const box = (e: Element) => {
+          const range = document.createRange();
+          range.selectNodeContents(e);
+          return range.getBoundingClientRect();
+        };
+        const meet = (a: DOMRect, b: DOMRect) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+        const titles = Array.from(document.querySelectorAll('.works .straddle__word, .works h2'));
+        return Array.from(document.querySelectorAll('.work')).map((work) => {
+          const label = work.querySelector('.work__label')!.getBoundingClientRect();
+          return {
+            work: work.className,
+            covers: titles.filter((t) => meet(label, box(t))).map((t) => t.textContent),
+            onPrint: meet(label, work.querySelector('.plate__print')!.getBoundingClientRect()),
+            inside: label.left >= 0 && label.right <= document.documentElement.clientWidth,
+          };
+        });
+      });
+      expect(found).toHaveLength(6);
+      for (const work of found) {
+        expect(work.covers, `${work.work} at ${width}`).toEqual([]);
+        expect(work.inside, `${work.work} at ${width}`).toBe(true);
+        expect(work.onPrint, `${work.work} at ${width}`).toBe(width >= 1024);
+      }
+    }
+  });
+
+  test('the bar is dark over the hero in both themes, then follows the theme', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+    await open(page, '/');
+    const bar = page.locator('.site-header');
+    await expect(bar).toHaveCSS('color', 'rgb(243, 238, 228)');
+    await page.locator('#projects').evaluate((e) => window.scrollTo(0, (e as HTMLElement).offsetTop + 100));
+    await expect(bar).toHaveCSS('color', 'rgb(21, 19, 15)');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(bar).toHaveCSS('color', 'rgb(243, 238, 228)');
+  });
+
+  test('is solid for a visitor who asks for more contrast', async ({ page }) => {
+    await page.emulateMedia({ contrast: 'more' });
+    await open(page, '/');
+    for (const pane of ['.site-header', '.work--tnd .work__label']) {
+      const style = await page.locator(pane).evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e).backdropFilter]);
+      expect(style[0], pane).toMatch(/^rgb\(/);
+      expect(['none', undefined], pane).toContain(style[1]);
+    }
+  });
+});

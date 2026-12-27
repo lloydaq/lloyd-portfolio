@@ -170,7 +170,7 @@ function Work({ work }: { work: Project }) {
           </button>
         )}
       </div>
-      <div className="work__label" data-art={work.id}>
+      <div className="work__label glass" data-art={work.id}>
         <p className="meta">No. {about.no}</p>
         <p className="work__subtitle title">
           <Whole text={work.subtitle ?? work.tagline} match={/(Los Angeles|\S+-\S+)/} as="span" />

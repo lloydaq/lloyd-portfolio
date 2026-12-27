@@ -153,8 +153,9 @@ Delete the file to analyse again. FlowCast is captured from its static demo
 build (the `gh-pages` branch) and CampusSignal from a local run with its
 `seed-demo` data; `CHROME_PATH` points the script at an installed browser.
 
-`public/og.png` is the previous cover, without the photo. `node scripts/make-og.mjs <file.png>` renders one
-from the current cover (with `npm run preview` running).
+`public/og.jpg` is the link preview: his portrait and name, inside the middle square that WhatsApp crops to.
+`public/og.png` is the same picture at the address older links use. `node scripts/make-og.mjs` renders both
+(with `npm run preview` running).
 
 `public/portrait/` holds the hero's photo in four widths, AVIF and WebP, made by
 `node scripts/make-portrait.mjs <photo>`. The original is not in the repository.
