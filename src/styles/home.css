@@ -1,175 +1,190 @@
 /* ---------- Cover ---------- */
 
 /*
- * Both names fill one measure, `--m`: the page's, or as much of it as leaves the foot in view.
- * 2.254 and 3.042 are the widths of "Lloyd" and "Dsouza" in ems of the black.
+ * Dark in both themes, because the photo is. The background repeats the photo's own left edge,
+ * colour for colour from top to bottom, and the photo fades into it, so no frame shows.
  */
 .cover {
-  --foot: 11.5rem;
-  --m: min(100vw - 2 * var(--gutter), (100svh - var(--header) - var(--foot)) / 0.61);
-  --b: calc(var(--m) / 3.042);
+  --ground: #0f0c0c;
+  --ink: #f3eee4;
+  --secondary: #c4bcaf;
+  --accent: #ff6a4d;
+  --photo: min(100svh, 87.625rem); /* its height, at most its own 1402px */
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  min-height: calc(100svh - var(--header));
+  min-height: 100svh;
+  margin-top: calc(-1 * var(--header));
   isolation: isolate;
   overflow: clip;
+  background: linear-gradient(#141111, #1b1617 25%, #201919 50%, #241b1b 70%, #221a1a 75%, #161212 80%, #0f0c0c 85%, #0b090a);
+  color: var(--ink);
+  color-scheme: dark;
 }
 
-/* The canvas lies over the letters and the ink; the small print lies over the canvas. */
-.cover .art {
-  z-index: 2;
-  background: none;
-  pointer-events: none;
+/* Beside the text: as tall as the screen, on its right edge. */
+.cover__portrait {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: var(--photo);
+  aspect-ratio: 1122 / 1402;
+  mask: linear-gradient(90deg, transparent, #000 26%), linear-gradient(transparent, #000 12%);
+  mask-composite: intersect;
 }
 
-.cover__sheet {
+.cover__portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cover__words {
   position: relative;
   z-index: 1;
-  width: var(--m);
-  margin-left: var(--gutter);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  /* Clear of the face, which starts a quarter of the way into the photo. */
+  width: calc(100vw - var(--photo) * 0.6);
+  padding: calc(var(--header) + var(--s-16)) 0 calc(var(--band) * 0.9) var(--gutter);
 }
 
+/* 3.05 is the width of "Dsouza" in ems. */
 .cover__name {
-  white-space: nowrap;
-}
-
-.cover__line {
-  display: block;
-  width: fit-content;
-  font-size: calc(var(--m) / 2.254);
-  letter-spacing: -0.03em;
-  line-height: 1;
+  font-size: min((100vw - var(--gutter) - var(--photo) * 0.62) / 3.05, 17.5svh);
+  /* Room under a y when the name is on one line. */
+  padding-bottom: 0.14em;
+  line-height: 0.9;
   text-indent: -0.02em;
 }
 
-/* The second name stands in the ink: paper below the line. */
-.cover__line + .cover__line {
-  margin-block: -0.246em -0.472em;
-  background: linear-gradient(var(--ink) 0.528em, var(--ground) 0);
-  background-clip: text;
-  color: transparent;
-  font-size: var(--b);
-  /* The last letter's tail leans out of the line; the ink is clipped to the box, so the box follows. */
-  padding-right: 0.08em;
-  margin-right: -0.08em;
-}
-
-.cover__poster {
-  position: absolute;
-  inset: 0 auto auto 0;
-  width: var(--m);
-  aspect-ratio: 1;
-  pointer-events: none;
-}
-
-.cover__poster .art__poster {
-  overflow: visible;
-}
-
-.cover[data-hung] .art__poster {
-  opacity: 0;
-}
-
-/* The cover is composed twice, for wide screens and tall ones. */
-@media (min-aspect-ratio: 1/1) {
-  .cover__poster .art__tall {
-    display: none;
-  }
-}
-
-@media (max-aspect-ratio: 999/1000) {
-  .cover__poster .art__wide {
-    display: none;
-  }
-}
-
-.cover__foot {
-  --ink: #f3eee4;
-  --ground: #15130f;
-  --secondary: #b9b1a3;
-  --accent: #ff6a4d;
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) auto;
-  gap: var(--s-16) var(--column);
-  align-items: center;
-  padding: calc(var(--b) * 0.28 + var(--s-48)) var(--gutter) var(--s-24);
-  background: var(--ground);
-  color: var(--ink);
-}
-
-:root[data-theme='dark'] .cover__foot {
-  --ink: #0f0e0c;
-  --ground: #efe9dd;
-  --secondary: #4a463f;
-  --accent: #b3321f;
-}
-
-.cover__foot > * {
-  position: relative;
-  z-index: 3;
-}
-
 .cover__role {
-  max-width: 18em;
-  font-size: var(--fs-title);
+  max-width: 24em;
+  margin-top: var(--s-24);
+}
+
+.cover__proof {
+  margin-top: var(--s-16);
+  padding-left: var(--s-16);
+  border-left: 4px solid var(--accent);
+  font-size: var(--fs-lead);
+  font-weight: 600;
+}
+
+.cover .actions {
+  margin-top: var(--s-32);
 }
 
 .cover__open {
-  max-width: 34em;
+  max-width: 30em;
+  margin-top: var(--s-24);
   color: var(--secondary);
-  font-size: var(--fs-0);
-  line-height: var(--lh-body);
 }
 
-.cover__actions {
+/* The name passing by at the foot, over the shirt and never as high as the face. */
+.cover__band {
+  position: absolute;
+  bottom: 0;
+  left: 0;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-16);
+  width: max-content;
+  color: rgb(243 238 228 / 0.09);
+  font: 900 var(--band) / 1 var(--display);
+  letter-spacing: -0.03em;
+  white-space: pre;
+  user-select: none;
+  animation: band-passes 60s linear infinite;
 }
 
-.cover__email {
+.cover {
+  --band: min(20svh, 16vw);
+}
+
+.cover__band::before,
+.cover__band::after {
+  content: attr(data-name) / '';
+}
+
+@keyframes band-passes {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.cover__scroll {
+  position: absolute;
+  right: var(--gutter);
+  bottom: var(--s-16);
+  z-index: 1;
   display: inline-flex;
   align-items: center;
+  gap: var(--s-8);
   min-height: 2.75rem;
-  margin-left: var(--s-16);
+  font-weight: 600;
 }
 
-@media (max-width: 80rem) and (min-width: 48rem) {
-  .cover {
-    --foot: 13rem;
-  }
+.cover__scroll svg {
+  animation: scroll-hint 2s ease-in-out infinite;
+}
 
-  .cover__foot {
-    grid-template-columns: 1fr 1.2fr;
-    align-items: start;
-  }
-
-  .cover__actions {
-    grid-column: 1 / -1;
-  }
-
-  .cover__email {
-    margin-left: auto;
+@keyframes scroll-hint {
+  50% {
+    transform: translateY(4px);
   }
 }
 
-@media (max-width: 47.99rem) {
+/* Above the text: phones, tablets and anything taller than it is wide. */
+@media (max-width: 63.99rem), (max-aspect-ratio: 999/1000) {
   .cover {
-    --foot: 21rem;
+    --photo: min(39svh, 100vw);
+    --band: min(9svh, 18vw);
   }
 
-  .cover__foot {
-    grid-template-columns: 1fr;
-    padding-block: calc(var(--b) * 0.28 + var(--s-24)) var(--s-16);
+  .cover__portrait {
+    position: relative;
+    right: auto;
+    align-self: center;
+    margin-top: var(--s-16);
+    width: var(--photo);
+    height: var(--photo);
+    aspect-ratio: auto;
+    mask: linear-gradient(90deg, transparent, #000 30%, #000 68%, transparent), linear-gradient(transparent, #000 16%, #000 80%, transparent);
+    mask-composite: intersect;
   }
 
-  .cover__email {
-    margin-left: 0;
-    width: 100%;
+  .cover__portrait img {
+    object-position: top;
+  }
+
+  .cover__words {
+    justify-content: flex-start;
+    width: auto;
+    padding: 0 var(--gutter) var(--s-48);
+  }
+
+  .cover__role,
+  .cover__open {
+    margin-top: var(--s-16);
+  }
+
+  .cover .actions {
+    margin-top: var(--s-24);
+  }
+
+  /* 5.49 is the width of the whole name in ems. */
+  .cover__name {
+    font-size: min((100vw - 2 * var(--gutter)) / 5.55, 14svh);
+    white-space: nowrap;
+  }
+}
+
+/* Taller phones and tablets have room for more of the photo. */
+@media (max-width: 63.99rem) and (min-height: 50rem), (max-aspect-ratio: 999/1000) and (min-height: 50rem) {
+  .cover {
+    --photo: min(48svh, 100vw);
   }
 }
 
@@ -835,8 +850,7 @@
 }
 
 @media (forced-colors: active) {
-  .contact__email a,
-  .cover__line + .cover__line {
+  .contact__email a {
     background: none;
     color: CanvasText;
   }

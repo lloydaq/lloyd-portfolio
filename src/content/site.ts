@@ -121,6 +121,23 @@ export const availability = {
   asOf: '2026-12-22',
 } as const;
 
+/** The hero's one line of proof (owner, 2026-12-27). The Scamuraii study states the same result. */
+export const heroProof = 'Top 10 of 25 shortlisted teams, ForgeX 2026';
+
+/** The hero's photo: copies made by scripts/make-portrait.mjs, never wider than the original. */
+export const portrait = {
+  alt: 'Lloyd Dsouza, wearing glasses and a black T-shirt, in front of a dark wall with a red light behind.',
+  widths: [480, 720, 960, 1122],
+  width: 1122,
+  height: 1402,
+  /**
+   * Beside the text it is as tall as the screen. Above it the size is fixed, because a phone picks
+   * the preload before it knows its own width, and a size that depends on it is fetched twice.
+   * index.html preloads with the same.
+   */
+  sizes: '(min-width: 64rem) and (min-aspect-ratio: 1/1) min(80vh, 1122px), 560px',
+} as const;
+
 /** Home sections in page order. The ids predate this design, so old links still land. */
 export const homeSections: readonly { id: string; label: string; key: string }[] = [
   { id: 'projects', label: 'Works', key: 'p' },

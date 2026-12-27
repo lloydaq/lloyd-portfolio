@@ -3,7 +3,7 @@
 Personal portfolio of Lloyd Dsouza, AI/ML engineering student. It has eight
 static pages:
 
-- `/` — home, a small exhibition of prints: a cover cut live into the name, the six works with
+- `/` — home, a small exhibition of prints: a cover with his portrait, the six works with
   wall labels, the evidence, how he works, a chronology, an index of materials, and contact. Depth lives in
   the case studies. The design system is in `DESIGN.md`.
 - `/work/tnd/` — case study of **TND (Trustworthy News Detector)**.
@@ -153,7 +153,11 @@ Delete the file to analyse again. FlowCast is captured from its static demo
 build (the `gh-pages` branch) and CampusSignal from a local run with its
 `seed-demo` data; `CHROME_PATH` points the script at an installed browser.
 
-`public/og.png` is a screenshot of the real cover, by day: run `npm run preview`, then `node scripts/make-og.mjs`.
+`public/og.png` is the previous cover, without the photo. `node scripts/make-og.mjs <file.png>` renders one
+from the current cover (with `npm run preview` running).
+
+`public/portrait/` holds the hero's photo in four widths, AVIF and WebP, made by
+`node scripts/make-portrait.mjs <photo>`. The original is not in the repository.
 
 ## Project structure
 
@@ -168,7 +172,7 @@ src/
                                   (titles half in ink), PipelineDiagram, ThemedShot, NextWork, Footer,
                                   ResumeParts, Below (what the page's HTML leaves to the script),
                                   theme + themeSwitch + inkSplat, titleMorph, keyShortcuts, ...
-  art/                            the drawing engine, the cover and six prints
+  art/                            the drawing engine and six prints
   content/                        every fact on the site (+ content tests)
   fonts/                          fonts cut by `npm run fonts`
   styles/                         tokens (space and type), global (colour, base), art (palettes), home, case, pipeline,
@@ -206,7 +210,7 @@ Browsers without View Transitions get a colour cross-fade; with
   title of the work you open become its case study's cover and title, and back
   (`titleMorph.ts`). Off with reduced motion.
 - **Artwork** (`src/art/`): drawn on canvas while on screen, with a still poster before it and
-  instead of it. The pointer bends the cover's strokes and a press redraws them in a ripple.
+  instead of it.
 - **Plates** wipe to the real screenshot when a pointer comes to them or on keyboard focus; touch screens get a button.
 - **Command palette** (`/`, `?` or Ctrl/Cmd+K): sections, works, résumé, theme, motion, contact,
   and a plain-text summary of each work to copy. On phones it is the menu.

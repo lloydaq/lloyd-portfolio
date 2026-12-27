@@ -3,7 +3,7 @@ import { open } from './helpers';
 
 const WORKS = ['tnd', 'datasentry', 'flowcast', 'campussignal', 'scamuraii', 'inkshift'];
 
-test('the cover says who, what, whether he is available and how to reach him', async ({ page }) => {
+test('the cover says who, what, one proof, and whether he is available', async ({ page }) => {
   await open(page, '/');
   await expect(page).toHaveTitle(/Lloyd Dsouza/);
   const cover = page.locator('.cover');
@@ -12,11 +12,61 @@ test('the cover says who, what, whether he is available and how to reach him', a
   await expect(cover).toContainText('Open to ML and software engineering internships');
   await expect(cover).toContainText('Remote, or on-site in Bengaluru or Mangaluru');
   await expect(cover).toContainText(/Last confirmed \d+ \w+ 2026/);
-  for (const name of ['See the work', 'Résumé', 'lloyd25dsouza@gmail.com']) await expect(cover.getByRole('link', { name })).toBeInViewport({ ratio: 1 });
-  // The largest thing on the site is his name.
-  const sizes = await page.$$eval('body *', (els) => els.filter((e) => e.childElementCount === 0 && e.textContent).map((e) => parseFloat(getComputedStyle(e).fontSize)));
-  const name = await page.locator('.cover__line').first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
-  expect(Math.max(...sizes)).toBe(name);
+  await expect(cover.getByText('Top 10 of 25 shortlisted teams, ForgeX 2026', { exact: true })).toBeInViewport({ ratio: 1 });
+  for (const name of ['View Projects', 'Résumé']) await expect(cover.getByRole('link', { name })).toBeInViewport({ ratio: 1 });
+  // His name leads: nothing else the cover says is set as large.
+  const [name, ...rest] = await cover.locator('.cover__words > *').evaluateAll((els) => els.map((e) => parseFloat(getComputedStyle(e).fontSize)));
+  expect(name).toBeGreaterThan(1.8 * Math.max(...rest));
+});
+
+test('the portrait is never upscaled, nothing lies on the face, and it is dark in both themes', async ({ page }) => {
+  for (const [width, height] of [[360, 740], [390, 844], [768, 1024], [1024, 768], [1440, 900], [1920, 1080], [2560, 1600]] as const) {
+    await page.setViewportSize({ width, height });
+    await open(page, '/');
+    const found = await page.evaluate(() => {
+      const img = document.querySelector<HTMLImageElement>('.cover__portrait img')!;
+      const box = img.getBoundingClientRect();
+      // object-fit: cover, from the top.
+      const scale = Math.max(box.width / 1122, box.height / 1402);
+      const left = box.left + (box.width - 1122 * scale) / 2;
+      // Hair to chin and ear to ear, in the photo's own pixels.
+      const face = { left: left + 320 * scale, right: left + 780 * scale, top: box.top + 205 * scale, bottom: box.top + 845 * scale };
+      const over = Array.from(document.querySelectorAll('.site-header, .cover__band, .cover__scroll, .cover__words > *')).filter((e) => {
+        // The words themselves, not the empty end of their line.
+        const range = document.createRange();
+        range.selectNodeContents(e);
+        const r = e.matches('.cover__words > *') ? range.getBoundingClientRect() : e.getBoundingClientRect();
+        return r.left < face.right && r.right > face.left && r.top < face.bottom && r.bottom > face.top;
+      });
+      return { scale, over: over.map((e) => e.className), loaded: img.currentSrc };
+    });
+    expect(found.scale, `${width}x${height}`).toBeLessThanOrEqual(1.001);
+    expect(found.over, `${width}x${height}`).toEqual([]);
+    expect(found.loaded).toMatch(/\/portrait\/lloyd-\d+\.(avif|webp)$/);
+  }
+  const ground = () => page.locator('.cover').evaluate((e) => getComputedStyle(e).backgroundImage + getComputedStyle(e).color);
+  const first = await ground();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.keyboard.press('t');
+  expect(await ground()).toBe(first);
+});
+
+test('the portrait is preloaded with the same choices the page makes, and fetched once', async ({ browser, browserName }) => {
+  for (const [width, height, deviceScaleFactor] of [[360, 740, 2], [390, 664, 3], [412, 839, 2.625], [768, 1024, 2], [1440, 900, 1]] as const) {
+    const phone = browserName === 'chromium' && width < 1000 ? { isMobile: true, hasTouch: true } : {};
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor, ...phone });
+    const page = await context.newPage();
+    const fetched: string[] = [];
+    page.on('request', (r) => r.url().includes('/portrait/') && fetched.push(r.url()));
+    await open(page, '/');
+    await page.waitForLoadState('networkidle');
+    const preload = page.locator('link[rel="preload"][as="image"]');
+    const source = page.locator('.cover__portrait source');
+    expect(await preload.getAttribute('imagesrcset')).toBe(await source.getAttribute('srcset'));
+    expect(await preload.getAttribute('imagesizes')).toBe(await source.getAttribute('sizes'));
+    expect(new Set(fetched).size, `${width}px: ${fetched.join(' ')}`).toBe(1);
+    await context.close();
+  }
 });
 
 test('the cover fits its screen at every width', async ({ page }) => {
@@ -30,7 +80,7 @@ test('the cover fits its screen at every width', async ({ page }) => {
 
 test('its actions go where they say', async ({ page }) => {
   await open(page, '/');
-  await page.getByRole('link', { name: 'See the work' }).click();
+  await page.getByRole('link', { name: 'View Projects' }).click();
   await expect(page).toHaveURL(/#projects$/);
   await expect(page.getByRole('heading', { name: 'The works', level: 2 })).toBeInViewport();
   await open(page, '/');
@@ -115,7 +165,7 @@ test.describe('the works', () => {
     const page = await context.newPage();
     const shots: { url: string; bytes: number }[] = [];
     page.on('response', async (r) => {
-      if (/\.(avif|webp|png)$/.test(r.url())) shots.push({ url: r.url(), bytes: (await r.body()).length });
+      if (/\.(avif|webp|png)$/.test(r.url()) && !r.url().includes('/portrait/')) shots.push({ url: r.url(), bytes: (await r.body()).length });
     });
     await open(page, '/');
     const button = page.locator('#tnd').getByRole('button', { name: 'Show screenshot of TND' });
@@ -251,8 +301,9 @@ test.describe('without moving art', () => {
   test('reduced motion hangs one finished frame', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, '/');
-    const canvas = page.locator('.cover canvas');
-    await expect(page.locator('.cover .art')).toHaveAttribute('data-hung', 'true');
+    const canvas = page.locator('.work--tnd canvas');
+    await canvas.scrollIntoViewIfNeeded();
+    await expect(page.locator('.work--tnd .art')).toHaveAttribute('data-hung', 'true');
     const frame = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
     const first = await frame();
     expect(first.length).toBeGreaterThan(20_000);
@@ -270,10 +321,11 @@ test.describe('without moving art', () => {
       HTMLCanvasElement.prototype.getContext = () => null;
     });
     await open(page, '/');
+    await page.locator('.work--tnd .art').scrollIntoViewIfNeeded();
     await page.waitForTimeout(1200);
-    await expect(page.locator('.cover .art')).not.toHaveAttribute('data-hung');
+    await expect(page.locator('.work--tnd .art')).not.toHaveAttribute('data-hung');
     // The poster paints something: the drawing has a size, so its file was found.
-    const poster = page.locator('.cover .art__poster').filter({ visible: true }).locator('use');
+    const poster = page.locator('.work--tnd .art__poster').filter({ visible: true }).locator('use');
     expect(await poster.evaluate((u: SVGUseElement) => u.getBBox().width)).toBeGreaterThan(200);
     await page.getByRole('button', { name: /Switch to/ }).click();
     expect(errors).toEqual([]);
@@ -296,10 +348,11 @@ test.describe('without moving art', () => {
   test('art off the screen does not run', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await open(page, '/');
-    const cover = page.locator('.cover canvas');
-    await expect(cover).toHaveAttribute('data-running', 'true');
+    const print = page.locator('.work--tnd canvas');
+    await print.scrollIntoViewIfNeeded();
+    await expect(print).toHaveAttribute('data-running', 'true');
     await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
-    await expect(cover).toHaveAttribute('data-running', 'false');
+    await expect(print).toHaveAttribute('data-running', 'false');
   });
 });
 

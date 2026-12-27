@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
-import { Artwork, CoverPoster } from '../components/Artwork';
+import { Artwork } from '../components/Artwork';
 import { Below } from '../components/Below';
 import { Whole } from '../components/Code';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
-import { ArrowLeft, ArrowRight } from '../components/Icons';
+import { ArrowDown, ArrowLeft, ArrowRight } from '../components/Icons';
 import { Straddle } from '../components/Straddle';
 import { ThemedShot } from '../components/ThemedShot';
 import { switchTheme } from '../components/themeSwitch';
@@ -15,6 +15,8 @@ import { projects, usedIn, type Project } from '../content/showcase';
 import {
   availability,
   catalogue,
+  heroProof,
+  portrait,
   profile,
   RESUME_FULL_PAGE,
   RESUME_PAGE,
@@ -28,38 +30,46 @@ const PORTFOLIO_REPO = 'https://github.com/lloydaq/lloyd-portfolio';
 
 /* ---------- Cover ---------- */
 
+const portraitSet = (format: string) => portrait.widths.map((w) => `/portrait/lloyd-${w}.${format} ${w}w`).join(', ');
+
 function Cover() {
   return (
-    <section id="top" className="cover" data-art-surface aria-labelledby="name">
-      <Artwork id="cover" />
-      {/* The cuts follow the letters in [data-letters] and turn over at [data-line]: art/coverStage.ts. */}
-      <div className="cover__sheet">
-        <h1 id="name" className="cover__name" aria-label={profile.name}>
-          {profile.name.split(' ').map((word) => (
-            <span key={word} className="cover__line" data-letters aria-hidden="true">
-              {word}
-            </span>
-          ))}
+    <section id="top" className="cover" aria-labelledby="name">
+      <picture className="cover__portrait">
+        <source type="image/avif" srcSet={portraitSet('avif')} sizes={portrait.sizes} />
+        <img
+          src="/portrait/lloyd-960.webp"
+          srcSet={portraitSet('webp')}
+          sizes={portrait.sizes}
+          width={portrait.width}
+          height={portrait.height}
+          alt={portrait.alt}
+          fetchPriority="high"
+        />
+      </picture>
+      {/* His name again, passing by at the foot: decoration, drawn by the stylesheet, in two equal halves so it can loop. */}
+      <div className="cover__band" data-name={`${profile.name} `.repeat(3)} aria-hidden="true" />
+      <div className="cover__words">
+        <h1 id="name" className="cover__name">
+          {profile.name}
         </h1>
-        <CoverPoster />
-      </div>
-      <div className="cover__foot" data-line>
         <p className="cover__role title">{profile.role}, building intelligence that shows its work.</p>
-        <p className="cover__open">
-          {availability.detail}. {availability.where}. <span className="nowrap">Last confirmed {shortDate(availability.asOf)}.</span>
-        </p>
-        <div className="cover__actions">
+        <p className="cover__proof">{heroProof}</p>
+        <div className="actions">
           <a className="button button--primary" href="#projects">
-            See the work
+            View Projects
           </a>
           <a className="button" href={RESUME_PAGE}>
             Résumé
           </a>
-          <a className="cover__email" href={`mailto:${profile.email}`}>
-            {profile.email}
-          </a>
         </div>
+        <p className="cover__open">
+          {availability.detail}. {availability.where}. <span className="nowrap">Last confirmed {shortDate(availability.asOf)}.</span>
+        </p>
       </div>
+      <a className="cover__scroll" href="#projects">
+        Scroll <ArrowDown />
+      </a>
     </section>
   );
 }

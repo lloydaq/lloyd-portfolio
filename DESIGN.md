@@ -44,8 +44,7 @@ A relief printer inks a block and cuts away what should stay paper. That is the 
    on ink above the line, ink letters on paper below it. Night is not a second palette but the
    negative of the same print.
 
-Counterchange is the signature. It is on the cover (`Dsouza` stands half in the ink that holds
-the small print), under every plate on the wall, on every case study's cover, in
+Counterchange is the signature. It is under every plate on the wall, on every case study's cover, in
 the email address that closes the home page and in the name on the résumé. One device, only for
 names.
 
@@ -55,7 +54,7 @@ The first version of this gallery (22 December 2026) drew every work in thin pen
 light Fraunces beside it. It was correct and quiet: six delicate pictures that needed a second
 look. A recruiter on a phone does not give a second look. Prints are read at arm's length.
 
-### What was sketched
+### What was sketched (the covers were replaced by the portrait on 27 December 2026)
 
 Covers and walls were built with the real type, art and copy, and compared as screenshots.
 
@@ -111,7 +110,7 @@ into a block are always at least 8.9 to 1 against it.
 
 - **Display: Fraunces Black** (900, `opsz` 144, `WONK` 0). Wood type: the name, section heads,
   titles of works, large figures. Its `SOFT` axis is the hover: serifs swell like ink spreading
-  into paper. The name on the cover is the largest text on the site.
+  into paper. The name leads the cover.
 - **Titles: Fraunces SemiBold** (600, `opsz` 30) for subtitles, callouts and headings inside a
   section.
 - **Text: Inter Tight**, 16px at 1.6, 60 to 75 characters to a line. Labels and dates are the
@@ -159,13 +158,18 @@ inside tables.
 
 | Section | Composition |
 |---|---|
-| Cover | Name justified to the measure, field through it, small print in the ink at the foot |
+| Cover | Full-bleed and dark in both themes: portrait on the right, then name, role, one proof line and View Projects on the left. Phones: portrait above, text below |
 | The works | Interlocked pair, full-bleed FlowCast, interlocked pair mirrored, Inkshift wide |
 | The evidence | Ink slab. FlowCast's error leads at full size; the other five figures stand beside it as rows |
 | Practice | Three sentences at title size beside the head |
 | Chronology | A horizontal rule of ink notched once per milestone, scroll-snapped |
 | Materials | Six groups in three columns, each entry with the numbers of the works that use it |
 | Contact | Red slab. The email address straddles its edge, then résumé, availability, colophon |
+
+**The portrait** is the owner's own photo, never enlarged past its 1402px and never retouched. The
+cover's background repeats the photo's left edge, colour for colour from top to bottom, and a mask
+fades the photo into it. Nothing may lie on the face: the band with the name passes over the shirt
+only. The photo is the page's largest paint, so `index.html` preloads it.
 
 **Case study**: the print edge to edge with the title straddling its block; standfirst; a narrow
 margin of wall-label facts and contents beside numbered sections. A section opens on a thick
@@ -201,7 +205,6 @@ Canvas 2D, no dependencies, no WebGL: every piece holds its frame rate without i
 
 | Work | Print | Why |
 |---|---|---|
-| Cover | A curl-noise field of cuts through the name. On load it draws in to the L and the D, holds, and floods back. It bends round the pointer, turns as the page scrolls, and a press recuts it in a ripple. | Working things, made of marks |
 | TND | A fingerprint. Ridges lock on to one point of evidence; the cuts that found nothing lie loose around it. | A claim is matched, or said not to be |
 | DataSentry | A grid of discs, each cut differently, on two sheets. Three pairs are identical, and ringed. | Rows copied from training into the holdout |
 | FlowCast | An interchange from the air, traffic bunching and stretching. | Traffic, forecast |

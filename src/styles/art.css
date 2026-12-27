@@ -24,7 +24,3 @@
 [data-art='flowcast'] { --art-rule: #f0a58c; }
 [data-art='campussignal'] { --art-rule: #a98bd0; }
 [data-art='scamuraii'] { --art-rule: #8fb4d9; }
-
-/* The cover carries one ink from each print; Inkshift's print, all ink, lends the accent. */
-[data-art='cover'] { --art-ground: var(--ground); --art-extra-1: #c98a12; --art-extra-2: #3f7d62; --art-extra-3: #e0745a; --art-extra-4: #7d58b0; --art-extra-5: #3d74ad; --art-extra-6: #d6402b; }
-:root[data-theme='dark'] [data-art='cover'] { --art-extra-1: #ecb23f; --art-extra-2: #9cc4ab; --art-extra-3: #f0a58c; --art-extra-4: #b796dc; --art-extra-5: #8fb4d9; --art-extra-6: #ff6a4d; }

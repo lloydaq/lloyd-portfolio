@@ -65,10 +65,11 @@ test.describe('theme', () => {
   test('the artwork is repainted in the new theme, in the same step', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
     await open(page, '/');
-    await expect(page.locator('.cover .art')).toHaveAttribute('data-hung', 'true');
+    await page.locator('.work--inkshift .art').scrollIntoViewIfNeeded();
+    await expect(page.locator('.work--inkshift .art')).toHaveAttribute('data-hung', 'true');
     // Mean lightness of the strokes on the canvas: dark ink by day, light by night.
     const strokes = () =>
-      page.locator('.cover canvas').evaluate((c: HTMLCanvasElement) => {
+      page.locator('.work--inkshift canvas').evaluate((c: HTMLCanvasElement) => {
         const { data } = c.getContext('2d')!.getImageData(0, 0, c.width, c.height);
         let sum = 0;
         let n = 0;
@@ -289,9 +290,10 @@ test.describe('keys', () => {
 test('the motion switch stills every page, is remembered, and turns back on', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await open(page, '/');
-  await expect(page.locator('.cover canvas')).toHaveAttribute('data-running', 'true');
+  await page.locator('.work--tnd canvas').scrollIntoViewIfNeeded();
+  await expect(page.locator('.work--tnd canvas')).toHaveAttribute('data-running', 'true');
   await page.keyboard.press('m');
-  await expect(page.locator('.cover canvas')).toHaveAttribute('data-running', 'false');
+  await expect(page.locator('.work--tnd canvas')).toHaveAttribute('data-running', 'false');
   expect(await page.evaluate(() => localStorage.getItem('motion'))).toBe('reduce');
   await open(page, '/work/tnd/');
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduce');

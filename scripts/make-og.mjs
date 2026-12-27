@@ -1,25 +1,22 @@
-// Renders public/og.png (1200x630), the social preview image, from the site's own cover: the
-// name and the field of cuts, by day. Needs the built site served (npm run preview).
-// Re-run after changing the name, the cover line or the artwork.
-//   node scripts/make-og.mjs            (SITE defaults to http://127.0.0.1:4173)
+// Renders a social preview image (1200x630) from the site's own cover. public/og.png is still the
+// earlier cover, without the photo: the owner has not yet chosen to put the photo on shared links.
+// Needs the built site served (npm run preview).
+//   node scripts/make-og.mjs <file.png>            (SITE defaults to http://127.0.0.1:4173)
 import { chromium } from '@playwright/test';
 
+const out = process.argv[2];
+if (!out) throw new Error('Give the file to write');
 const site = process.env.SITE ?? 'http://127.0.0.1:4173';
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
-// Reduced motion hangs the artwork's one finished frame, so the picture is the same every time.
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce', colorScheme: 'light' });
 await page.goto(`${site}/`);
 await page.addStyleTag({
   content: `
-    :root { --header: 0rem; --gutter: 3rem; }
-    .site-header, .cover__open, .cover__actions { display: none !important; }
-    .cover { --foot: 6.5rem; }
-    .cover__foot { display: block; }
-    .cover__role { max-width: none; font-size: 1.75rem; }`,
+    .site-header, .cover__open, .cover .actions, .cover__scroll { display: none !important; }
+    .cover { --header: 0rem; }`,
 });
-await page.waitForSelector('.cover .art[data-hung]');
 await page.evaluate(() => document.fonts.ready);
 await page.waitForTimeout(600);
-await page.screenshot({ path: 'public/og.png' });
+await page.screenshot({ path: out });
 await browser.close();
-console.log('wrote public/og.png');
+console.log(`wrote ${out}`);
