@@ -225,19 +225,19 @@
       animation-range: contain var(--draw) contain calc(var(--draw) + var(--tear) * 0.86);
     }
 
-    /* Until the tear the other half is the whole sheet: no seam shows, and nothing is drawn twice. */
+    /* The other half is the whole sheet until the tear is a few pixels wide, so no seam shows and nothing is drawn twice. */
     :root:not([data-motion='reduce']) .crack__half--left {
       --side: -1;
       animation-name: sheet-waits, sheet-tears;
       animation-timing-function: step-end, linear;
-      animation-range: contain calc(var(--draw) - 1px) contain var(--draw), contain var(--draw) contain calc(var(--draw) + var(--tear) * 0.86);
+      animation-range: contain var(--draw) contain calc(var(--draw) + 2lvh), contain var(--draw) contain calc(var(--draw) + var(--tear) * 0.86);
     }
 
     :root:not([data-motion='reduce']) .crack__half--right .crack__sheet {
       clip-path: polygon(200% 0, var(--seam), 200% 100%);
       animation: sheet-is-whole step-end both;
       animation-timeline: --crack;
-      animation-range: contain calc(var(--draw) - 1px) contain var(--draw);
+      animation-range: contain var(--draw) contain calc(var(--draw) + 2lvh);
     }
 
     /* As wide as the page, or as high as it takes to see his face under his finger. */
@@ -288,10 +288,11 @@
       display: block;
     }
 
+    /* It ends at the outline of his finger, and goes round it to where the ink runs on. */
     :root:not([data-motion='reduce']) .crack__blank {
       position: absolute;
       inset: 0 0 40.6%;
-      clip-path: polygon(0 0, 100% 0, 100% 85.5%, 52.8% 85.5%, 52.8% 100%, 50.7% 100%, 50.7% 85.5%, 0 85.5%);
+      clip-path: polygon(0 0, 100% 0, 100% 85.5%, 53.3% 85.5%, 53.3% 97.9%, 52% 100%, 49.5% 100%, 49.5% 96.1%, 50.2% 93.3%, 50.2% 90.9%, 50.5% 89.8%, 50.7% 88.5%, 50.8% 87.4%, 50.6% 86.4%, 50.2% 85.9%, 49.5% 85.5%, 0 85.5%);
     }
 
     :root:not([data-motion='reduce']) .crack__blank::before {
