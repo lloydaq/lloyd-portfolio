@@ -76,7 +76,7 @@
       overflow: clip;
       color: var(--ink);
       transform-origin: 50% 20%;
-      animation: print-opens cubic-bezier(0.4, 0, 0.6, 1) both;
+      animation: view-opens cubic-bezier(0.4, 0, 0.6, 1) both;
       animation-timeline: --practice;
       animation-range: entry 70% contain 8%;
     }
@@ -153,7 +153,7 @@
   }
 }
 
-@keyframes print-opens {
+@keyframes view-opens {
   from {
     transform: scale(0.64);
   }

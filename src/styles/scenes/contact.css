@@ -151,7 +151,6 @@
     width: 50vw;
   }
 
-  .contact__block .actions,
   .contact__columns {
     max-width: 42vw;
   }
@@ -193,7 +192,7 @@
 @supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
   @media (prefers-reduced-motion: no-preference) and (min-width: 22rem) and (min-height: 39rem) {
     :root:not([data-motion='reduce']) .crack {
-      --draw: 45lvh;
+      --draw: 60lvh;
       --tear: 88lvh;
       /* Contact begins under the sheet, where the tear does. */
       --lap: calc(-100lvh - var(--tear));
@@ -250,7 +249,7 @@
       will-change: transform;
       animation: page-follows cubic-bezier(0.4, 0, 0.6, 1) both;
       animation-timeline: --crack;
-      animation-range: entry 60% contain var(--draw);
+      animation-range: contain 0% contain var(--draw);
     }
 
     :root:not([data-motion='reduce']) .crack__sheet {
@@ -364,6 +363,10 @@
       color: #f3eee4;
       font-size: min((100vw - 2 * var(--gutter)) / 3.3, 38svh);
       line-height: 1;
+      /* Its letters are the colour of the paper: in a narrow tear they would look like part of it. */
+      animation: word-lights linear both;
+      animation-timeline: --contact;
+      animation-range: contain calc(var(--tear) * 0.22) contain calc(var(--tear) * 0.36);
     }
 
     :root:not([data-motion='reduce']) .contact__email {
@@ -412,7 +415,7 @@
 
   @media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 39rem) {
     :root:not([data-motion='reduce']) .crack {
-      --draw: 80lvh;
+      --draw: 110lvh;
     }
   }
 }
@@ -459,6 +462,12 @@
 @keyframes crack-runs {
   to {
     transform: translateY(100%);
+  }
+}
+
+@keyframes word-lights {
+  from {
+    opacity: 0;
   }
 }
 

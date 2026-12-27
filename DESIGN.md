@@ -191,7 +191,7 @@ scroll in both directions, and each comes from the ink and paper world. One file
 
 | Section | Gesture |
 |---|---|
-| The works | Each print arrives as a solid block of its ink and opens in its own shape: an iris, columns, a road, rooms, a sound wave, a blot. On phones and tablets it stays under the bar while its label comes over it, and the next sheet lands on top |
+| The works | Each print arrives as a solid block of its ink and opens in its own shape: an iris, columns, a road, floors, a sound wave, a blot. On phones and tablets it stays under the bar while its label comes over it, and the next sheet lands on top |
 | The evidence | The five figures are printed one after another at full size on a held sheet; the next one cuts the last on a line |
 | Practice | The picture opens to the whole screen, and the three sentences are inked letter by letter |
 | Chronology | The page carries the row along; an eye like the samurai's opens at each milestone and shuts behind it |

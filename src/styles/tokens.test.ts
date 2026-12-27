@@ -17,6 +17,12 @@ it('reads every stylesheet', () => {
   for (const file of sheets) expect(declarations(file).length, file).toBeGreaterThan(10);
 });
 
+it('gives every animation a name of its own', () => {
+  // The build keeps one of two with the same name, and the other scene stops moving.
+  const names = Object.values(files).flatMap((css) => [...css.matchAll(/@keyframes ([\w-]+)/g)].map((m) => m[1]!));
+  expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([]);
+});
+
 describe.each(sheets)('%s keeps to the scales in tokens.css', (file) => {
   const all = declarations(file);
 

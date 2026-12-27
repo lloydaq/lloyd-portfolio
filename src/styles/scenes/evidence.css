@@ -281,6 +281,13 @@
       font-size: var(--fs-lead);
     }
 
+    /* Its caption is set once its figure stands over it, and never under the figure before. */
+    :root:not([data-motion='reduce']) .evidence__list li + li a:not(:focus-visible) .evidence__label {
+      animation: caption-is-set linear both;
+      animation-timeline: --press;
+      animation-range: contain calc(var(--at) - 17lvh) contain calc(var(--at) - 8lvh);
+    }
+
     :root:not([data-motion='reduce']) .evidence__list .evidence__label::before {
       content: none;
     }
@@ -386,6 +393,12 @@
 
   to {
     clip-path: inset(0);
+  }
+}
+
+@keyframes caption-is-set {
+  from {
+    opacity: 0;
   }
 }
 

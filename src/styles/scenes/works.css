@@ -332,8 +332,8 @@
 
 /*
  * Every print arrives as an uncut block of its own ink and is opened in the shape of what it shows:
- * a fingerprint from its core, a table by its columns, a road along its length, a building window by
- * window, a voice from its line, a blot from its drop. The shapes are drawn from one number, so they
+ * a fingerprint from its core, a table by its columns, a road along its length, a building floor by
+ * floor, a voice from its line, a blot from its drop. The shapes are drawn from one number, so they
  * all keep the same pace. The clip is on the art, never on the frame around it, which has to be
  * whole when it becomes a case study's cover.
  */
@@ -429,62 +429,33 @@
       );
     }
 
+    /* Floor by floor, from one side and then from the other. The way between them runs outside the print. */
     .work--campussignal .art {
-      --w0: clamp(0, var(--pull) * 2.6 - 0, 1);
-      --w1: clamp(0, var(--pull) * 2.6 - 0.4, 1);
-      --w2: clamp(0, var(--pull) * 2.6 - 0.8, 1);
-      --w3: clamp(0, var(--pull) * 2.6 - 1.2, 1);
-      --w4: clamp(0, var(--pull) * 2.6 - 1.6, 1);
+      --w0: clamp(0%, var(--pull) * 240%, 103%);
+      --w1: clamp(0%, var(--pull) * 240% - 45%, 103%);
+      --w2: clamp(0%, var(--pull) * 240% - 90%, 103%);
+      --w3: clamp(0%, var(--pull) * 240% - 135%, 103%);
       --opening: polygon(
-        0 0,
-        calc(30% - var(--w0) * 30.1%) calc(13% - var(--w0) * 13.1%),
-        calc(30% + var(--w0) * 30.1%) calc(13% - var(--w0) * 13.1%),
-        calc(30% + var(--w0) * 30.1%) calc(13% + var(--w0) * 13.1%),
-        calc(30% - var(--w0) * 30.1%) calc(13% + var(--w0) * 13.1%),
-        calc(30% - var(--w0) * 30.1%) calc(13% - var(--w0) * 13.1%),
-        0 0,
-        calc(80% - var(--w3) * 20.1%) calc(19% - var(--w3) * 19.1%),
-        calc(80% + var(--w3) * 20.1%) calc(19% - var(--w3) * 19.1%),
-        calc(80% + var(--w3) * 20.1%) calc(19% + var(--w3) * 19.1%),
-        calc(80% - var(--w3) * 20.1%) calc(19% + var(--w3) * 19.1%),
-        calc(80% - var(--w3) * 20.1%) calc(19% - var(--w3) * 19.1%),
-        0 0,
-        calc(17% - var(--w2) * 17.1%) calc(44% - var(--w2) * 18.1%),
-        calc(17% + var(--w2) * 17.1%) calc(44% - var(--w2) * 18.1%),
-        calc(17% + var(--w2) * 17.1%) calc(44% + var(--w2) * 18.1%),
-        calc(17% - var(--w2) * 17.1%) calc(44% + var(--w2) * 18.1%),
-        calc(17% - var(--w2) * 17.1%) calc(44% - var(--w2) * 18.1%),
-        0 0,
-        calc(47% - var(--w4) * 13.1%) calc(44% - var(--w4) * 18.1%),
-        calc(47% + var(--w4) * 13.1%) calc(44% - var(--w4) * 18.1%),
-        calc(47% + var(--w4) * 13.1%) calc(44% + var(--w4) * 18.1%),
-        calc(47% - var(--w4) * 13.1%) calc(44% + var(--w4) * 18.1%),
-        calc(47% - var(--w4) * 13.1%) calc(44% - var(--w4) * 18.1%),
-        0 0,
-        calc(80% - var(--w1) * 20.1%) calc(54% - var(--w1) * 16.1%),
-        calc(80% + var(--w1) * 20.1%) calc(54% - var(--w1) * 16.1%),
-        calc(80% + var(--w1) * 20.1%) calc(54% + var(--w1) * 16.1%),
-        calc(80% - var(--w1) * 20.1%) calc(54% + var(--w1) * 16.1%),
-        calc(80% - var(--w1) * 20.1%) calc(54% - var(--w1) * 16.1%),
-        0 0,
-        calc(17% - var(--w1) * 17.1%) calc(81% - var(--w1) * 19.1%),
-        calc(17% + var(--w1) * 17.1%) calc(81% - var(--w1) * 19.1%),
-        calc(17% + var(--w1) * 17.1%) calc(81% + var(--w1) * 19.1%),
-        calc(17% - var(--w1) * 17.1%) calc(81% + var(--w1) * 19.1%),
-        calc(17% - var(--w1) * 17.1%) calc(81% - var(--w1) * 19.1%),
-        0 0,
-        calc(47% - var(--w3) * 13.1%) calc(81% - var(--w3) * 19.1%),
-        calc(47% + var(--w3) * 13.1%) calc(81% - var(--w3) * 19.1%),
-        calc(47% + var(--w3) * 13.1%) calc(81% + var(--w3) * 19.1%),
-        calc(47% - var(--w3) * 13.1%) calc(81% + var(--w3) * 19.1%),
-        calc(47% - var(--w3) * 13.1%) calc(81% - var(--w3) * 19.1%),
-        0 0,
-        calc(80% - var(--w2) * 20.1%) calc(85% - var(--w2) * 15.1%),
-        calc(80% + var(--w2) * 20.1%) calc(85% - var(--w2) * 15.1%),
-        calc(80% + var(--w2) * 20.1%) calc(85% + var(--w2) * 15.1%),
-        calc(80% - var(--w2) * 20.1%) calc(85% + var(--w2) * 15.1%),
-        calc(80% - var(--w2) * 20.1%) calc(85% - var(--w2) * 15.1%),
-        0 0
+        -1% -1%,
+        calc(-1% + var(--w0)) -1%,
+        calc(-1% + var(--w0)) 26%,
+        -1% 26%,
+        -1% 50%,
+        calc(-1% + var(--w2)) 50%,
+        calc(-1% + var(--w2)) 76%,
+        -1% 76%,
+        -1% 102%,
+        101% 102%,
+        101% 101%,
+        calc(101% - var(--w3)) 101%,
+        calc(101% - var(--w3)) 75%,
+        101% 75%,
+        101% 51%,
+        calc(101% - var(--w1)) 51%,
+        calc(101% - var(--w1)) 25%,
+        101% 25%,
+        101% 102%,
+        -1% 102%
       );
     }
 

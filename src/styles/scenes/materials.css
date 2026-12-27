@@ -251,14 +251,22 @@
       }
     }
 
-    /* Two columns of it meet and do not overlap. */
+    /* In two columns the gaps between the groups are slits: there it is one sheet over all of them. */
     @media (min-width: 41rem) and (max-width: 63.99rem) {
-      :root:not([data-motion='reduce']) .materials__group:nth-child(odd)::before {
-        right: calc(-1 * var(--s-16));
+      :root:not([data-motion='reduce']) .materials__group {
+        position: static;
       }
 
-      :root:not([data-motion='reduce']) .materials__group:nth-child(even)::before {
-        left: calc(-1 * var(--s-16));
+      :root:not([data-motion='reduce']) .materials__groups {
+        position: relative;
+      }
+
+      :root:not([data-motion='reduce']) .materials__group::before {
+        content: none;
+      }
+
+      :root:not([data-motion='reduce']) .materials__group:first-child::before {
+        content: '';
       }
     }
 

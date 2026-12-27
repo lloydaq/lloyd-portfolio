@@ -201,6 +201,11 @@
       animation-name: date-nears;
     }
 
+    /* The last one stays with the visitor until the page goes on. */
+    :root:not([data-motion='reduce']) .track__item:last-child .track__lid { animation-name: lid-stays; }
+    :root:not([data-motion='reduce']) .track__item:last-child .track__iris { animation-name: eye-stays; }
+    :root:not([data-motion='reduce']) .track__item:last-child .track__when { animation-name: date-stays; }
+
     :root:not([data-motion='reduce']) .track__item h3 {
       font-size: clamp(var(--fs-1), 6vw, var(--fs-2));
       margin-top: var(--s-16);
@@ -222,6 +227,35 @@
   35%,
   65% {
     transform: translateY(-150px);
+  }
+}
+
+@keyframes lid-stays {
+  35%,
+  to {
+    transform: translateY(-150px);
+  }
+}
+
+@keyframes eye-stays {
+  from {
+    transform: translate(26px, -44px);
+  }
+
+  35%,
+  to {
+    transform: none;
+  }
+}
+
+@keyframes date-stays {
+  from {
+    transform: scale(0.6);
+  }
+
+  35%,
+  to {
+    transform: none;
   }
 }
 
