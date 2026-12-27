@@ -37,3 +37,9 @@ describe.each(sheets)('%s keeps to the scales in tokens.css', (file) => {
     expect(weights.filter((w) => !['400', '600', '900', 'inherit'].includes(w.trim()))).toEqual([]);
   });
 });
+
+it('names each print font by the weight in its file', () => {
+  const faces = [...files['./resume.css']!.matchAll(/inter-tight-latin-(\d+)-normal[^}]*font-weight: (\d+)/g)];
+  expect(faces.length).toBe(4);
+  for (const [, file, weight] of faces) expect(weight).toBe(file);
+});

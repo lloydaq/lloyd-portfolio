@@ -8,7 +8,7 @@ import {
   certifications,
   education,
   hackathons,
-  leadership,
+  volunteering,
   resume,
   resumeProjects,
   resumeSkills,
@@ -176,8 +176,8 @@ export function ResumePage({ variant = 'short' }: { variant?: Variant }) {
             <CertificationList items={certifications} />
           </Section>
 
-          <Section id="cv-leadership" title="Leadership">
-            <EntryList items={leadership} />
+          <Section id="cv-volunteering" title="Volunteering">
+            <EntryList items={volunteering} />
           </Section>
         </ResumeHead>
       </main>

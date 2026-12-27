@@ -10,7 +10,7 @@ import { Straddle } from '../components/Straddle';
 import { ThemedShot } from '../components/ThemedShot';
 import { switchTheme } from '../components/themeSwitch';
 import { useCopy } from '../components/useCopy';
-import { certifications, education, leadership } from '../content/resume';
+import { certifications, education, volunteering } from '../content/resume';
 import { inkshiftRepo } from '../content/inkshift';
 import { projects, usedIn, type Project } from '../content/showcase';
 import {
@@ -238,7 +238,7 @@ interface Milestone {
 function milestones(): Milestone[] {
   const [be, pu, sslc] = education;
   const vr = certifications[0]!;
-  const aivibex = leadership[0]!;
+  const aivibex = volunteering[0]!;
   const start = (id: WorkId, title: string, detail: string): Milestone => ({
     when: shortDate(catalogue[id].first),
     title,

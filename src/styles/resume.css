@@ -9,7 +9,7 @@
 @font-face {
   font-family: 'Inter Tight Print';
   src: url('@fontsource/inter-tight/files/inter-tight-latin-500-normal.woff2') format('woff2');
-  font-weight: 400;
+  font-weight: 500;
 }
 @font-face {
   font-family: 'Inter Tight Print';
@@ -19,7 +19,7 @@
 @font-face {
   font-family: 'Inter Tight Print';
   src: url('@fontsource/inter-tight/files/inter-tight-latin-700-normal.woff2') format('woff2');
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* ---------- On screen: the whole page is the sheet ---------- */
