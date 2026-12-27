@@ -41,45 +41,11 @@
   stroke: var(--accent);
 }
 
-/* The one authored load moment: a signal travels the request path once. */
-.pipeline__signal {
+/* The mask a line is drawn through: wide enough for its arrowhead, and dashes stay dashes. */
+.pipeline__run {
   fill: none;
-  stroke: var(--accent);
-  stroke-width: 4;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .pipeline--animate .pipeline__signal {
-    animation:
-      signal-draw 420ms var(--settle) forwards,
-      signal-fade 800ms ease-in-out forwards;
-    animation-delay: calc(var(--i) * 150ms + 350ms), calc(var(--i) * 150ms + 1700ms);
-  }
-}
-
-@keyframes signal-draw {
-  from {
-    opacity: 1;
-    stroke-dashoffset: 1;
-  }
-  to {
-    opacity: 1;
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes signal-fade {
-  from {
-    opacity: 1;
-    stroke-dashoffset: 0;
-  }
-  to {
-    opacity: 0;
-    stroke-dashoffset: 0;
-  }
+  stroke: #fff;
+  stroke-width: 20;
 }
 
 .pipeline__tag {
@@ -366,5 +332,58 @@
 
   .pipeline__list {
     display: block;
+  }
+}
+
+/*
+ * The diagram is drawn as it is read. Its lines run from box to box in the order of the request and
+ * are all there before it reaches the middle of the screen. In the list the ink stands at one height
+ * and the page draws the rail past it. The boxes and their words are there from the start.
+ */
+@supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion='reduce']) .pipeline__graph {
+      view-timeline: --graph;
+    }
+
+    :root:not([data-motion='reduce']) .pipeline__run {
+      stroke-dasharray: 1;
+      animation: line-runs linear both;
+      animation-timeline: --graph;
+      animation-range: cover calc(14% + var(--i) * 4%) cover calc(18% + var(--i) * 4%);
+    }
+
+    :root:not([data-motion='reduce']) .pipeline__list > li {
+      view-timeline: --step;
+      view-timeline-inset: auto 32%;
+    }
+
+    :root:not([data-motion='reduce']) .pipeline__list > li::before {
+      animation: rail-runs linear both;
+      animation-timeline: --step;
+      animation-range: entry-crossing 0% entry-crossing 100%;
+    }
+
+    :root:not([data-motion='reduce']) .pipeline__list .stage::after {
+      animation: ink-crosses linear both;
+      animation-timeline: --step;
+      animation-range: entry-crossing 30% entry-crossing 80%;
+    }
+  }
+}
+
+@keyframes line-runs {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes rail-runs {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+
+  to {
+    clip-path: inset(0);
   }
 }

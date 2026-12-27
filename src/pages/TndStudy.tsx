@@ -167,7 +167,6 @@ export function TndStudy() {
           </p>
         </div>
         <PipelineDiagram
-          animate={false}
           initial="retrieve"
           caption={
             <span>
