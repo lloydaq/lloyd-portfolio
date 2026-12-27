@@ -1,0 +1,171 @@
+/* ---------- The evidence ---------- */
+
+.evidence {
+  position: relative;
+  overflow: clip;
+  padding: 0 var(--gutter) var(--pad);
+}
+
+/* The section opens on a figure that comes out of the dark, with the title at its foot. */
+.evidence__opening {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 92svh;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: calc(var(--header) + var(--s-32)) var(--gutter) var(--s-48);
+}
+
+.evidence__opening .section-head {
+  position: relative;
+  z-index: 1;
+}
+
+.evidence__figurehead {
+  position: absolute;
+  inset: 0 0 -12svh;
+  overflow: clip;
+  mask: linear-gradient(#000 38%, transparent 78%);
+  pointer-events: none;
+}
+
+.evidence__figurehead img {
+  width: 100%;
+  height: 112%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+@media (min-width: 64rem) {
+  .evidence__opening {
+    min-height: 100svh;
+  }
+
+  .evidence__opening .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 46vw;
+  }
+
+  .evidence__opening h2 {
+    font-size: var(--fs-display);
+  }
+
+  .evidence__figurehead {
+    left: 44%;
+    mask: linear-gradient(90deg, transparent, #000 34%), linear-gradient(#000 60%, transparent 98%);
+    mask-composite: intersect;
+  }
+}
+
+/* One figure leads; the other five stand beside it as rows. */
+.evidence__list {
+  display: grid;
+  margin-top: var(--s-32);
+}
+
+.evidence__list a {
+  display: grid;
+  gap: 0 var(--s-24);
+  text-decoration: none;
+}
+
+.evidence__figure {
+  font: 900 var(--fs-3) / var(--lh-head) var(--display);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: font-variation-settings 450ms var(--settle);
+}
+
+.evidence__label {
+  color: var(--secondary);
+  text-wrap: pretty;
+}
+
+.evidence__label b {
+  color: var(--ink);
+}
+
+/* Set to fill its column: 4.2 is the width of the figure in ems. */
+.evidence__list li:first-child {
+  container-type: inline-size;
+  margin-bottom: var(--s-32);
+}
+
+.evidence__list li:first-child .evidence__figure {
+  font-size: calc(100cqi / 4.2);
+  text-indent: -0.03em;
+}
+
+.evidence__list li:first-child .evidence__label {
+  max-width: 24em;
+  font-size: var(--fs-lead);
+}
+
+.evidence__list li:first-child .evidence__label::before {
+  content: '';
+  display: block;
+  width: 3.5rem;
+  height: 6px;
+  margin-block: var(--s-16);
+  background: var(--art-rule);
+}
+
+.evidence__list li + li {
+  border-top: 1px solid var(--hairline);
+}
+
+.evidence__list li + li a {
+  grid-template-columns: minmax(8.5rem, 2fr) minmax(0, 3fr);
+  align-items: center;
+  padding-block: var(--s-16);
+}
+
+@media (min-width: 64rem) {
+  .evidence__list {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: var(--column);
+  }
+
+  .evidence__list li:first-child {
+    grid-row: 1 / span 5;
+    align-self: center;
+    margin: 0;
+  }
+
+  .evidence__list li:nth-child(2) {
+    border-top: 0;
+  }
+}
+
+@media (hover: hover) {
+  .evidence__list a:hover .evidence__figure {
+    font-variation-settings: 'SOFT' 100;
+  }
+
+  .evidence__list a:hover .evidence__label {
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+}
+
+@supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
+  @media (prefers-reduced-motion: no-preference) {
+    .evidence__figurehead img {
+      animation: figure-emerges linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+
+@keyframes figure-emerges {
+  from {
+    transform: translateY(-10%) scale(1.16);
+  }
+
+  to {
+    transform: translateY(6%) scale(1);
+  }
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-const files = import.meta.glob<string>(['./*.css', '!./tokens.css'], { query: '?raw', import: 'default', eager: true });
+const files = import.meta.glob<string>(['./*.css', './scenes/*.css', '!./tokens.css'], { query: '?raw', import: 'default', eager: true });
 const sheets = Object.keys(files);
 
 /** Every declaration in a stylesheet, without comments, @font-face and the printed résumé (set in points). */

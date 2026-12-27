@@ -1,0 +1,116 @@
+/* ---------- Chronology ---------- */
+
+.chronology {
+  padding-bottom: var(--room);
+}
+
+.chronology .section-head {
+  align-items: center;
+  padding-inline: var(--gutter);
+}
+
+.chronology__steps {
+  display: flex;
+  gap: var(--s-8);
+}
+
+.chronology__steps .tool {
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.chronology__steps .tool[aria-disabled='true'] {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--hairline);
+  color: var(--faint);
+}
+
+.track {
+  display: flex;
+  margin-top: var(--s-32);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  scroll-padding-inline: var(--gutter);
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.track:focus-visible {
+  outline-offset: -3px;
+}
+
+/* A bar of ink along the top, with one cut for each milestone. */
+.track__item {
+  position: relative;
+  flex: none;
+  width: min(19rem, 78vw);
+  padding: var(--s-32) var(--s-32) var(--s-24) 0;
+  scroll-snap-align: start;
+}
+
+.track__item::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1.25rem;
+  background: var(--ink);
+}
+
+.track__item::after {
+  content: '';
+  position: absolute;
+  top: 0.3rem;
+  left: 0;
+  width: 3.5rem;
+  height: 0.65rem;
+  background: var(--ground);
+  clip-path: polygon(0 50%, 12% 22%, 32% 4%, 54% 0, 74% 14%, 90% 34%, 100% 50%, 90% 66%, 74% 86%, 54% 100%, 32% 96%, 12% 78%);
+}
+
+.track__item:first-child,
+.track__item:last-child {
+  box-sizing: content-box;
+}
+
+.track__item:first-child {
+  padding-left: var(--gutter);
+}
+
+.track__item:first-child::after {
+  left: var(--gutter);
+}
+
+.track__item:last-child {
+  padding-right: var(--gutter);
+}
+
+.track__when {
+  font-size: var(--fs-2);
+}
+
+.track__item h3 {
+  margin-top: var(--s-8);
+  font: 600 var(--fs-0) / var(--lh-title) var(--text);
+  letter-spacing: 0;
+}
+
+.track__item h3 + p {
+  margin-top: var(--s-4);
+  color: var(--secondary);
+  font-size: var(--fs-0);
+  line-height: var(--lh-body);
+}
+
+@supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
+  @media (prefers-reduced-motion: no-preference) {
+    .chronology h2 {
+      animation: title-inks linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 11%;
+    }
+  }
+}

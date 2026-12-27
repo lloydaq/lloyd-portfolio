@@ -1,0 +1,112 @@
+/* ---------- Materials ---------- */
+
+.materials {
+  padding: 0 var(--gutter) var(--s-48);
+}
+
+.materials__dragon {
+  width: min(74vw, 22rem);
+  margin: var(--s-48) auto 0;
+  pointer-events: none;
+}
+
+.materials__dragon img {
+  width: 100%;
+  height: auto;
+}
+
+/* Paint as dark as the wall behind it needs more light. */
+:root[data-theme='dark'] .materials__dragon img {
+  filter: brightness(1.35);
+}
+
+@media (min-width: 64rem) {
+  .materials {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    /* A dragon longer than the list makes room under it, not under the title. */
+    grid-template-rows: auto 1fr;
+    column-gap: var(--column);
+  }
+
+  .materials > * {
+    grid-column: 2;
+  }
+
+  .materials__dragon {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: min(100%, 28vw);
+    margin-block: 0;
+  }
+}
+
+.materials__groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: var(--s-48) var(--column);
+  margin-top: var(--s-48);
+}
+
+.materials__group h3 {
+  padding-bottom: var(--s-8);
+  border-bottom: 6px solid var(--ink);
+}
+
+.materials__group li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--s-16);
+  border-bottom: 1px solid var(--hairline);
+  font-size: var(--fs-0);
+  line-height: var(--lh-title);
+}
+
+.materials__refs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+}
+
+.materials__refs a {
+  display: grid;
+  place-items: center;
+  min-width: 1.75rem;
+  min-height: 2.125rem;
+  padding-inline: var(--s-4);
+  color: var(--secondary);
+  font: 400 var(--fs-xs) / 1 var(--text);
+}
+
+@media (hover: hover) {
+  .materials__refs a:hover {
+    background: var(--ink);
+    color: var(--ground);
+    text-decoration: none;
+  }
+}
+
+@media (max-width: 63.99rem), (pointer: coarse) {
+  .materials__refs a {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
+@supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
+  @media (prefers-reduced-motion: no-preference) {
+    .materials__dragon img {
+      mask: linear-gradient(#000 calc(var(--drawn) * 125% - 25%), transparent calc(var(--drawn) * 125%));
+      animation: is-drawn linear both;
+      animation-timeline: view();
+      animation-range: entry 25% exit 0%;
+    }
+
+    .materials h2 {
+      animation: title-inks linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 11%;
+    }
+  }
+}

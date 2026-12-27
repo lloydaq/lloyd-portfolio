@@ -1,0 +1,97 @@
+import { useRef, useState, type KeyboardEvent } from 'react';
+import { ArrowLeft, ArrowRight } from '../../components/Icons';
+import { certifications, education, volunteering } from '../../content/resume';
+import { catalogue, shortDate, type WorkId } from '../../content/site';
+
+interface Milestone {
+  when: string;
+  title: string;
+  detail: string;
+  work?: WorkId;
+}
+
+function milestones(): Milestone[] {
+  const [be, pu, sslc] = education;
+  const vr = certifications[0]!;
+  const aivibex = volunteering[0]!;
+  const start = (id: WorkId, title: string, detail: string): Milestone => ({
+    when: shortDate(catalogue[id].first),
+    title,
+    detail,
+    work: id,
+  });
+  return [
+    { when: 'School', title: sslc!.title, detail: `${sslc!.school}, ${sslc!.detail}` },
+    { when: 'Pre-university', title: pu!.title, detail: `${pu!.school}, ${pu!.detail}` },
+    { when: 'Now, until 2028', title: 'BE in AI and ML', detail: `${be!.school}. ${be!.detail.split(' · ')[0]}` },
+    { when: 'At MITE', title: `Helped run ${aivibex.title}`, detail: aivibex.role! },
+    { when: vr.when.split(',')[0]!, title: vr.name, detail: `${vr.issuer}. ${vr.detail}` },
+    start('tnd', 'TND begins', 'First commit. v1.0.0 followed on 19 October.'),
+    start('datasentry', 'DataSentry begins', 'First commit.'),
+    start('campussignal', 'CampusSignal begins', 'First commit.'),
+    start('flowcast', 'FlowCast begins', 'First commit. v1.0.0 has a public demo.'),
+    start('inkshift', 'Inkshift begins', 'First commit. v0.1.0 is on npm.'),
+    start('scamuraii', 'Scamuraii begins', 'First commit, with Om Patkar.'),
+    {
+      when: '5–6 Dec 2026',
+      title: 'ForgeX 2026: top 10',
+      detail: 'Scamuraii, of 25 shortlisted teams of two. Run by Pace Wisdom.',
+      work: 'scamuraii',
+    },
+  ];
+}
+
+export function Chronology() {
+  const track = useRef<HTMLOListElement>(null);
+  // The latest first, so the row opens on the work and not on school.
+  const items = milestones().reverse();
+  const [ends, setEnds] = useState({ start: true, end: false });
+  const onScroll = () => {
+    const el = track.current!;
+    const start = el.scrollLeft < 4;
+    const end = el.scrollLeft + el.clientWidth > el.scrollWidth - 4;
+    if (start !== ends.start || end !== ends.end) setEnds({ start, end });
+  };
+  /** One milestone along, whatever its width. */
+  const step = (dir: 1 | -1) => {
+    const el = track.current;
+    const item = el?.firstElementChild;
+    if (el && item) el.scrollBy({ left: dir * item.getBoundingClientRect().width });
+  };
+  const onKey = (event: KeyboardEvent) => {
+    const el = track.current;
+    if (event.target !== el || !el) return;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      step(event.key === 'ArrowRight' ? 1 : -1);
+    } else if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      el.scrollTo({ left: event.key === 'Home' ? 0 : el.scrollWidth });
+    }
+  };
+  return (
+    <section id="about" className="chronology" aria-labelledby="chronology-h">
+      <div className="section-head">
+        <h2 id="chronology-h">Chronology</h2>
+        <div className="chronology__steps">
+          <button type="button" className="tool" aria-label="Later" aria-disabled={ends.start} onClick={() => step(-1)}>
+            <ArrowLeft />
+          </button>
+          <button type="button" className="tool" aria-label="Earlier" aria-disabled={ends.end} onClick={() => step(1)}>
+            <ArrowRight />
+          </button>
+        </div>
+      </div>
+      {/* Focusable, so the keyboard can scroll it: arrows, Home and End. */}
+      <ol ref={track} className="track" tabIndex={0} aria-label="Milestones, latest first" onScroll={onScroll} onKeyDown={onKey}>
+        {items.map((m) => (
+          <li key={m.title} className="track__item" data-art={m.work}>
+            <p className="track__when title">{m.when}</p>
+            <h3>{m.title}</h3>
+            <p>{m.detail}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

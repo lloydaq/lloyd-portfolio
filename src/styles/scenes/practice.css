@@ -1,0 +1,80 @@
+/* ---------- Practice ---------- */
+
+.practice {
+  display: grid;
+  gap: var(--s-32);
+  padding: 0 var(--gutter) var(--room);
+}
+
+.practice__view {
+  position: relative;
+  height: 84svh;
+  margin-inline: calc(-1 * var(--gutter));
+  overflow: clip;
+}
+
+/* Taller than its frame, so that it can move behind it. */
+.practice__view img {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 118%;
+  object-fit: cover;
+  object-position: 50% 78%;
+}
+
+.practice ol {
+  display: grid;
+  gap: var(--s-48);
+  max-width: 22em;
+  font-size: var(--fs-statement);
+}
+
+@media (min-width: 64rem) {
+  .practice {
+    grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--s-64) var(--column);
+    padding-block: 0 var(--room);
+  }
+
+  .practice__view {
+    grid-row: 1 / span 2;
+    height: 118svh;
+    margin-right: 0;
+  }
+
+  .practice h2 {
+    padding-top: var(--room);
+  }
+
+  .practice ol {
+    align-content: center;
+    gap: var(--s-64);
+  }
+}
+
+@supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
+  @media (prefers-reduced-motion: no-preference) {
+    .practice__view img {
+      animation: view-passes linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+
+    .practice li {
+      animation: title-inks linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 11%;
+    }
+  }
+}
+
+@keyframes view-passes {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(14%);
+  }
+}

@@ -1,0 +1,207 @@
+/* ---------- The crack ---------- */
+
+.crack {
+  pointer-events: none;
+}
+
+.crack img {
+  width: 100%;
+  height: auto;
+  mask: linear-gradient(transparent, #000 6% 84%, transparent 99%);
+}
+
+/* On a wide screen he stands beside the title of Contact, which begins next to his hand. */
+@media (min-width: 64rem) {
+  .crack {
+    width: min(50vw, 80svh);
+    margin: 0 0 -56svh auto;
+  }
+
+  .crack img {
+    mask-image: linear-gradient(transparent, #000 6% 84%, transparent 99%), linear-gradient(90deg, transparent, #000 16%);
+    mask-composite: intersect;
+  }
+
+  .contact {
+    position: relative;
+    padding-top: 28svh;
+  }
+}
+
+/* ---------- Contact ---------- */
+
+.contact h2 {
+  padding-inline: var(--gutter);
+}
+
+/* The address stands in the red, as the name on the cover stands in the ink. */
+.contact {
+  --size: calc((100vw - 2 * var(--gutter)) / 10.95);
+  --line: 0.68em;
+}
+
+.contact__email {
+  position: relative;
+  z-index: 1;
+  margin: var(--s-48) 0 calc(var(--size) * -0.56);
+  padding-inline: var(--gutter);
+}
+
+.contact__email a {
+  --paper: #f3eee4;
+  display: block;
+  width: fit-content;
+  padding: 0.12em 0.03em 0.12em 0;
+  background: linear-gradient(var(--ink) var(--line), var(--paper) 0);
+  background-clip: text;
+  color: transparent;
+  font: 900 var(--size) / 1 var(--display);
+  letter-spacing: -0.03em;
+  text-decoration: none;
+  transition: font-variation-settings 450ms var(--settle);
+}
+
+/* On a phone the address takes two lines, and the second one stands in the red. */
+@media (max-width: 47.99rem) {
+  .contact {
+    --size: calc((100vw - 2 * var(--gutter)) / 6.45);
+    --line: 1.68em;
+  }
+
+  .contact__email a span {
+    display: block;
+  }
+}
+
+/* On a phone the two other ways to reach him share the row under the first. */
+@media (max-width: 47.99rem) {
+  .contact .button--primary {
+    flex: 1 0 100%;
+  }
+}
+
+@media (hover: hover) {
+  .contact__email a:hover {
+    font-variation-settings: 'SOFT' 100;
+  }
+}
+
+@media (forced-colors: active) {
+  .contact__email a {
+    background: none;
+    color: CanvasText;
+  }
+}
+
+.contact__block {
+  position: relative;
+  overflow: clip;
+  padding: calc(var(--size) * 0.45 + var(--s-32)) var(--gutter) 0;
+}
+
+/* It stands on the ink of the footer. */
+.contact__figure {
+  pointer-events: none;
+}
+
+.contact__figure img {
+  width: 100%;
+  height: auto;
+}
+
+/* On a phone it comes last, as wide as the page. */
+@media (max-width: 63.99rem) {
+  .contact__block {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .contact__figure {
+    order: 1;
+    width: min(100vw, 40rem);
+    margin: calc(-1 * var(--s-32)) calc(-1 * var(--gutter)) 0 auto;
+  }
+}
+
+@media (min-width: 64rem) {
+  .contact__block {
+    min-height: 52vw;
+  }
+
+  .contact__figure {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 50vw;
+  }
+
+  .contact__block .actions,
+  .contact__columns {
+    max-width: 42vw;
+  }
+
+  .contact__columns {
+    padding-bottom: var(--s-64);
+  }
+}
+
+.contact__status {
+  font-size: var(--fs-0);
+}
+
+.contact__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--s-32) var(--column);
+  margin-top: var(--s-48);
+}
+
+.contact__columns p {
+  max-width: 30em;
+  margin-top: var(--s-8);
+  font-size: var(--fs-0);
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+@supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
+  @media (prefers-reduced-motion: no-preference) {
+    .crack img {
+      mask-image: linear-gradient(transparent, #000 6% 84%, transparent 99%), linear-gradient(#000 calc(var(--drawn) * 125% - 25%), transparent calc(var(--drawn) * 125%));
+      mask-composite: intersect;
+      animation: is-drawn linear both;
+      animation-timeline: view();
+      animation-range: entry 8% entry 88%;
+    }
+
+    @media (min-width: 64rem) {
+      .crack img {
+        mask-image:
+          linear-gradient(transparent, #000 6% 84%, transparent 99%), linear-gradient(90deg, transparent, #000 16%),
+          linear-gradient(#000 calc(var(--drawn) * 125% - 25%), transparent calc(var(--drawn) * 125%));
+      }
+    }
+
+    .contact__figure img {
+      animation: figure-rises linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+
+    .contact h2 {
+      animation: title-inks linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 11%;
+    }
+  }
+}
+
+@keyframes figure-rises {
+  from {
+    transform: translateY(34%);
+  }
+}
