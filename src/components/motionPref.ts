@@ -22,10 +22,11 @@ export const prefersReducedMotion = (): boolean => siteMotionReduced() || (syste
 /** Turns the site's own reduce-motion switch on or off, and remembers it. */
 export function setSiteMotionReduced(reduce: boolean): void {
   const root = document.documentElement;
-  // The home page's cover is longer with motion on: whoever has read past it keeps their place.
-  const works = document.getElementById('projects');
-  const top = () => works?.getBoundingClientRect().top ?? 0;
-  const before = top();
+  // Scenes are longer with motion on: whoever is reading keeps their place in the one they are in.
+  const here = [...document.querySelectorAll<HTMLElement>('main > section:not(#top), main article')]
+    .filter((e) => e.getBoundingClientRect().top < innerHeight / 2 && e.getBoundingClientRect().bottom > innerHeight / 2)
+    .pop();
+  const was = here?.getBoundingClientRect();
   if (reduce) root.dataset.motion = 'reduce';
   else delete root.dataset.motion;
   try {
@@ -34,7 +35,11 @@ export function setSiteMotionReduced(reduce: boolean): void {
   } catch {
     // Storage unavailable (private mode): the choice lasts for this page only.
   }
-  if (before < 0) window.scrollBy({ top: top() - before, behavior: 'instant' });
+  if (here && was) {
+    const { top, height } = here.getBoundingClientRect();
+    // Its start stays put while it shows; further in, the same share of it has been read.
+    window.scrollBy({ top: top - (was.top < 0 ? (was.top * height) / was.height : was.top), behavior: 'instant' });
+  }
   window.dispatchEvent(new Event(EVENT));
 }
 
