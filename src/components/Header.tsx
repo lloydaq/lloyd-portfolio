@@ -106,7 +106,7 @@ export function Header({ base }: { base: '' | '/' }) {
     );
     // The scenes come with the frame after this one. Practice and Chronology are dark only while they are held.
     const frame = requestAnimationFrame(() => {
-      const held = [...document.querySelectorAll('.practice, .chronology')].filter((e) => getComputedStyle(e.firstElementChild!).position === 'sticky');
+      const held = [...document.querySelectorAll('.practice__stage, .chronology .section-head')].filter((e) => getComputedStyle(e.closest('section')!.firstElementChild!).position === 'sticky');
       for (const e of [...document.querySelectorAll('.cover__extent, .evidence'), ...held]) seen.observe(e);
     });
     return () => {
