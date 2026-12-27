@@ -151,7 +151,7 @@
 }
 
 @supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
-  @media (prefers-reduced-motion: no-preference) {
+  @media screen and (prefers-reduced-motion: no-preference) {
     .evidence__figurehead img {
       animation: figure-emerges linear both;
       animation-timeline: view();
@@ -167,7 +167,7 @@
    *
    * The way is 60lvh for each sheet: it is read for 18 and gives way to the next in 42.
    */
-  @media (prefers-reduced-motion: no-preference) and (min-width: 22rem) and (min-height: 39rem) {
+  @media screen and (prefers-reduced-motion: no-preference) and (min-width: 22rem) and (min-height: 34rem) {
     :root:not([data-motion='reduce']) .evidence {
       --hold: 45lvh;
       /* What a phone's address bar covers until it folds away. */

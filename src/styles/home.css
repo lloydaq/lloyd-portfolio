@@ -306,7 +306,7 @@
  * screen that is left, or the works show under it.
  */
 @supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
-  @media (prefers-reduced-motion: no-preference) and (min-width: 22rem) and (min-height: 39rem) {
+  @media screen and (prefers-reduced-motion: no-preference) and (min-width: 22rem) and (min-height: 34rem) {
     :root:not([data-motion='reduce']) .cover {
       /* Going in takes the first 53.5% of the way, the works coming up the rest. */
       --zoom: 115lvh;

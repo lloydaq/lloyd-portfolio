@@ -344,7 +344,7 @@
 }
 
 @supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
-  @media (prefers-reduced-motion: no-preference) {
+  @media screen and (prefers-reduced-motion: no-preference) {
     :root:not([data-motion='reduce']) .plate {
       /* Open by the time the plate is where a link to it leads. */
       --from: 15vh;
@@ -359,15 +359,11 @@
 
     :root:not([data-motion='reduce']) .plate__print > .art {
       clip-path: var(--opening);
-      /* The second takes the clip off once the print is open: at rest there is nothing to cut. The
-         length is not used, but the build writes 0s for a list without one, and nothing would play. */
-      animation:
-        print-opens 1s linear backwards,
-        print-is-open 1s linear forwards;
+      /* One animation and no more: beside a second one on the clip, Safari draws it open from the start.
+         The length is not used, but the build may write 0s for a list without one. */
+      animation: print-opens 1s linear backwards;
       animation-timeline: --plate;
-      animation-range:
-        cover var(--from) cover var(--to),
-        cover var(--to) cover 100%;
+      animation-range: cover var(--from) cover var(--to);
     }
 
     /* The title comes up through the edge of the ink and changes colour as it crosses. */
@@ -540,7 +536,7 @@
    * the next one lands on it, square: each plate reaches one sheet into the work that follows, so a
    * sheet is let go in the moment it is covered.
    */
-  @media (prefers-reduced-motion: no-preference) and (max-width: 63.99rem) and (min-width: 22rem) and (min-height: 34rem) {
+  @media screen and (prefers-reduced-motion: no-preference) and (max-width: 63.99rem) and (min-width: 22rem) and (min-height: 34rem) {
     :root:not([data-motion='reduce']) .work {
       --sheet: min(100svh - var(--header) - var(--s-64), 165vw);
       /* How long a sheet is alone before its label shows. */
@@ -627,7 +623,7 @@
   }
 
   /* On the wall the second print of a pair and the panes of glass lie nearer: they travel further. */
-  @media (prefers-reduced-motion: no-preference) and (min-width: 64rem) {
+  @media screen and (prefers-reduced-motion: no-preference) and (min-width: 64rem) {
     .work--tnd .art {
       --opening: ellipse(calc(var(--pull) * 100%) calc(var(--pull) * 140%) at 36% 47%);
     }
@@ -655,13 +651,6 @@
   from {
     --pull: 0;
     transform: scale(var(--large, 1.14));
-  }
-}
-
-@keyframes print-is-open {
-  from,
-  to {
-    clip-path: none;
   }
 }
 

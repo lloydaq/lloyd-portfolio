@@ -41,7 +41,7 @@ export function Evidence() {
           <p>One figure for each work, linked to where it comes from.</p>
         </div>
       </div>
-      <ul className="evidence__list" onFocus={showFigure}>
+      <ul role="list" className="evidence__list" onFocus={showFigure}>
         {evidenceOrder.map((p, i) => (
           <li key={p.id} data-art={p.id} style={{ '--i': i } as CSSProperties}>
             <a href={EVIDENCE[p.id]}>

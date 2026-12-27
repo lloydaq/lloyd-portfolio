@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { keepPlace } from './place';
 
 /**
  * Motion preference: the system's "reduce motion" setting, or the site's own switch in the
@@ -22,11 +23,7 @@ export const prefersReducedMotion = (): boolean => siteMotionReduced() || (syste
 /** Turns the site's own reduce-motion switch on or off, and remembers it. */
 export function setSiteMotionReduced(reduce: boolean): void {
   const root = document.documentElement;
-  // Scenes are longer with motion on: whoever is reading keeps their place in the one they are in.
-  const here = [...document.querySelectorAll<HTMLElement>('main > section:not(#top), main article')]
-    .filter((e) => e.getBoundingClientRect().top < innerHeight / 2 && e.getBoundingClientRect().bottom > innerHeight / 2)
-    .pop();
-  const was = here?.getBoundingClientRect();
+  const back = keepPlace();
   if (reduce) root.dataset.motion = 'reduce';
   else delete root.dataset.motion;
   try {
@@ -35,13 +32,7 @@ export function setSiteMotionReduced(reduce: boolean): void {
   } catch {
     // Storage unavailable (private mode): the choice lasts for this page only.
   }
-  if (here && was) {
-    const { top, height } = here.getBoundingClientRect();
-    // Its start stays put while it shows; further in, the same share of its way has been read.
-    const way = (h: number) => Math.max(h - innerHeight, 0);
-    const at = was.top < 0 && way(was.height) ? (was.top * way(height)) / way(was.height) : was.top;
-    window.scrollBy({ top: top - at, behavior: 'instant' });
-  }
+  back();
   window.dispatchEvent(new Event(EVENT));
 }
 

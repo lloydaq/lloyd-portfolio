@@ -17,7 +17,7 @@ export function Materials() {
         {skills.map((group) => (
           <div key={group.name} className="materials__group">
             <h3>{group.name}</h3>
-            <ul>
+            <ul role="list">
               {group.items.map((skill) => {
                 const works = usedIn(skill);
                 return (

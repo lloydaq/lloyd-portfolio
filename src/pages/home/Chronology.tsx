@@ -109,9 +109,14 @@ export function Chronology() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   });
+  // A second press while the row still moves counts from where the first one sent it.
+  const next = useRef({ to: 0, until: 0 });
   const step = (dir: 1 | -1) => {
     const { at, go } = row();
-    go(Math.round(at) + dir);
+    const from = performance.now() < next.current.until ? next.current.to : Math.round(at);
+    const to = Math.max(0, Math.min(from + dir, last));
+    next.current = { to, until: performance.now() + 600 };
+    go(to);
   };
   const onKey = (event: KeyboardEvent) => {
     if (event.target !== track.current) return;
@@ -138,6 +143,7 @@ export function Chronology() {
         {/* Focusable, so the keyboard can move it: arrows, Home and End. */}
         <ol
           ref={track}
+          role="list"
           className="track"
           tabIndex={0}
           aria-label="Milestones, latest first"

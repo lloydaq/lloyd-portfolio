@@ -135,11 +135,54 @@ test.describe('the way in', () => {
         await page.keyboard.press('m');
         await page.waitForTimeout(200);
         const now = await box();
+        // Some engines scroll by whole pixels, and one of the still layout's is several of the scene's.
         expect(now.top, id).toBeLessThan(middle);
         expect(now.bottom, id).toBeGreaterThan(middle);
-        if (i) expect(Math.abs(now.top - before.top), id).toBeLessThanOrEqual(2);
+        // The still Chronology fits on the screen and keeps no more than its start.
+        if (i) expect(Math.abs(now.top - before.top), id).toBeLessThanOrEqual(id === 'about' ? 100 : 12);
       }
     }
+  });
+
+  test('turning a phone keeps the scene that was being read', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'For phones.');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await open(page, '/');
+    const { width, height } = page.viewportSize()!;
+    for (const id of ['evidence', 'practice', 'about', 'engineering']) {
+      const inView = () =>
+        page.locator(`#${id}`).evaluate((e) => e.getBoundingClientRect().top < innerHeight / 2 && e.getBoundingClientRect().bottom > innerHeight / 2);
+      await page.locator(`#${id}`).evaluate((e: HTMLElement) => window.scrollTo({ top: e.getBoundingClientRect().top + scrollY + (e.offsetHeight - innerHeight) / 2, behavior: 'instant' }));
+      await page.waitForTimeout(300);
+      for (const size of [{ width: height, height: width }, { width, height }]) {
+        await page.setViewportSize(size);
+        await expect.poll(inView, `${id} at ${size.width}`).toBe(true);
+        await page.waitForTimeout(300);
+        expect(await inView(), `${id} at ${size.width}`).toBe(true);
+      }
+    }
+  });
+
+  test('the way to the résumé lands on it from inside the page too', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    for (const from of ['/', '/#resume']) {
+      await open(page, from);
+      if (from === '/') await page.evaluate(() => (location.hash = 'resume'));
+      const title = page.locator('#resume').getByRole('heading');
+      await expect(title).toBeInViewport();
+      await page.waitForTimeout(1200);
+      const box = (await title.boundingBox())!;
+      expect(box.y, from).toBeGreaterThan(60);
+      expect(box.y, from).toBeLessThan(page.viewportSize()!.height * 0.8);
+    }
+  });
+
+  test('on paper the page is a document, not its scenes', async ({ page, browserName, isMobile }) => {
+    test.skip(browserName !== 'chromium' || isMobile, 'PDF comes from desktop Chromium.');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await open(page, '/');
+    const pdf = (await page.pdf({ format: 'A4' })).toString('latin1');
+    expect(pdf.match(/\/Type\s*\/Page\b/g)!.length).toBeLessThan(25);
   });
 
   test('a keyboard that comes back to the cover sees where it is', async ({ page, isMobile }) => {
@@ -152,6 +195,25 @@ test.describe('the way in', () => {
     await expect(page.locator('.cover').getByRole('link', { name: 'Résumé' })).toBeFocused();
     await expect.poll(async () => (await look(page)).words).toBe(1);
   });
+});
+
+test('every print opens as it arrives, in a shape of its own', async ({ page, browserName }) => {
+  test.skip(browserName === 'firefox', 'It shows the prints open: no scroll timelines there.');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await open(page, '/');
+  const shapes = new Set<string>();
+  for (const print of await page.locator('.plate__print > .art').all()) {
+    const clip = () => print.evaluate((e) => getComputedStyle(e).clipPath);
+    const put = (share: number) =>
+      print.evaluate((e, s) => window.scrollBy({ top: e.closest('.plate')!.getBoundingClientRect().top - innerHeight * s, behavior: 'instant' }), share);
+    await put(0.7);
+    await page.waitForTimeout(100);
+    const early = await clip();
+    await put(0.5);
+    await expect.poll(clip).not.toBe(early);
+    shapes.add(early);
+  }
+  expect(shapes.size).toBe(6);
 });
 
 test('a title is whole where a link lands on it, and never lies on what follows it', async ({ page }) => {
@@ -385,6 +447,18 @@ test('the chronology is in order and scrolls from the keyboard', async ({ page }
   await page.getByRole('button', { name: 'Earlier' }).click();
   // The page carries the row along where scrolling can drive it; elsewhere the row scrolls by itself.
   await expect.poll(() => track.evaluate((e) => e.firstElementChild!.getBoundingClientRect().left)).toBeLessThan(-100);
+  // Two quick presses are two milestones.
+  await track.focus();
+  await page.keyboard.press('Home');
+  await expect(page.getByRole('button', { name: 'Later' })).toHaveAttribute('aria-disabled', 'true');
+  await page.waitForTimeout(700);
+  await page.getByRole('button', { name: 'Earlier' }).evaluate((e: HTMLElement) => {
+    e.click();
+    setTimeout(() => e.click(), 120);
+  });
+  await expect
+    .poll(() => track.evaluate((e) => e.children[2]!.getBoundingClientRect().left))
+    .toBeLessThan(260);
 });
 
 test('the index of materials points at the works that use them', async ({ page }) => {

@@ -190,7 +190,7 @@
  * Without scroll timelines, with less motion or on a low screen, one follows the other as above.
  */
 @supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
-  @media (prefers-reduced-motion: no-preference) and (min-width: 22rem) and (min-height: 39rem) {
+  @media screen and (prefers-reduced-motion: no-preference) and (min-width: 22rem) and (min-height: 34rem) {
     :root:not([data-motion='reduce']) .crack {
       --draw: 60lvh;
       --tear: 88lvh;
@@ -318,7 +318,7 @@
     }
 
     :root:not([data-motion='reduce']) #resume {
-      scroll-margin-top: calc(-1 * var(--tear));
+      scroll-margin-top: 0;
     }
 
     :root:not([data-motion='reduce']) .contact::after {
@@ -335,11 +335,11 @@
     }
 
     /* Held still, it would eat the scroll that brings a focused link into view: then it lets go. */
-    :root:not([data-motion='reduce']) .contact:has(:focus-visible)::after {
+    :root:not([data-motion='reduce']) .contact:has(:focus-visible, :target)::after {
       display: none;
     }
 
-    :root:not([data-motion='reduce']) .contact__page:has(:focus-visible) {
+    :root:not([data-motion='reduce']) .contact__page:has(:focus-visible, :target) {
       position: relative;
       padding-top: calc(var(--tear) + var(--header) + var(--s-32));
     }
@@ -413,7 +413,7 @@
     }
   }
 
-  @media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 39rem) {
+  @media screen and (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 34rem) {
     :root:not([data-motion='reduce']) .crack {
       --draw: 110lvh;
     }

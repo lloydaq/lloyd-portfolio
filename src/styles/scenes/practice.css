@@ -55,7 +55,7 @@
  * principles are written on the sky above it. The last 40% is the chronology coming up over it.
  */
 @supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
-  @media (prefers-reduced-motion: no-preference) and (min-width: 22rem) and (min-height: 39rem) {
+  @media screen and (prefers-reduced-motion: no-preference) and (min-width: 22rem) and (min-height: 34rem) {
     :root:not([data-motion='reduce']) .practice {
       /* 1% of the way is 2.5lvh. */
       height: 350lvh;

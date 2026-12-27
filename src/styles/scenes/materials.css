@@ -49,8 +49,19 @@
   line-height: var(--lh-title);
 }
 
+/* Where a row is too narrow for five numbers, they take the next line. */
+@media (max-width: 21.99rem) {
+  .materials__group li {
+    flex-wrap: wrap;
+  }
+
+  .materials__refs {
+    margin-left: auto;
+  }
+}
+
 /* On a phone two to a line, as in a printed index, where the numbers leave room. */
-@media (max-width: 39.99rem) {
+@media (min-width: 22rem) and (max-width: 39.99rem) {
   .materials__group ul {
     display: flex;
     flex-wrap: wrap;
@@ -137,7 +148,7 @@
  * tail and the artist's seal under the last line; beside a wide index he climbs along his own length.
  */
 @supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
-  @media (prefers-reduced-motion: no-preference) {
+  @media screen and (prefers-reduced-motion: no-preference) {
     :root:not([data-motion='reduce']) .materials h2 {
       animation: title-inks linear both;
       animation-timeline: view();
@@ -160,7 +171,7 @@
     }
   }
 
-  @media (prefers-reduced-motion: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) and (min-width: 22rem) and (min-height: 39rem) {
+  @media screen and (prefers-reduced-motion: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) and (min-width: 22rem) and (min-height: 34rem) {
     :root:not([data-motion='reduce']) .materials {
       position: relative;
       isolation: isolate;

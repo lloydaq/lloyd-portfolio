@@ -27,7 +27,7 @@ export function Practice() {
           <Figure of={{ ...figures.dusk, sizes: '100vw' }} />
         </div>
         <h2 id="practice-h">Practice</h2>
-        <ol className="title">
+        <ol role="list" className="title">
           {principles.map((text) => (
             <li key={text}>{words(text)}</li>
           ))}
