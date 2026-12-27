@@ -21,7 +21,7 @@ export function Materials() {
               {group.items.map((skill) => {
                 const works = usedIn(skill);
                 return (
-                  <li key={skill.name}>
+                  <li key={skill.name} data-wide={works.length + (skill.portfolio ? 2 : 0) > 2 || undefined}>
                     <span>{skill.name}</span>
                     <span className="materials__refs">
                       {works.map((w) => (
