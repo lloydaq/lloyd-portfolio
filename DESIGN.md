@@ -236,7 +236,7 @@ the prints run longer.
 - **Swell.** Links set in Fraunces Black go from `SOFT` 0 to 100.
 - **Wipe.** A pointer that comes to a plate, or keyboard focus, wipes in the real screenshot;
   touch gets a button. A pointer that only rests while the page scrolls under it changes nothing.
-- No scroll hijacking and no pinning. With reduced motion, from the system or the site's switch
+- The page never pins and never scrolls anywhere the visitor did not send it. With reduced motion, from the system or the site's switch
   (`m`), motion is removed, not shortened.
 
 The **ink theme switch** (`themeSwitch.ts`, published as Inkshift) bleeds from the exact point
@@ -267,9 +267,21 @@ the case study's cover.
   drawn on top instead.
 - **Tables**: hairlines only; on narrow screens each row becomes a labelled block.
 
+### With a mouse on a wide screen
+
+- The wheel glides, and so does a click on a link to a section. Keys, focus, the palette and Back
+  scroll as the browser does and end a glide under way (`src/components/glide.ts`).
+- Main buttons lean up to 6px toward the pointer. Only the painted face moves; the button that takes
+  the click does not.
+- GSAP's core and Lenis are fetched at the first mouse movement. Phones, keyboard visitors and
+  anyone with reduced motion never download them, and the motion switch ends both at once.
+- There is no floating hover preview. A plate's hover already wipes the work's screenshot over its
+  artwork without touching the title; a second picture would repeat it or cover text.
+
 ## Budgets
 
-Per page, gzipped: JS 110 KB, CSS 16 KB, HTML 4 KB (`scripts/check-budget.mjs`). Lighthouse
+All the JavaScript the home page can ever load, GSAP and Lenis included: 150 KB. For a first visit,
+per page, gzipped: JS 110 KB, CSS 16 KB, HTML 4 KB (`scripts/check-budget.mjs`). Lighthouse
 mobile at least 95 in every category; LCP 2.0s, CLS 0.05, INP 200ms.
 
 What keeps the first paint fast: each page's header and first screen are in its HTML

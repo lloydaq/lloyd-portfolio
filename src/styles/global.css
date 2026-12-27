@@ -642,37 +642,51 @@ kbd {
 }
 
 .button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s-8);
+  --button-pad: var(--s-24);
   min-height: 3rem;
-  padding: var(--s-8) var(--s-24);
-  border: 2px solid var(--ink);
-  border-radius: 0;
-  background: none;
-  color: var(--ink);
   font-size: var(--fs-0);
   font-weight: 600;
   line-height: var(--lh-title);
   text-decoration: none;
+}
+
+.button,
+.button__face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-8);
+  padding: var(--s-8) var(--button-pad);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
   transition:
     background-color 200ms,
     color 200ms;
 }
 
+/* The main button is a still frame that takes the click, and a face that can lean (glide.ts). */
 .button--primary {
+  padding: 0;
+  border: 0;
+}
+
+.button__face {
+  flex: 1;
+  align-self: stretch;
   background: var(--ink);
   color: var(--ground);
+  pointer-events: none;
 }
 
 @media (hover: hover) {
-  .button:hover {
+  .button:hover:not(.button--primary) {
     background: var(--ink);
     color: var(--ground);
   }
 
-  .button--primary:hover {
+  .button--primary:hover .button__face {
     background: none;
     color: var(--ink);
   }

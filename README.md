@@ -70,7 +70,7 @@ SITE_URL=https://your-domain.example npm run build
 | `npm run lint` | ESLint (TypeScript + React hooks rules) |
 | `npm test` | Vitest: content integrity and component behaviour |
 | `npm run test:e2e` | Playwright against the production build in Chromium, Firefox, WebKit and mobile Chromium: navigation, command palette, theme and its ink bleed, diagram keyboard use, axe accessibility (WCAG 2.2 AA) in both themes, overflow and target sizes at 7 widths, reduced motion and no-canvas fallbacks, page transitions, broken images, console errors |
-| `npm run check:budget` | Performance budget on `dist/` (also runs at the end of `npm run build`): gzipped JS ≤ 110 KB, CSS ≤ 16 KB and HTML ≤ 4 KB per page; every screenshot has AVIF/WebP copies, none over 220 KB, phone sizes under 90 KB |
+| `npm run check:budget` | Performance budget on `dist/` (also runs at the end of `npm run build`): gzipped JS ≤ 110 KB (and ≤ 150 KB for everything the home page can load later), CSS ≤ 16 KB and HTML ≤ 4 KB per page; every screenshot has AVIF/WebP copies, none over 220 KB, phone sizes under 90 KB |
 | `npm run fonts` | Cuts the fonts to the characters and axes the site uses. Run after adding a character it does not have yet |
 | `npm run art:posters` | Records the artworks' still posters (`public/art/`) from the drawing code. Run after changing an artwork |
 | `npm run images` | Rebuilds the AVIF and WebP copies of every screenshot (640–2880px) and `src/content/imageVariants.json`. Run after adding or replacing a PNG; it takes several minutes |

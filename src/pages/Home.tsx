@@ -59,7 +59,7 @@ function Cover() {
         <p className="cover__proof">{heroProof}</p>
         <div className="actions">
           <a className="button button--primary" href="#projects">
-            View Projects
+            <span className="button__face">View Projects</span>
           </a>
           <a className="button" href={RESUME_PAGE}>
             Résumé
@@ -386,7 +386,7 @@ function Contact() {
       <div className="contact__block slab slab--red">
         <div className="actions">
           <button type="button" className="button button--primary" onClick={() => void copy(profile.email)}>
-            Copy email address
+            <span className="button__face">Copy email address</span>
           </button>
           <a className="button" href={profile.github} rel="me noopener">
             GitHub

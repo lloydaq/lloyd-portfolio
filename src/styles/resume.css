@@ -334,8 +334,8 @@
   }
 
   .resume-page__bar .button {
+    --button-pad: var(--s-8);
     flex: 1 1 auto;
-    padding-inline: var(--s-8);
     font-size: var(--fs-0);
   }
 

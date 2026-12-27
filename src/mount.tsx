@@ -1,6 +1,7 @@
 import { StrictMode, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot, hydrateRoot } from 'react-dom/client';
+import { watchDesktopMotion } from './components/desktopMotion';
 
 /**
  * Brings a page to life in one synchronous step. The first screen is already in its HTML and is
@@ -21,6 +22,7 @@ export function mount(page: ReactNode): void {
   const type = (performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
   const id = decodeURIComponent(window.location.hash.slice(1));
   if (id && (!type || type === 'navigate')) document.getElementById(id)?.scrollIntoView({ behavior: 'instant', block: 'start' });
+  watchDesktopMotion();
   // A button pressed before this script arrived does its work now.
   const early = window.__early;
   window.__early = undefined;

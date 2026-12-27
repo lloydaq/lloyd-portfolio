@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { collectErrors, open } from './helpers';
 
 test.describe('theme', () => {
@@ -354,4 +354,155 @@ test.describe('page transitions', () => {
     await expect(page).toHaveURL(/\/work\/datasentry\/$/);
     await expect.poll(() => page.evaluate(() => (window as unknown as { __reveal?: string }).__reveal)).toBe('plain');
   });
+});
+
+test.describe('desktop motion', () => {
+  test.beforeEach(({ isMobile }) => test.skip(isMobile, 'For a mouse on a wide screen.'));
+
+  const y = (page: Page) => page.evaluate(() => window.scrollY);
+  /** Opens a page and wakes the effects with the mouse. */
+  const wake = async (page: Page, path = '/') => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, path);
+    await page.mouse.move(700, 300);
+    await page.mouse.move(710, 310);
+    await expect(page.locator('html')).toHaveClass(/lenis/);
+  };
+
+  test('the wheel glides to the same place the browser would go', async ({ page }) => {
+    await wake(page);
+    await page.mouse.wheel(0, 600);
+    await expect.poll(() => y(page)).toBeGreaterThan(0);
+    await expect.poll(() => y(page)).toBe(600);
+    // The keyboard scrolls as ever, and ends a glide under way.
+    await page.mouse.wheel(0, 2000);
+    await expect.poll(() => y(page)).toBeGreaterThan(700);
+    await page.keyboard.press('Home');
+    await expect.poll(() => y(page)).toBe(0);
+    await page.waitForTimeout(400);
+    expect(await y(page)).toBe(0);
+    await page.keyboard.press('PageDown');
+    await expect.poll(() => y(page)).toBeGreaterThan(600);
+    await page.keyboard.press('End');
+    await expect.poll(() => page.evaluate(() => Math.round(document.documentElement.scrollHeight - innerHeight - scrollY))).toBeLessThanOrEqual(1);
+  });
+
+  test('a link to a section glides to exactly where a jump lands, with its address and Back', async ({ page }) => {
+    /** Where the page comes to rest: still for 300ms, away from the top. */
+    const lands = () =>
+      page.evaluate(
+        () =>
+          new Promise<number>((resolve) => {
+            let at = window.scrollY;
+            let since = performance.now();
+            const look = () => {
+              if (window.scrollY !== at || at === 0) {
+                at = window.scrollY;
+                since = performance.now();
+              }
+              if (performance.now() - since > 300) resolve(at);
+              else requestAnimationFrame(look);
+            };
+            look();
+          }),
+      );
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, '/');
+    const link = page.locator('.site-nav').getByRole('link', { name: 'Contact' });
+    await link.click();
+    const jump = await lands();
+
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('about:blank');
+    await wake(page);
+    await link.click();
+    await page.waitForTimeout(120);
+    expect(await y(page)).toBeLessThan(jump);
+    expect(Math.abs((await lands()) - jump)).toBeLessThanOrEqual(1);
+    expect(page.url()).toMatch(/#contact$/);
+    // Again, now that the address already says so.
+    await page.keyboard.press('Home');
+    await expect.poll(() => y(page)).toBe(0);
+    await link.click();
+    expect(Math.abs((await lands()) - jump)).toBeLessThanOrEqual(1);
+    await page.goBack();
+    await expect.poll(() => y(page)).toBeLessThan(jump);
+  });
+
+  test('the palette scrolls its own list, and goes to a section at once', async ({ page }) => {
+    await wake(page);
+    await page.setViewportSize({ width: 1100, height: 420 });
+    await page.keyboard.press('/');
+    const list = page.getByRole('listbox');
+    await expect(list).toBeVisible();
+    await list.hover();
+    await page.mouse.wheel(0, 200);
+    await expect.poll(() => page.evaluate(() => Math.max(...Array.from(document.querySelectorAll('.palette__list, .palette__panel'), (e) => e.scrollTop)))).toBeGreaterThan(0);
+    expect(await y(page)).toBe(0);
+    await page.keyboard.type('materials');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#engineering')).toBeInViewport();
+    await expect(page.locator('#engineering')).toBeFocused();
+  });
+
+  test('the main button leans, and its click area does not', async ({ page }) => {
+    await wake(page);
+    const button = page.getByRole('link', { name: 'View Projects' });
+    const face = button.locator('.button__face');
+    const box = (await button.boundingBox())!;
+    const rest = (await face.boundingBox())!;
+    expect(rest).toEqual(box);
+    await page.mouse.move(box.x + box.width - 3, box.y + box.height - 3, { steps: 4 });
+    await expect.poll(async () => (await face.boundingBox())!.x - rest.x).toBeGreaterThan(4);
+    const leant = (await face.boundingBox())!;
+    expect(leant.x - rest.x).toBeLessThanOrEqual(6);
+    expect(leant.y - rest.y).toBeLessThanOrEqual(4);
+    expect(await button.boundingBox()).toEqual(box);
+    // Just outside the frame, on the part of the face that leans out of it, there is no button.
+    const hit = (dx: number) => page.evaluate(([px, py]) => Boolean(document.elementFromPoint(px!, py!)?.closest('.button')), [box.x + box.width + dx, box.y + box.height / 2]);
+    expect(await hit(2)).toBe(false);
+    expect(await hit(-2)).toBe(true);
+    await page.mouse.move(700, 300);
+    await expect.poll(async () => (await face.boundingBox())!.x).toBeCloseTo(rest.x, 0);
+    // The second button beside it is not a magnet.
+    expect(await page.locator('.cover .button:not(.button--primary) .button__face').count()).toBe(0);
+  });
+
+  test('neither runs with motion reduced, and the switch ends both at once', async ({ page }) => {
+    const asked: string[] = [];
+    page.on('request', (r) => /\/glide-/.test(r.url()) && asked.push(r.url()));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, '/');
+    await page.mouse.move(700, 300);
+    await page.mouse.move(710, 310);
+    await page.waitForTimeout(300);
+    expect(asked).toEqual([]);
+
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(page.locator('html')).toHaveClass(/lenis/);
+    await page.keyboard.press('m');
+    await expect(page.locator('html')).not.toHaveClass(/lenis/);
+    const button = (await page.getByRole('link', { name: 'View Projects' }).boundingBox())!;
+    await page.mouse.move(button.x + button.width - 3, button.y + 5, { steps: 3 });
+    await page.waitForTimeout(300);
+    expect(await page.locator('.cover .button__face').boundingBox()).toEqual(button);
+    await page.keyboard.press('m');
+    await expect(page.locator('html')).toHaveClass(/lenis/);
+  });
+});
+
+test('a phone never downloads the desktop effects', async ({ browser, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Touch emulation, checked in Chromium.');
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  const asked: string[] = [];
+  page.on('request', (r) => /\/glide-/.test(r.url()) && asked.push(r.url()));
+  await open(page, '/');
+  await page.getByRole('link', { name: 'View Projects' }).tap();
+  await expect(page.locator('#projects')).toBeInViewport();
+  await page.waitForTimeout(500);
+  expect(asked).toEqual([]);
+  await context.close();
 });

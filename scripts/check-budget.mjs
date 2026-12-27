@@ -18,6 +18,11 @@ const BUDGET = {
   css: 16 * KB,
   html: 4 * KB,
 };
+/**
+ * All the JavaScript the home page can ever ask for: the above, plus what it fetches when needed
+ * (the art engine and its prints, the palette, GSAP and Lenis). Limit set by the owner, 2026-12-27.
+ */
+const HOME_EVER = 150 * KB;
 /** Largest any single responsive copy may be. */
 const MAX_VARIANT = 220 * KB;
 /** Largest copy a phone (up to 960px of image) should be served. */
@@ -30,6 +35,7 @@ const fmt = (n) => `${(n / KB).toFixed(1)} KB`;
 // ---------- Pages ----------
 const pages = ['index.html', 'resume/index.html', ...(await readdir(join(DIST, 'work'))).map((d) => `work/${d}/index.html`)];
 const rows = [];
+let homeEver = 0;
 for (const page of pages) {
   const html = await readFile(join(DIST, page), 'utf8');
   const assets = new Set(
@@ -47,6 +53,14 @@ for (const page of pages) {
       }
     }
   }
+  if (page === 'index.html') {
+    const ever = new Set([...assets].filter((a) => a.endsWith('.js')));
+    for (const a of ever) for (const [, dep] of (await readFile(join(DIST, a), 'utf8')).matchAll(/["'`](?:\.\/|assets\/)([^"'`]+\.js)["'`]/g)) ever.add(`/assets/${dep}`);
+    let total = 0;
+    for (const a of ever) total += await gz(join(DIST, a));
+    homeEver = total;
+    if (total > HOME_EVER) failures.push(`${page}: ${fmt(total)} of JavaScript with everything it can load, limit ${fmt(HOME_EVER)}`);
+  }
   const size = { js: 0, css: 0, html: await gz(join(DIST, page)) };
   for (const a of assets) size[a.endsWith('.js') ? 'js' : 'css'] += await gz(join(DIST, a));
   rows.push({ page, ...size });
@@ -57,6 +71,7 @@ for (const page of pages) {
 
 console.log('Page                              JS (gz)    CSS (gz)   HTML (gz)');
 for (const r of rows) console.log(`${r.page.padEnd(32)} ${fmt(r.js).padStart(9)} ${fmt(r.css).padStart(10)} ${fmt(r.html).padStart(10)}`);
+console.log(`\nHome, with everything it can load later: ${fmt(homeEver)} of JavaScript`);
 
 // ---------- Screenshots ----------
 const manifest = JSON.parse(await readFile(new URL('../src/content/imageVariants.json', import.meta.url), 'utf8'));
