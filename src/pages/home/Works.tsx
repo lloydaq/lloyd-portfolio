@@ -69,38 +69,41 @@ function Work({ work }: { work: Project }) {
         }}
         onPointerLeave={() => setPointed(false)}
       >
-        <div className="plate__print" data-art-surface data-morph={`art-${work.id}`} data-morph-href={work.caseStudy}>
-          <Artwork id={work.id} />
+        {/* The sheet of the pile: on phones it stays under the bar while the label comes over it. */}
+        <div className="plate__sheet">
+          <div className="plate__print" data-art={work.id} data-art-surface data-morph={`art-${work.id}`} data-morph-href={work.caseStudy}>
+            <Artwork id={work.id} />
+            {isStudy && (
+              <span className="plate__shot" data-shown={shown}>
+                {wanted && <ThemedShot loading="eager" shot={work.shots[0]!} sizes={PLATE_SIZES[work.id]} />}
+              </span>
+            )}
+          </div>
+          <Straddle art={work.id} morph={`title-${work.id}`} morphHref={work.caseStudy}>
+            <h3 id={`${work.id}-title`} className="straddle__word">
+              {work.title}
+            </h3>
+          </Straddle>
+          {isStudy ? (
+            // The label beside it carries the same link in words; this one is for the pointer.
+            <a className="plate__link" href={work.caseStudy} aria-label={`${work.title}: open the case study`} />
+          ) : (
+            <button type="button" className="plate__link" onClick={ink} aria-label="Try Inkshift: switch the theme from here" />
+          )}
           {isStudy && (
-            <span className="plate__shot" data-shown={shown}>
-              {wanted && <ThemedShot loading="eager" shot={work.shots[0]!} sizes={PLATE_SIZES[work.id]} />}
-            </span>
+            <button
+              type="button"
+              className="plate__peek"
+              onClick={() => {
+                setWanted(true);
+                setShown(!shown);
+              }}
+            >
+              {shown ? 'Show the print' : 'Show screenshot'}
+              <span className="visually-hidden"> of {work.title}</span>
+            </button>
           )}
         </div>
-        <Straddle art={work.id} morph={`title-${work.id}`} morphHref={work.caseStudy}>
-          <h3 id={`${work.id}-title`} className="straddle__word">
-            {work.title}
-          </h3>
-        </Straddle>
-        {isStudy ? (
-          // The label beside it carries the same link in words; this one is for the pointer.
-          <a className="plate__link" href={work.caseStudy} aria-label={`${work.title}: open the case study`} />
-        ) : (
-          <button type="button" className="plate__link" onClick={ink} aria-label="Try Inkshift: switch the theme from here" />
-        )}
-        {isStudy && (
-          <button
-            type="button"
-            className="plate__peek"
-            onClick={() => {
-              setWanted(true);
-              setShown(!shown);
-            }}
-          >
-            {shown ? 'Show the print' : 'Show screenshot'}
-            <span className="visually-hidden"> of {work.title}</span>
-          </button>
-        )}
       </div>
       <div className="work__label glass" data-art={work.id}>
         <p className="meta">No. {about.no}</p>
