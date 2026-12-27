@@ -135,7 +135,7 @@ export interface Figure {
   sizes: string;
 }
 
-/** The owner's four figures (2026-12-27): one leads, and one stands in each of three sections. */
+/** The pictures the owner chose (2026-12-27): the samurai leads, with a fire in his eyes, and the rest have a section each. */
 export const figures = {
   /**
    * One size for every screen: the page picks the preload before it knows its own width, and a size
@@ -151,6 +151,9 @@ export const figures = {
   },
   hood: { name: 'hood', alt: '', widths: [640, 1050], width: 1050, height: 1500, sizes: '(min-width: 64rem) 54vw, 100vw' },
   dusk: { name: 'dusk', alt: '', widths: [480, 736], width: 736, height: 1308, sizes: '(min-width: 64rem) 42vw, 100vw' },
+  fire: { name: 'fire', alt: '', widths: [1200], width: 1200, height: 611, sizes: '100vw' },
+  dragon: { name: 'dragon', alt: '', widths: [420, 620], width: 620, height: 1870, sizes: '(min-width: 64rem) 28vw, 74vw' },
+  crack: { name: 'crack', alt: '', widths: [640, 1200], width: 1200, height: 2400, sizes: '(min-width: 64rem) 48vw, 100vw' },
   robot: { name: 'robot', alt: '', widths: [640, 960, 1440], width: 1200, height: 1200, sizes: '(min-width: 64rem) 50vw, 100vw' },
 } as const satisfies Record<string, Figure>;
 

@@ -12,7 +12,9 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, red
 await page.goto(`${site}/`);
 await page.evaluate(async () => {
   const name = document.querySelector('#name').textContent;
-  document.body.innerHTML = `<div class="og"><img src="/figures/samurai-1440.webp" alt=""><h1></h1><p>AI/ML engineering student</p></div>`;
+  // His eyes are holes: the page's own drawing of them goes behind.
+  const eyes = document.querySelector('.cover__eyes').outerHTML;
+  document.body.innerHTML = `<div class="og">${eyes}<img src="/figures/samurai-1440.webp" alt=""><h1></h1><p>AI/ML engineering student</p></div>`;
   document.querySelector('.og h1').textContent = name;
   await document.querySelector('.og img').decode();
 });
@@ -22,6 +24,7 @@ await page.addStyleTag({
       background: radial-gradient(420px 340px at 600px 210px, #dd2c12, transparent), #c01102; }
     /* The eyes, at 47% across, land in the middle. */
     .og img { position: absolute; left: 154px; top: 12px; width: 950px; max-width: none; }
+    .og .cover__eyes { position: absolute; left: calc(154px + 0.41 * 950px); top: calc(12px + 0.24 * 950px); width: calc(0.115 * 950px); }
     .og::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, #0c0402 62%); }
     .og h1, .og p { z-index: 1; }
     .og h1 { position: absolute; inset: 456px 0 auto; font: 900 100px/1 Fraunces; letter-spacing: -0.03em; }

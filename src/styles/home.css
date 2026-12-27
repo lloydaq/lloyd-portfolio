@@ -16,7 +16,6 @@
   /* The eye the page scrolls into, as a share of the figure. */
   --eye-x: 0.5002;
   --eye-y: 0.2532;
-  --page: #f3eee4;
   --band: min(26svh, 18vw);
   position: relative;
   margin-top: calc(-1 * var(--header));
@@ -24,13 +23,10 @@
   color-scheme: dark;
 }
 
-/* By night the red is an ember, and the way in is between the eyes, into the black. */
+/* By night the red is an ember. */
 :root[data-theme='dark'] .cover {
   --ground: #9a0f04;
   --glow: rgb(255 72 32 / 0.4);
-  --eye-x: 0.4665;
-  --eye-y: 0.253;
-  --page: #0f0e0c;
 }
 
 .cover__extent {
@@ -64,29 +60,55 @@
   height: var(--figure);
   transform-origin: calc(var(--eye-x) * 100%) calc(var(--eye-y) * 100%);
   pointer-events: none;
-}
-
-.cover__figure img {
-  width: 100%;
-  height: 100%;
   animation: figure-arrives 1.4s var(--settle);
 }
 
-/*
- * The eyes once more, drawn as shapes and at 12.5 times their size, so that their edge is still an
- * edge when one of them is as large as the page. They take over from the picture on the way in.
- */
-.cover__eyes {
+.cover__figure img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* What the eyes open on. Fetched and drawn only where the page can go in. */
+.cover__fire {
+  position: absolute;
+  inset: 0;
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cover__fire img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 100%;
+  transform-origin: 100% 100%;
+}
+
+/* A narrow screen gets the middle of it, where the fire meets the dark. */
+@media (max-aspect-ratio: 1/1) {
+  .cover__fire img {
+    object-position: 44% 100%;
+    transform-origin: 50% 60%;
+  }
+}
+
+.cover__eyes,
+.cover__lids {
   position: absolute;
   top: 24%;
   left: 41%;
-  width: 143.75%;
+  width: 11.5%;
   overflow: visible;
-  color: var(--page);
-  /* Black around them, over the soft edge of the picture's own. */
-  stroke: #000;
-  stroke-width: 44;
-  paint-order: stroke;
+}
+
+/*
+ * The edge of the eyes once more, as a shape and at 12.5 times its size, so that it is still an edge
+ * when one eye is as large as the page. It covers the picture's own, which is made of pixels.
+ */
+.cover__lids {
+  width: 143.75%;
   opacity: 0;
   transform: scale(0.08);
   transform-origin: 0 0;
@@ -107,28 +129,14 @@
   pointer-events: none;
 }
 
-/* What the eye opens on: the paper of the next section. */
-.cover__light {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: var(--page);
-  opacity: 0;
-  pointer-events: none;
-}
-
-:root[data-theme='dark'] .cover__eyes {
-  color: #f6e2b4;
-}
-
 .cover__words {
   position: relative;
   z-index: 1;
   display: flex;
-  flex: 1;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
+  min-height: 100svh;
   /* Clear of the blade, which leans away from the words. */
   width: calc(100vw - var(--figure) * 0.68);
   padding: calc(var(--header) + var(--s-24)) 0 var(--s-48) var(--gutter);
@@ -288,88 +296,102 @@
 }
 
 /*
- * The way in. The cover stays put for a screen and a half of scrolling while the figure comes
- * closer. By day one eye opens until it is the paper of the works; by night the eyes pass on either
- * side, and the works come out of the black. It follows the scroll itself, both ways, without a
- * script. Without scroll timelines, with less motion, or on a screen too low to hold all its words
- * (a phone on its side, a page zoomed in), the cover is an ordinary first screen.
+ * The way in. The cover stays put while the figure comes closer, until one of its eyes is the whole
+ * page and the page is in the fire; then the works come up over it like a sheet of paper. It follows
+ * the scroll itself, both ways, without a script. Without scroll timelines, with less motion, or on a
+ * screen too low to hold all its words (a phone on its side, a page zoomed in), the cover is an
+ * ordinary first screen.
+ *
+ * lvh, not svh: a phone's address bar folds away on the first scroll, and the stage has to fill the
+ * screen that is left, or the works show under it.
  */
 @supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
   @media (prefers-reduced-motion: no-preference) and (min-width: 22rem) and (min-height: 39rem) {
     :root:not([data-motion='reduce']) .cover {
-      --travel: 150svh;
-      z-index: 1;
-      height: calc(100svh + var(--travel));
-      margin-bottom: -100svh;
-      pointer-events: none;
+      /* Going in takes the first 53.5% of the way, the works coming up the rest. */
+      --zoom: 115lvh;
+      height: calc(200lvh + var(--zoom));
+      margin-bottom: -100lvh;
       view-timeline: --cover block;
       /* From the very first pixel: the default leaves out the room kept for the bar. */
       view-timeline-inset: 0;
     }
 
     :root:not([data-motion='reduce']) .cover__extent {
-      height: calc(var(--travel) * 0.7 + var(--header));
-      inset-block-end: auto;
+      inset-block-end: 100lvh;
     }
 
     :root:not([data-motion='reduce']) .cover__stage {
       position: sticky;
       top: 0;
-      height: 100svh;
-      animation: cover-goes linear both;
-      animation-timeline: --cover;
-      animation-range: contain 76% contain 86%;
+      height: 100lvh;
+    }
+
+    :root:not([data-motion='reduce']) .cover__scroll {
+      bottom: calc(100lvh - 100svh + var(--s-16));
+    }
+
+    :root:not([data-motion='reduce']) .works {
+      z-index: 2;
+      background: var(--ground);
     }
 
     :root:not([data-motion='reduce']) .cover__figure {
       will-change: scale, translate;
       animation:
+        figure-arrives 1.4s var(--settle),
         cover-nears linear both,
-        cover-centres cubic-bezier(0.45, 0, 0.55, 1) both;
-      animation-timeline: --cover, --cover;
-      animation-range: contain 0% contain 77%, contain 0% contain 44%;
+        cover-centres cubic-bezier(0.45, 0, 0.55, 1) both,
+        cover-goes linear both;
+      animation-timeline: auto, --cover, --cover, --cover;
+      animation-range: normal, contain 0% contain 53.5%, contain 0% contain 31%, contain 51% contain 54%;
     }
 
-    :root[data-theme='dark']:not([data-motion='reduce']) .cover__figure {
-      animation-name: cover-nears-by-night, cover-centres;
-      animation-range: contain 0% contain 72%, contain 0% contain 40%;
-    }
-
-    :root:not([data-motion='reduce']) .cover__eyes {
+    :root:not([data-motion='reduce']) .cover__lids {
       will-change: transform, opacity;
       animation: cover-lights linear both;
       animation-timeline: --cover;
-      animation-range: contain 14% contain 26%;
+      animation-range: contain 8% contain 13%;
+    }
+
+    :root:not([data-motion='reduce']) .cover__eyes {
+      animation: cover-goes linear both;
+      animation-timeline: --cover;
+      animation-range: contain 15% contain 27%;
+    }
+
+    /* It is there once the figure hides it, and it draws back as the page comes in. */
+    :root:not([data-motion='reduce']) .cover__fire {
+      display: block;
+      animation: cover-lights linear both;
+      animation-timeline: --cover;
+      animation-range: contain 13% contain 16%;
+    }
+
+    :root:not([data-motion='reduce']) .cover__fire img {
+      will-change: transform;
+      animation: fire-draws-back linear both;
+      animation-timeline: --cover;
+      animation-range: contain 14% contain 100%;
     }
 
     :root:not([data-motion='reduce']) :is(.cover__words, .cover__scroll) {
-      pointer-events: auto;
       animation: cover-words linear both;
       animation-timeline: --cover;
-      animation-range: contain 1% contain 20%;
+      animation-range: contain 1% contain 14%;
     }
 
     /* Out of the way, and out of the drawing, once the figure is all there is to see. */
     :root:not([data-motion='reduce']) .cover__back {
       animation: cover-hides linear both;
       animation-timeline: --cover;
-      animation-range: contain 12% contain 28%;
+      animation-range: contain 8% contain 19%;
     }
 
     :root:not([data-motion='reduce']) .cover__shade {
       animation: cover-goes linear both;
       animation-timeline: --cover;
-      animation-range: contain 14% contain 34%;
-    }
-
-    :root:not([data-motion='reduce']) .cover__light {
-      animation: cover-lights linear both;
-      animation-timeline: --cover;
-      animation-range: contain 68% contain 76%;
-    }
-
-    :root[data-theme='dark']:not([data-motion='reduce']) .cover__stage {
-      animation-range: contain 60% contain 78%;
+      animation-range: contain 10% contain 24%;
     }
   }
 }
@@ -387,20 +409,24 @@
   100% { scale: 256; }
 }
 
-@keyframes cover-nears-by-night {
-  0% { scale: 1; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
-  16.67% { scale: 2; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
-  33.33% { scale: 4; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
-  50% { scale: 8; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
-  66.67% { scale: 16; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
-  83.33% { scale: 32; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
-  100% { scale: 64; }
+@keyframes fire-draws-back {
+  from {
+    transform: scale(1.4);
+  }
+
+  46% {
+    transform: scale(1);
+  }
+
+  to {
+    transform: translateY(-8%) scale(1.06);
+  }
 }
 
 /* From where it stands to the middle of the screen. */
 @keyframes cover-centres {
   to {
-    translate: calc(50vw - var(--figure-left) - var(--figure) * var(--eye-x)) calc(50svh - var(--figure-top) - var(--figure) * var(--eye-y));
+    translate: calc(50vw - var(--figure-left) - var(--figure) * var(--eye-x)) calc(50lvh - var(--figure-top) - var(--figure) * var(--eye-y));
   }
 }
 
@@ -530,6 +556,11 @@
 
 .hang {
   position: relative;
+}
+
+/* Coming down to it, the title stands clear of the bar and no fire shows above the paper. */
+#projects {
+  scroll-margin-top: calc(-1 * var(--s-24));
 }
 
 .works {
@@ -1178,12 +1209,49 @@
 /* ---------- Materials ---------- */
 
 .materials {
-  padding: 0 var(--gutter) var(--room);
+  padding: 0 var(--gutter) var(--s-48);
+}
+
+.materials__dragon {
+  width: min(74vw, 22rem);
+  margin: var(--s-48) auto 0;
+  pointer-events: none;
+}
+
+.materials__dragon img {
+  width: 100%;
+  height: auto;
+}
+
+/* Paint as dark as the wall behind it needs more light. */
+:root[data-theme='dark'] .materials__dragon img {
+  filter: brightness(1.35);
+}
+
+@media (min-width: 64rem) {
+  .materials {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    /* A dragon longer than the list makes room under it, not under the title. */
+    grid-template-rows: auto 1fr;
+    column-gap: var(--column);
+  }
+
+  .materials > * {
+    grid-column: 2;
+  }
+
+  .materials__dragon {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: min(100%, 28vw);
+    margin-block: 0;
+  }
 }
 
 .materials__groups {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(20rem, 26%)), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
   gap: var(--s-48) var(--column);
   margin-top: var(--s-48);
 }
@@ -1231,6 +1299,36 @@
   .materials__refs a {
     min-width: 2.75rem;
     min-height: 2.75rem;
+  }
+}
+
+/* ---------- The crack ---------- */
+
+.crack {
+  pointer-events: none;
+}
+
+.crack img {
+  width: 100%;
+  height: auto;
+  mask: linear-gradient(transparent, #000 6% 84%, transparent 99%);
+}
+
+/* On a wide screen he stands beside the title of Contact, which begins next to his hand. */
+@media (min-width: 64rem) {
+  .crack {
+    width: min(50vw, 80svh);
+    margin: 0 0 -56svh auto;
+  }
+
+  .crack img {
+    mask-image: linear-gradient(transparent, #000 6% 84%, transparent 99%), linear-gradient(90deg, transparent, #000 16%);
+    mask-composite: intersect;
+  }
+
+  .contact {
+    position: relative;
+    padding-top: 28svh;
   }
 }
 
@@ -1377,8 +1475,8 @@
 /* ---------- Scroll ---------- */
 
 /*
- * Pictures move a little slower than the page, as if they stood behind it, and titles come up to
- * meet it. All of it follows the scroll, and only by transform.
+ * Pictures move a little slower than the page, as if they stood behind it, two of them are drawn as
+ * they come, and titles are inked. All of it follows the scroll and moves nothing else on the page.
  */
 @supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
   @media (prefers-reduced-motion: no-preference) {
@@ -1406,16 +1504,63 @@
       animation-range: entry 0% contain 60%;
     }
 
-    .evidence h2,
-    .practice h2,
+    /* A brush goes down the dragon, head to tail. */
+    .materials__dragon img {
+      mask: linear-gradient(#000 calc(var(--drawn) * 125% - 25%), transparent calc(var(--drawn) * 125%));
+      animation: is-drawn linear both;
+      animation-timeline: view();
+      animation-range: entry 25% exit 0%;
+    }
+
+    /* The split runs down the paper to the finger that made it. */
+    .crack img {
+      mask-image: linear-gradient(transparent, #000 6% 84%, transparent 99%), linear-gradient(#000 calc(var(--drawn) * 125% - 25%), transparent calc(var(--drawn) * 125%));
+      mask-composite: intersect;
+      animation: is-drawn linear both;
+      animation-timeline: view();
+      animation-range: entry 8% entry 88%;
+    }
+
+    @media (min-width: 64rem) {
+      .crack img {
+        mask-image:
+          linear-gradient(transparent, #000 6% 84%, transparent 99%), linear-gradient(90deg, transparent, #000 16%),
+          linear-gradient(#000 calc(var(--drawn) * 125% - 25%), transparent calc(var(--drawn) * 125%));
+      }
+    }
+
+    /* Titles are wiped on like ink, inside their own box: they never touch what is under them.
+       Those of Evidence and Practice stand still: a link lands on the picture above, with the title at the foot of the screen. */
     .practice li,
     .chronology h2,
     .materials h2,
     .contact h2 {
-      animation: title-rises linear both;
+      animation: title-inks linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 34%;
+      animation-range: entry 0% cover 11%;
     }
+  }
+}
+
+@property --drawn {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
+@keyframes is-drawn {
+  from {
+    --drawn: 0;
+  }
+}
+
+@keyframes title-inks {
+  from {
+    clip-path: inset(-0.2em 100% -0.3em -0.1em);
+  }
+
+  to {
+    clip-path: inset(-0.2em -0.1em -0.3em);
   }
 }
 
@@ -1448,11 +1593,5 @@
 @keyframes print-settles {
   from {
     transform: scale(1.14);
-  }
-}
-
-@keyframes title-rises {
-  from {
-    transform: translateY(3rem);
   }
 }

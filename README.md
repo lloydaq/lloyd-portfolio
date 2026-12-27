@@ -157,7 +157,7 @@ build (the `gh-pages` branch) and CampusSignal from a local run with its
 `public/og.png` is the same picture at the address older links use. `node scripts/make-og.mjs` renders both
 (with `npm run preview` running).
 
-`public/figures/` holds the home page's four pictures in a few widths, AVIF and WebP, made by
+`public/figures/` holds the home page's pictures in a few widths, AVIF and WebP, made by
 `node scripts/make-figures.mjs <folder>`. The originals are not in the repository.
 
 ## Project structure

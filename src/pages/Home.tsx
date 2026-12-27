@@ -32,6 +32,11 @@ const PORTFOLIO_REPO = 'https://github.com/lloydaq/lloyd-portfolio';
 
 /* ---------- Cover ---------- */
 
+/** The samurai's eyes, on a sheet of 1150 by 220 laid over them; scripts/make-figures.mjs cuts the same two out of the picture. */
+const EYES =
+  'M33 80C45 64 55 60 69 62C85 72 105 84 135 90C200 94 240 102 279 110C330 130 370 155 412 173C385 192 330 206 279 206C220 200 160 186 121 167C85 148 60 118 33 80Z' +
+  'M685 190C700 150 716 141 748 135C800 128 850 112 902 90C950 70 985 50 1030 43C1065 41 1095 34 1119 29C1095 52 1070 72 1025 108C990 135 950 157 902 173C850 190 770 200 710 184Z';
+
 /** A keyboard that comes back up to the cover's links finds them faded: go to where they show. */
 const backToCover = (event: FocusEvent<HTMLElement>) => {
   if (event.target.matches(':focus-visible')) window.scrollTo({ top: 0, behavior: 'instant' });
@@ -48,12 +53,17 @@ function Cover() {
           <Glow at="cover" />
           <div className="cover__band" data-name={`${profile.name} `.repeat(3)} aria-hidden="true" />
         </div>
-        {/* The page scrolls into the eye by day, and into the black of the mask by night. */}
+        <div className="cover__fire">
+          <Figure of={figures.fire} />
+        </div>
+        {/* Its eyes are holes. They glow until the page comes close, then the fire shows through, and the page goes in. */}
         <div className="cover__figure">
+          <svg className="cover__eyes" viewBox="0 0 1150 220" aria-hidden="true">
+            <path fill="#f6e2b4" stroke="#f6e2b4" strokeWidth="20" d={EYES} />
+          </svg>
           <Figure of={figures.samurai} first />
-          <svg className="cover__eyes" viewBox="0 0 1150 220" fill="currentColor" aria-hidden="true">
-            <path d="M33 80C45 64 55 60 69 62C85 72 105 84 135 90C200 94 240 102 279 110C330 130 370 155 412 173C385 192 330 206 279 206C220 200 160 186 121 167C85 148 60 118 33 80Z" />
-            <path d="M685 190C700 150 716 141 748 135C800 128 850 112 902 90C950 70 985 50 1030 43C1065 41 1095 34 1119 29C1095 52 1070 72 1025 108C990 135 950 157 902 173C850 190 770 200 710 184Z" />
+          <svg className="cover__lids" viewBox="0 0 1150 220" aria-hidden="true">
+            <path fillRule="evenodd" d={`M-60 -30H1210V250H-60Z${EYES}`} />
           </svg>
         </div>
         <span className="cover__shade" aria-hidden="true" />
@@ -78,7 +88,6 @@ function Cover() {
         <a className="cover__scroll" href="#projects">
           Scroll <ArrowDown />
         </a>
-        <span className="cover__light" aria-hidden="true" />
       </div>
     </section>
   );
@@ -338,6 +347,9 @@ function Materials() {
         <h2 id="materials-h">Materials</h2>
         <p>An index, like the one at the back of a catalogue. The numbers are the works each thing was used in.</p>
       </div>
+      <div className="materials__dragon">
+        <Figure of={figures.dragon} />
+      </div>
       <div className="materials__groups">
         {skills.map((group) => (
           <div key={group.name} className="materials__group">
@@ -436,7 +448,8 @@ function Contact() {
             <h3>Colophon</h3>
             <p>
               Set in Fraunces and Inter Tight. The prints are cut live by a small canvas engine written for this
-              site; they are pictures, not data. No tracking, no cookies, no third-party requests.{' '}
+              site; they are pictures, not data. The figures belong to their artists; the fire is by{' '}
+              <span lang="zh">@狩野千浤</span> on Weibo. No tracking, no cookies, no third-party requests.{' '}
               <a href={PORTFOLIO_REPO}>Read the source</a>.
             </p>
           </div>
@@ -522,6 +535,10 @@ export function Home() {
 
           <Chronology />
           <Materials />
+          {/* One touch, and the paper splits: the way down to Contact. */}
+          <div className="crack">
+            <Figure of={figures.crack} />
+          </div>
           <Contact />
         </Below>
       </main>

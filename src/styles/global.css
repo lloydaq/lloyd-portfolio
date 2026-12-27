@@ -204,6 +204,15 @@ html {
   text-size-adjust: 100%;
 }
 
+/* Pulled past its end, the home page shows more of the ink it ends on. */
+html:has(.site-footer.slab) {
+  background: #15130f;
+}
+
+:root[data-theme='dark']:has(.site-footer.slab) {
+  background: #1a1815;
+}
+
 body {
   margin: 0;
   background: var(--ground);

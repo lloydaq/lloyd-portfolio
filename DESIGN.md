@@ -154,7 +154,7 @@ for prints and `--measure` for text. Six widths are composed: 360, 390, 768, 102
 are square: blocks are cut, not moulded. Rules are thick (6px, ink) or not there; hairlines only
 inside tables.
 
-**Home** (at most 13 desktop screens, 18 phone screens, 1,200 words; the way in and the figures take two)
+**Home** (at most 16 desktop screens, 22 phone screens, 1,200 words; the way in and the figures take five)
 
 | Section | Composition |
 |---|---|
@@ -163,24 +163,27 @@ inside tables.
 | The evidence | Ink slab, opened by a figure as tall as the screen. FlowCast's error leads at full size; the other five figures stand beside it as rows |
 | Practice | Three sentences at title size beside a tall picture that moves slower than the page |
 | Chronology | A horizontal rule of ink notched once per milestone, scroll-snapped |
-| Materials | Six groups in three columns, each entry with the numbers of the works that use it |
+| Materials | Six groups in two columns, each entry with the numbers of the works that use it, beside a dragon as long as the list |
 | Contact | Red slab. The email address straddles its edge, then résumé, availability, colophon beside the machine. The footer is ink |
 
-**The four figures** are pictures the owner chose (27 December 2026) in place of the portrait. Each
-has one section, and none carries information: the samurai leads the cover, the white hood opens the
-evidence, the figure at dusk stands beside Practice, and the machine stands on the footer in Contact.
-The samurai and the machine are cut out of their red, so they stand on the page's own
-(`scripts/make-figures.mjs`). The cover is a poster in two inks: black on red, paper for the letters,
-an ember red by night. The blade never touches the name on a wide screen. The samurai is the page's
-largest paint, so `index.html` preloads it; the other three load as they come near.
+**The figures** are pictures the owner chose (27 December 2026) in place of the portrait. None carries
+information. The samurai leads the cover with a fire in his eyes, the white hood opens the evidence, the
+figure at dusk stands beside Practice, the dragon beside Materials, one touch splits the paper on the way down to
+Contact, and the machine stands on the footer. Those painted on a flat ground are lifted off it, so they stand
+on the page's own in both themes (`scripts/make-figures.mjs`). The cover is a poster in two inks: black on red, paper for
+the letters, an ember red by night. The blade never touches the name on a wide screen. The samurai is the
+page's largest paint, so `index.html` preloads it; the others load as they come near. The painter of the fire
+is named in the colophon, and the painter's mark stays on the file.
 
-**The way in.** The cover stays put for a screen and a half of scrolling and the page goes into the
-samurai. By day one eye opens until it is the paper of the works. By night the eyes pass on either side and the
-works come out of the black. The size doubles in equal steps on the curve of 2 to the x, so the pace never
-changes; the eyes are shapes, not pixels, so their edge stays an edge. It is CSS alone
-(`animation-timeline`), follows the scroll in both directions, and moves only transform and opacity. The bar has no
-blur over the cover, and the light and the passing name leave the drawing once they are covered: both cost
-frames. A browser without scroll timelines, and a visitor with less motion, gets an ordinary first screen.
+**The way in.** The cover stays put for 2.15 screens of scrolling. In the first 1.15 the page goes into the
+samurai: his eyes are holes, the fire shows through them, and one opens until the page is inside the
+painting. In the last one the works come up over it like a sheet of paper. The size doubles in equal steps on
+the curve of 2 to the x, so the pace never changes; the edge of the eye is a shape, not pixels, so it stays an
+edge. It is CSS alone (`animation-timeline`), follows the scroll in both directions, and moves only transform
+and opacity. The stage is `100lvh` high: a phone's address bar folds away on the first scroll, and at `100svh`
+the works showed under it. The bar has no blur over the cover, and the light and the passing name leave the
+drawing once they are covered: both cost frames. A browser without scroll timelines, a visitor with less
+motion and a screen too low for the words get an ordinary first screen.
 
 **Glass** is on two things only: the bar, which floats over everything, and the project labels, which
 lie over the edge of their prints. A thin light edge, a soft shadow, and a tint as thin as AA allows
@@ -248,7 +251,8 @@ the prints run longer.
 - **Wipe.** A pointer that comes to a plate, or keyboard focus, wipes in the real screenshot;
   touch gets a button. A pointer that only rests while the page scrolls under it changes nothing.
 - The page never scrolls anywhere the visitor did not send it. Only the cover stays put while it scrolls (see The way in); below it, pictures
-  move slower than the page and titles rise 3rem to meet it, tied to the scroll. With reduced motion, from the system or the site's switch
+  move slower than the page, the dragon and the crack are drawn as they come, and titles are wiped on inside their own box (not those of Evidence and Practice, which have a picture above), tied to the scroll.
+  A title never moves over what follows it, and is whole wherever a link lands. With reduced motion, from the system or the site's switch
   (`m`), motion is removed, not shortened.
 
 The **ink theme switch** (`themeSwitch.ts`, published as Inkshift) bleeds from the exact point

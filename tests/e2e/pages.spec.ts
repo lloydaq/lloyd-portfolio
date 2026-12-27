@@ -14,6 +14,8 @@ for (const { name, path } of pages) {
       const images = page.locator('img');
       for (let i = 0; i < (await images.count()); i++) {
         const img = images.nth(i);
+        // The fire behind the samurai's eyes is only there where the page can go in.
+        if (await img.evaluate((el) => !el.getClientRects().length && Boolean(el.closest('.cover__fire')))) continue;
         await img.scrollIntoViewIfNeeded();
         await expect
           .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0), {

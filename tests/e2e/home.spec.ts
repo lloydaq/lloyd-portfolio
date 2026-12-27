@@ -68,7 +68,7 @@ test.describe('the way in', () => {
   const look = (page: Page) =>
     page.evaluate(() => {
       const opacity = (s: string) => Number(getComputedStyle(document.querySelector(s)!).opacity);
-      return { scale: Number(getComputedStyle(document.querySelector('.cover__figure')!).scale.replace('none', '1')), words: opacity('.cover__words'), stage: opacity('.cover__stage') };
+      return { scale: Number(getComputedStyle(document.querySelector('.cover__figure')!).scale.replace('none', '1')), words: opacity('.cover__words'), fire: opacity('.cover__fire') };
     });
 
   for (const colorScheme of ['light', 'dark'] as const) {
@@ -76,9 +76,9 @@ test.describe('the way in', () => {
       await page.emulateMedia({ colorScheme, reducedMotion: 'no-preference' });
       await open(page, '/');
       test.skip(!(await timeline(page)), 'No scroll timelines here: the cover is an ordinary first screen.');
-      expect(await look(page)).toEqual({ scale: 1, words: 1, stage: 1 });
+      expect(await look(page)).toEqual({ scale: 1, words: 1, fire: 0 });
       const at = async (share: number) => {
-        await page.evaluate((k) => window.scrollTo({ top: k * 1.5 * innerHeight, behavior: 'instant' }), share);
+        await page.evaluate((k) => window.scrollTo({ top: k * 2.15 * innerHeight, behavior: 'instant' }), share);
         // The look follows with the next frames: wait until it holds still.
         let last = '';
         await expect.poll(async () => {
@@ -90,17 +90,22 @@ test.describe('the way in', () => {
         return look(page);
       };
       const sizes = [];
-      for (const share of [0.1, 0.2, 0.3, 0.4, 0.5]) sizes.push((await at(share)).scale);
+      for (const share of [0.07, 0.14, 0.21, 0.28, 0.35]) sizes.push((await at(share)).scale);
       expect(sizes).toEqual([...sizes].sort((a, b) => a - b));
       expect(sizes[4]).toBeGreaterThan(8);
       expect((await look(page)).words).toBe(0);
+      await expect.poll(async () => (await look(page)).fire).toBe(1);
+      // Through the eye: nothing of the figure is left, and the works have not begun.
+      await at(0.535);
+      const [left, works] = await page.evaluate(() => [Number(getComputedStyle(document.querySelector('.cover__figure')!).opacity), document.querySelector('#projects')!.getBoundingClientRect().top - innerHeight]);
+      expect(left).toBeLessThan(0.3);
+      expect(works).toBeGreaterThanOrEqual(-1);
+      // And at the end of the way they lie over all of it, and can be clicked.
       await at(1);
-      await expect.poll(async () => (await look(page)).stage).toBe(0);
-      // What is behind can be clicked, although the cover still lies over it.
-      const top = await page.evaluate(() => document.elementFromPoint(innerWidth / 2, innerHeight / 2)!.closest('.cover'));
-      expect(top).toBeNull();
+      const reach = await page.evaluate(() => [0.1, 0.5, 0.95].map((y) => Boolean(document.elementFromPoint(innerWidth / 2, innerHeight * y)!.closest('.cover'))));
+      expect(reach).toEqual([false, false, false]);
       await at(0);
-      await expect.poll(() => look(page)).toEqual({ scale: 1, words: 1, stage: 1 });
+      await expect.poll(() => look(page)).toEqual({ scale: 1, words: 1, fire: 0 });
     });
   }
 
@@ -141,13 +146,30 @@ test.describe('the way in', () => {
   });
 });
 
-test('the other three figures wait until they are near, and say nothing to a screen reader', async ({ page }) => {
+test('a title is whole where a link lands on it, and never lies on what follows it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  for (const [width, height] of [[390, 844], [1440, 900], [1920, 1080]] as const) {
+    await page.setViewportSize({ width, height });
+    await open(page, '/');
+    for (const id of ['evidence', 'practice', 'about', 'engineering', 'contact']) {
+      const title = page.locator(`#${id} h2`);
+      await page.evaluate((to) => document.getElementById(to)!.scrollIntoView({ behavior: 'instant' }), id);
+      await expect.poll(() => title.evaluate((e) => getComputedStyle(e).clipPath), { message: `${id} at ${width}` }).toMatch(/^(none|inset\(-[\d.]+px (calc\(0% - [\d.]+px\)|-[\d.]+px) -[\d.]+px( -[\d.]+px)?\))$/);
+      expect(await title.evaluate((e) => getComputedStyle(e).transform), id).toBe('none');
+      // These two open with a picture.
+      if (id !== 'evidence' && id !== 'practice') expect((await title.boundingBox())!.y, `${id} at ${width}`).toBeLessThan(height * 0.45);
+    }
+  }
+});
+
+test('the other figures wait until they are near, and say nothing to a screen reader', async ({ page }) => {
   const fetched: string[] = [];
   page.on('request', (r) => r.url().includes('/figures/') && fetched.push(r.url()));
   await open(page, '/');
   await page.waitForLoadState('networkidle');
-  expect(fetched.filter((url) => !url.includes('samurai'))).toEqual([]);
-  for (const [section, name] of [['.evidence__figurehead', 'hood'], ['.practice__view', 'dusk'], ['.contact__figure', 'robot']] as const) {
+  // The fire is behind the eyes, on the first screen.
+  expect(fetched.filter((url) => !/samurai|fire/.test(url))).toEqual([]);
+  for (const [section, name] of [['.evidence__figurehead', 'hood'], ['.practice__view', 'dusk'], ['.materials__dragon', 'dragon'], ['.crack', 'crack'], ['.contact__figure', 'robot']] as const) {
     const img = page.locator(`${section} img`);
     await expect(img).toHaveAttribute('alt', '');
     await img.scrollIntoViewIfNeeded();
@@ -270,7 +292,7 @@ test.describe('the works', () => {
     const page = await context.newPage();
     const shots: { url: string; bytes: number }[] = [];
     page.on('response', async (r) => {
-      if (/\.(avif|webp|png)$/.test(r.url()) && !r.url().includes('/figures/samurai')) shots.push({ url: r.url(), bytes: (await r.body()).length });
+      if (/\.(avif|webp|png)$/.test(r.url()) && !r.url().includes('/figures/')) shots.push({ url: r.url(), bytes: (await r.body()).length });
     });
     await open(page, '/');
     const button = page.locator('#tnd').getByRole('button', { name: 'Show screenshot of TND' });
@@ -388,9 +410,9 @@ test('copy email reports the result', async ({ page, browserName }) => {
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('lloyd25dsouza@gmail.com');
 });
 
-test('the page stays short: 13 screens on a desktop, 18 on a phone, 1,200 words', async ({ browser, browserName }) => {
+test('the page stays short: 16 screens on a desktop, 22 on a phone, 1,200 words', async ({ browser, browserName }) => {
   test.skip(browserName !== 'chromium', 'Measured once, in Chromium.');
-  for (const [width, height, most, touch] of [[1440, 900, 13, false], [390, 844, 18, true]] as const) {
+  for (const [width, height, most, touch] of [[1440, 900, 16, false], [390, 844, 22, true]] as const) {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
     const page = await context.newPage();
     await open(page, '/');
@@ -443,9 +465,9 @@ test.describe('without moving art', () => {
     });
     const shown = () => page.locator('.art[data-art="tnd"] use').filter({ visible: true }).evaluateAll((els) => els.map((e) => e.getAttribute('href')));
     await open(page, '/');
-    expect(await shown()).toEqual(['/art/tnd.svg#art']);
+    await expect.poll(shown).toEqual(['/art/tnd.svg#art']);
     await open(page, '/work/tnd/');
-    expect(await shown()).toEqual(['/art/tnd-wide.svg#art']);
+    await expect.poll(shown).toEqual(['/art/tnd-wide.svg#art']);
     const box = await page.locator('.case-cover use').filter({ visible: true }).evaluate((u: SVGUseElement) => u.getBBox().width);
     expect(box).toBeGreaterThan(1000);
   });
