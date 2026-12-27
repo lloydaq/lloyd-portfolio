@@ -46,7 +46,7 @@ export const hackathons: Entry[] = [
   },
 ];
 
-export const leadership: Entry[] = [
+export const volunteering: Entry[] = [
   {
     title: 'AIvibeX',
     context: 'Mangalore Institute of Technology and Engineering',
@@ -101,7 +101,7 @@ export const resumeProjects: ResumeProject[] = [
     stack: 'Python, FastAPI, Pydantic, Ollama, Trafilatura, HTTPX; HTML, CSS, JavaScript',
     status: 'runs locally, not deployed · github.com/lloydaq/TND-The-News-Detector',
     points: [
-      'Built a fact-checker: a local LLM pulls up to 5 claims per article and checks each against GNews and GDELT.',
+      'Built a misinformation risk checker: a local LLM pulls up to 5 claims per article, each checked against GNews and GDELT.',
       'Designed a deterministic 0–100 risk score; failed runs are marked DEGRADED; 159 pytest tests, Playwright CI.',
     ],
   },

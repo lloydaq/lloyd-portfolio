@@ -84,12 +84,12 @@
 
 .pipeline__tag {
   position: absolute;
-  padding-inline: 2px;
+  padding-inline: var(--s-4);
   background: var(--ground);
   color: var(--secondary);
   font-size: clamp(0.6875rem, 1.9cqi, 0.8125rem);
-  font-weight: 560;
-  line-height: 1.2;
+  font-weight: 600;
+  line-height: var(--lh-title);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -102,9 +102,9 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 0.15em;
+  gap: var(--s-4);
   margin: 0;
-  padding: 0 0.8em;
+  padding: 0 var(--s-8);
   border: 2px solid var(--ink);
   background: var(--ground);
   color: var(--ink);
@@ -134,14 +134,14 @@
 }
 
 .stage__label {
-  font-weight: 620;
-  line-height: 1.15;
+  font-weight: 600;
+  line-height: var(--lh-title);
 }
 
 .stage__sub {
   color: var(--secondary);
   font-size: 0.86em;
-  line-height: 1.2;
+  line-height: var(--lh-title);
 }
 
 .stage[aria-pressed='true'] .stage__sub {
@@ -151,8 +151,8 @@
 /* Detail panel */
 .pipeline__detail {
   min-height: 11.5rem;
-  margin-top: 1.5rem;
-  padding-top: 1rem;
+  margin-top: var(--s-24);
+  padding-top: var(--s-16);
   border-top: 2px solid var(--ink);
 }
 
@@ -169,19 +169,19 @@
 }
 
 .stage-spec__specs {
-  margin: 0.75rem 0 0;
+  margin: var(--s-16) 0 0;
   padding: 0;
   list-style: none;
-  font-size: 0.9375rem;
+  font-size: var(--fs-0);
 }
 
 .stage-spec__specs li {
   position: relative;
-  padding-left: 1.5rem;
+  padding-left: var(--s-24);
 }
 
 .stage-spec__specs li + li {
-  margin-top: 0.5rem;
+  margin-top: var(--s-8);
 }
 
 .stage-spec__specs li::before {
@@ -196,13 +196,13 @@
 .stage-spec__files {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  margin-top: 0.75rem;
+  gap: var(--s-4) var(--s-16);
+  margin-top: var(--s-16);
   color: var(--secondary);
 }
 
 .stage-spec__files code {
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
 }
 
 /* On wide screens the detail stands beside the diagram, so picking a stage never changes text
@@ -211,7 +211,7 @@
   .pipeline {
     display: grid;
     grid-template-columns: minmax(0, 13fr) minmax(0, 6fr);
-    column-gap: 2.5rem;
+    column-gap: var(--s-48);
   }
 
   .pipeline__detail {
@@ -228,17 +228,17 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  margin-top: 1rem;
+  gap: var(--s-8) var(--s-24);
+  margin-top: var(--s-16);
   color: var(--secondary);
-  font-size: 0.9375rem;
+  font-size: var(--fs-0);
 }
 
 .pipeline__legend {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--s-8);
 }
 
 .legend-line {
@@ -249,7 +249,7 @@
 
 .legend-line + .legend-line,
 .pipeline__legend .legend-line:not(:first-child) {
-  margin-left: 0.75rem;
+  margin-left: var(--s-16);
 }
 
 .legend-line--dashed {
@@ -267,7 +267,7 @@
 
 .pipeline__list > li {
   position: relative;
-  padding-left: 1.5rem;
+  padding-left: var(--s-24);
 }
 
 /* The connecting rule between stages. */
@@ -306,20 +306,20 @@
 }
 
 .pipeline__list > li + li {
-  margin-top: 0.5rem;
+  margin-top: var(--s-8);
 }
 
 .pipeline__list .stage {
   width: 100%;
   min-height: 3.25rem;
-  padding-block: 0.5rem;
-  font-size: 0.9375rem;
+  padding-block: var(--s-8);
+  font-size: var(--fs-0);
 }
 
 /* Inline specs hang from the selected stage as its body, clear of the rail. */
 .pipeline__list .stage-spec {
-  margin-bottom: 0.5rem;
-  padding: 0.5rem 1rem 1rem;
+  margin-bottom: var(--s-8);
+  padding: var(--s-8) var(--s-16) var(--s-16);
   border: 2px solid var(--ink);
   border-top: 0;
 }
@@ -336,26 +336,26 @@
 
 /* The per-claim loop: a dotted bracket, as in the diagram's loop frame. */
 .pipeline__list > li[data-loop] {
-  padding-right: 0.75rem;
+  padding-right: var(--s-16);
   border-right: 2px dotted var(--faint);
 }
 
 .pipeline__list > li[data-loop='first'] {
-  padding-top: 0.25rem;
+  padding-top: var(--s-4);
   border-top: 2px dotted var(--faint);
 }
 
 .pipeline__list > li[data-loop='last'] {
-  padding-bottom: 0.75rem;
+  padding-bottom: var(--s-16);
   border-bottom: 2px dotted var(--faint);
 }
 
 .pipeline__loop-label {
   display: block;
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--s-8);
   color: var(--secondary);
-  font-size: 0.75rem;
-  font-weight: 560;
+  font-size: var(--fs-xs);
+  font-weight: 600;
 }
 
 @container pipeline (max-width: 479.98px) {

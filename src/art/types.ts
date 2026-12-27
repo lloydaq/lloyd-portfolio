@@ -1,4 +1,4 @@
-export type ArtId = 'cover' | 'tnd' | 'datasentry' | 'flowcast' | 'campussignal' | 'scamuraii' | 'inkshift';
+export type ArtId = 'tnd' | 'datasentry' | 'flowcast' | 'campussignal' | 'scamuraii' | 'inkshift';
 
 /** Colours come from the page's CSS (styles/art.css), so each theme has one source. */
 export interface Tones {
@@ -9,8 +9,6 @@ export interface Tones {
   /** Two further inks, used sparingly. */
   a: string;
   b: string;
-  /** Cover only: one ink from each project's print. */
-  extra: string[];
 }
 
 export interface Pointer {

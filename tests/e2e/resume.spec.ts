@@ -4,7 +4,7 @@ import { open } from './helpers';
 test('the page holds the whole résumé, says what he is looking for, and shows no phone or score', async ({ page }) => {
   await open(page, '/resume/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lloyd Dsouza');
-  for (const heading of ['Education', 'Projects', 'Hackathons', 'Skills', 'Certification', 'Leadership'])
+  for (const heading of ['Education', 'Projects', 'Hackathons', 'Skills', 'Certification', 'Volunteering'])
     await expect(page.getByRole('heading', { name: heading, level: 2 })).toBeVisible();
   const sheet = page.locator('.cv-sheet');
   await expect(sheet).toContainText('Open to ML and software engineering internships');
@@ -44,4 +44,13 @@ test('both say when availability was confirmed, and carry every caveat', async (
     await expect(sheet).toContainText('ready-made English calls');
     await expect(sheet).toContainText('live voice calls are offline');
   }
+});
+
+test('the one-page résumé prints on one page', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium writes PDFs.');
+  await page.emulateMedia({ media: 'print', colorScheme: 'light', reducedMotion: 'reduce' });
+  await open(page, '/resume/');
+  await page.evaluate(() => document.fonts.ready);
+  const pdf = await page.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true });
+  expect(pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g)).toHaveLength(1);
 });

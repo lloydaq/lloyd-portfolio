@@ -8,7 +8,7 @@
 import type { Entry } from './resume';
 
 export const fullSummary =
-  'AI/ML engineering student at MITE (CGPA 8.43) who builds complete applications around AI and data: the model, the input handling and checks around it, the backend, and an interface that says plainly what was found and what could not be checked. Five applications built end to end and an open-source library: a voice-AI app that placed in the top 10 at the ForgeX 2026 hackathon, a fact-checking pipeline on a local LLM, a dataset diagnostics tool, a traffic forecaster comparing a graph neural network with gradient boosting, a multi-tenant campus platform, and an ink theme-transition library on npm.';
+  'AI/ML engineering student at MITE (CGPA 8.43) who builds complete applications around AI and data: the model, the input handling and checks around it, the backend, and an interface that says plainly what was found and what could not be checked. Five applications built end to end and an open-source library: a voice-AI app that placed in the top 10 at the ForgeX 2026 hackathon, a misinformation risk checker on a local LLM, a dataset diagnostics tool, a traffic forecaster comparing a graph neural network with gradient boosting, a multi-tenant campus platform, and an ink theme-transition library on npm.';
 
 interface FullProject {
   id: string;
@@ -36,7 +36,7 @@ export const fullProjects: FullProject[] = [
       'Built three ways to take a call: a live voice agent that fetches its prompt, models and tools (log a slip, end the drill) from an HMAC-signed webhook; a browser talk mode as fallback; and a tap-to-reply drill that needs no microphone.',
       'Built the family report: slips with their time into the call, pass or not, score, hang-up time, weak-spot tactic, belt levels (White, Orange, Green, Black), and AI-written tips for the family and the parent, with rule-based tips as fallback.',
       'Wrote the safety rules into code, not the prompt: a fixed practice-call notice opens every call, organisations are fictional, the caller never asks for an OTP, PIN or ID number, digits are redacted from stored slips, and no audio is stored.',
-      'Cut the wait to answer a call from 5–10 s to 0.5 s by writing the script in the background when the call is sent; a failed live call falls back to talk mode in 0.1 s instead of a 25 s timeout.',
+      'Cut the wait to answer a call from 5–10 s to 0.5 s once its script is ready, by writing it in the background when the call is sent; when live calls aren’t available, the app switches to talk mode in 0.1 s instead of waiting 25 s.',
       'Tested the accounts flow end to end with real tokens (22 checks, such as a stranger being unable to send a call to someone else’s parent). The ForgeX AI key expired on 6 December 2026: the site now plays ready-made English calls with the browser’s own voice, and live voice calls are offline.',
     ],
   },

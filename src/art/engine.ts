@@ -20,12 +20,9 @@ const PRESS_MS = 300;
 
 interface ArtModule {
   make: Make;
-  /** Adds what a piece needs from the page (the cover's letters). */
-  prepare?: (stage: Stage, surface: HTMLElement, opening: boolean) => Stage;
 }
 
 const pieces: Record<ArtId, () => Promise<ArtModule>> = {
-  cover: () => import('./cover'),
   tnd: () => import('./tnd'),
   datasentry: () => import('./datasentry'),
   flowcast: () => import('./flowcast'),
@@ -36,7 +33,6 @@ const pieces: Record<ArtId, () => Promise<ArtModule>> = {
 
 /** Each work's seed, so it is the same picture on every visit and in its poster. */
 export const SEEDS: Record<ArtId, number> = {
-  cover: 2028,
   tnd: 11,
   datasentry: 20,
   flowcast: 207,
@@ -53,7 +49,6 @@ function readTones(el: Element): Tones {
     block: v('--art-block'),
     a: v('--art-a'),
     b: v('--art-b'),
-    extra: [1, 2, 3, 4, 5, 6].map((n) => v(`--art-extra-${n}`)).filter(Boolean),
   };
 }
 
@@ -71,7 +66,7 @@ const RUSH_MS = 2600;
 export async function hang(canvas: HTMLCanvasElement, id: ArtId): Promise<(() => void) | null> {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  const { make, prepare } = await pieces[id]();
+  const { make } = await pieces[id]();
   // The words sit over some works, so the whole frame listens, not just the canvas.
   const surface = canvas.closest<HTMLElement>('[data-art-surface]') ?? canvas.parentElement ?? canvas;
 
@@ -106,16 +101,11 @@ export async function hang(canvas: HTMLCanvasElement, id: ArtId): Promise<(() =>
     const first = !stage;
     frame ||= frameFor(w);
     stage = { w, h, seed: SEEDS[id], tones: readTones(canvas), density: densityFor(w) };
-    // The opening is for arrivals at the top of the page, once.
-    const opening = first && !prefersReducedMotion() && window.scrollY < 80 && !window.location.hash;
-    if (prepare) stage = prepare(stage, surface, opening);
     piece = make(stage);
-    if (first && !(prepare && opening)) clock = piece.still;
+    if (first) clock = piece.still;
     if (prefersReducedMotion()) clock = Math.max(clock, piece.still);
     paint();
     canvas.parentElement!.dataset.hung = 'true';
-    // The cover's poster lies with the name, not beside the canvas.
-    if (id === 'cover') surface.dataset.hung = 'true';
   };
 
   const tick = (now: number) => {

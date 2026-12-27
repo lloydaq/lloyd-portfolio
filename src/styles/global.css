@@ -1,3 +1,4 @@
+@import './tokens.css';
 @import './art.css';
 
 /* Cut from @fontsource to the characters and axes used here (npm run fonts). */
@@ -16,13 +17,7 @@
 @font-face {
   font-family: 'Inter Tight';
   src: url('../fonts/inter-tight.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'JetBrains Mono';
-  src: url('../fonts/jetbrains-mono.woff2') format('woff2');
-  font-weight: 100 900;
+  font-weight: 400 600;
   font-display: swap;
 }
 /* Stand-ins that take up the same room while the real faces load, so nothing jumps. */
@@ -44,7 +39,7 @@
   line-gap-override: 0%;
 }
 
-/* ---------- Tokens ---------- */
+/* ---------- Colour (space and type: tokens.css) ---------- */
 
 :root {
   --ground: #f3eee4;
@@ -57,17 +52,18 @@
   --accent: #d6402b;
   --accent-text: #b3321f;
 
-  --display: 'Fraunces', 'Display Stand-in', serif;
-  --text: 'Inter Tight', 'Text Stand-in', system-ui, sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  /* Glass, solid until the block below finds that it can be frosted. Two depths: the project labels
+     lie on the prints, and the bar floats over everything. */
+  --glass-label: var(--raised);
+  --glass-bar: var(--ground);
+  --glass-edge: var(--hairline);
+  --glass-label-shadow: 0 8px 32px rgb(21 19 15 / 0.12);
+  --glass-bar-shadow: 0 4px 24px rgb(21 19 15 / 0.08);
 
-  --small: 0.9375rem;
-  --tiny: 0.8125rem;
-  --title: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
+  /* The light at its brightest. By day it is faint and leans to amber: red turns this paper pink,
+     and anything less red than the paper itself makes it look dirty (glow.test.ts). */
+  --glow: rgb(255 146 62 / 0.09);
 
-  --gutter: clamp(1.25rem, 3.4vw, 4rem);
-  --gap: 1.5rem;
-  --room: clamp(5rem, 3rem + 6vw, 9rem);
   --header: 4rem;
 
   --settle: cubic-bezier(0.16, 1, 0.3, 1);
@@ -83,7 +79,72 @@
   --hairline: #2a2723;
   --accent: #ff6a4d;
   --accent-text: #ff6a4d;
+  --glass-label-shadow: 0 8px 32px rgb(0 0 0 / 0.5);
+  --glass-bar-shadow: 0 4px 24px rgb(0 0 0 / 0.4);
+  --glow: rgb(200 48 28 / 0.25);
   color-scheme: dark;
+}
+
+/*
+ * What shows through glass can be anything from black to white, so text on it is set in stronger
+ * colours, and the tints are as thin as WCAG AA allows over both (glass.test.ts works it out).
+ */
+.glass {
+  --secondary: #3f3b35;
+  --faint: #3f3b35;
+  --accent-text: #8a2010;
+}
+
+:root[data-theme='dark'] .glass,
+.glass[data-over-cover] {
+  --secondary: #d3ccbf;
+  --faint: #d3ccbf;
+  --accent-text: #ffa48f;
+}
+
+/* Over the hero, which is dark in both themes, the bar is too. */
+.glass[data-over-cover] {
+  --ground: #0f0e0c;
+  --ink: #f3eee4;
+  --glass-bar: var(--ground);
+  --glass-edge: #2a2723;
+  --glass-bar-shadow: none;
+  color: var(--ink);
+  color-scheme: dark;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
+    :root {
+      --glass-label: rgb(251 248 242 / 0.78);
+      --glass-bar: rgb(243 238 228 / 0.8);
+      --glass-edge: rgb(255 255 255 / 0.6);
+    }
+
+    :root[data-theme='dark'] {
+      --glass-label: rgb(26 24 21 / 0.8);
+      --glass-bar: rgb(15 14 12 / 0.78);
+      --glass-edge: rgb(255 255 255 / 0.16);
+    }
+
+    .glass[data-over-cover] {
+      --glass-bar: rgb(15 14 12 / 0.78);
+      --glass-edge: rgb(255 255 255 / 0.12);
+    }
+
+    /* A lighter blur on phones, where it costs more. */
+    .site-header {
+      -webkit-backdrop-filter: blur(10px) saturate(1.4);
+      backdrop-filter: blur(10px) saturate(1.4);
+    }
+
+    @media (min-width: 64rem) {
+      .site-header {
+        -webkit-backdrop-filter: blur(20px) saturate(1.4);
+        backdrop-filter: blur(20px) saturate(1.4);
+      }
+    }
+  }
 }
 
 /* A slab of solid colour. It re-maps the tokens, so nothing inside needs rules of its own. */
@@ -144,7 +205,7 @@ body {
   margin: 0;
   background: var(--ground);
   color: var(--ink);
-  font: 400 clamp(1.0625rem, 1rem + 0.2vw, 1.125rem) / 1.6 var(--text);
+  font: 400 var(--fs-0) / var(--lh-body) var(--text);
   font-variant-numeric: lining-nums;
   -webkit-font-smoothing: antialiased;
   accent-color: var(--accent);
@@ -180,20 +241,26 @@ h2,
   font-family: var(--display);
   font-weight: 900;
   letter-spacing: -0.03em;
-  line-height: 0.92;
+  line-height: var(--lh-head);
   text-wrap: balance;
   word-spacing: 0.07em;
 }
 
 h2 {
-  font-size: clamp(3rem, 1.4rem + 6vw, 7.5rem);
+  font-size: var(--fs-display);
 }
 
 h3,
 .title {
-  font: 600 var(--title) / 1.15 var(--display);
+  font: 600 var(--fs-title) / var(--lh-title) var(--display);
   letter-spacing: -0.01em;
   text-wrap: balance;
+}
+
+b,
+strong,
+th {
+  font-weight: 600;
 }
 
 p {
@@ -249,7 +316,7 @@ code,
 kbd,
 pre {
   font-family: var(--mono);
-  font-size: 0.86em;
+  font-size: 0.8em;
   font-variant-ligatures: none;
 }
 
@@ -272,19 +339,18 @@ code {
 
 .meta {
   color: var(--faint);
-  font: 400 var(--tiny) / 1.5 var(--mono);
+  font: 400 var(--fs-xs) / var(--lh-body) var(--text);
 }
 
-/* The terms of a wall label: small caps in the mono, value beside or below. */
+/* The terms of a wall label: small and quiet, value beside or below. */
 .terms dt {
   color: var(--faint);
-  font: 400 1.0625rem / 1.3 var(--mono);
-  font-variant-caps: all-small-caps;
+  font: 400 var(--fs-0) / var(--lh-title) var(--text);
 }
 
 .terms dd {
-  font-size: var(--small);
-  line-height: 1.45;
+  font-size: var(--fs-0);
+  line-height: var(--lh-body);
   text-wrap: pretty;
 }
 
@@ -395,10 +461,13 @@ code {
   z-index: 10;
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--s-16);
   height: var(--header);
   padding-right: var(--gutter);
-  background: var(--ground);
+  border-bottom: 1px solid var(--glass-edge);
+  background: var(--glass-bar);
+  box-shadow: var(--glass-bar-shadow);
+  transition: background-color 250ms, border-color 250ms;
 }
 
 .skip-link {
@@ -406,7 +475,7 @@ code {
   top: 0.5rem;
   left: calc(var(--header) + 1rem);
   z-index: 1;
-  padding: 0.75rem 1rem;
+  padding: var(--s-16) var(--s-16);
   background: var(--ink);
   color: var(--ground);
   transform: translateY(-5rem);
@@ -421,10 +490,10 @@ code {
   display: grid;
   place-items: center;
   width: calc(var(--header) + var(--gutter) * 0.5);
-  height: var(--header);
+  height: 100%;
   background: var(--ink);
   color: var(--ground);
-  font: 900 1.75rem / 1 var(--display);
+  font: 900 var(--fs-2) / 1 var(--display);
   letter-spacing: -0.05em;
   text-decoration: none;
   transition: font-variation-settings 300ms var(--settle);
@@ -440,38 +509,38 @@ code {
 
 .site-nav ul {
   display: flex;
-  gap: 0.25rem;
+  gap: var(--s-4);
 }
 
 .site-nav a {
   display: flex;
   align-items: center;
   min-height: 2.75rem;
-  padding-inline: 0.75rem;
-  font-size: var(--small);
-  font-weight: 540;
+  padding-inline: var(--s-16);
+  font-size: var(--fs-0);
+  font-weight: 400;
   text-decoration: none;
 }
 
 .site-tools {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  margin-right: -0.7rem;
+  gap: var(--s-4);
+  margin-right: calc(-1 * var(--s-8));
 }
 
 .tool {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: var(--s-8);
   min-width: 2.75rem;
   min-height: 2.75rem;
-  padding: 0 0.7rem;
+  padding: 0 var(--s-8);
   border: 0;
   background: none;
-  font-size: var(--small);
-  font-weight: 540;
+  font-size: var(--fs-0);
+  font-weight: 400;
 }
 
 /* A press shows at once, before anything it starts. */
@@ -521,10 +590,10 @@ code {
 }
 
 kbd {
-  padding: 0.05rem 0.4rem;
+  padding: var(--s-4) var(--s-8);
   box-shadow: inset 0 0 0 1px var(--faint);
   color: var(--secondary);
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
 }
 
 .tool__narrow {
@@ -569,41 +638,55 @@ kbd {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--s-16);
 }
 
 .button {
+  --button-pad: var(--s-24);
+  min-height: 3rem;
+  font-size: var(--fs-0);
+  font-weight: 600;
+  line-height: var(--lh-title);
+  text-decoration: none;
+}
+
+.button,
+.button__face {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
-  min-height: 3rem;
-  padding: 0.5rem 1.25rem;
+  gap: var(--s-8);
+  padding: var(--s-8) var(--button-pad);
   border: 2px solid var(--ink);
   border-radius: 0;
   background: none;
   color: var(--ink);
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1.2;
-  text-decoration: none;
   transition:
     background-color 200ms,
     color 200ms;
 }
 
+/* The main button is a still frame that takes the click, and a face that can lean (glide.ts). */
 .button--primary {
+  padding: 0;
+  border: 0;
+}
+
+.button__face {
+  flex: 1;
+  align-self: stretch;
   background: var(--ink);
   color: var(--ground);
+  pointer-events: none;
 }
 
 @media (hover: hover) {
-  .button:hover {
+  .button:hover:not(.button--primary) {
     background: var(--ink);
     color: var(--ground);
   }
 
-  .button--primary:hover {
+  .button--primary:hover .button__face {
     background: none;
     color: var(--ink);
   }
@@ -616,9 +699,9 @@ kbd {
 .back-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--s-8);
   min-height: 2.75rem;
-  font-size: var(--small);
+  font-size: var(--fs-0);
 }
 
 /* ---------- Prints ---------- */
@@ -690,21 +773,21 @@ kbd {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 2rem;
-  padding: 1.25rem var(--gutter);
-  font-size: var(--small);
+  gap: var(--s-8) var(--s-32);
+  padding: var(--s-24) var(--gutter);
+  font-size: var(--fs-0);
 }
 
 .site-footer ul {
   display: flex;
-  margin-inline: -0.75rem;
+  margin-inline: calc(-1 * var(--s-16));
 }
 
 .site-footer li a {
   display: flex;
   align-items: center;
   min-height: 2.75rem;
-  padding-inline: 0.75rem;
+  padding-inline: var(--s-16);
 }
 
 @media (hover: none) {
@@ -720,10 +803,10 @@ kbd {
   z-index: 30;
   width: max-content;
   max-width: calc(100vw - 2.5rem);
-  padding: 0.75rem 1.25rem;
+  padding: var(--s-16) var(--s-24);
   background: var(--ink);
   color: var(--ground);
-  font-size: var(--small);
+  font-size: var(--fs-0);
   translate: -50% 0;
 }
 

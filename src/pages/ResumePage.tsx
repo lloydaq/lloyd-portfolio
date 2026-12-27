@@ -8,7 +8,7 @@ import {
   certifications,
   education,
   hackathons,
-  leadership,
+  volunteering,
   resume,
   resumeProjects,
   resumeSkills,
@@ -47,7 +47,9 @@ function ResumeHead({ variant, children }: { variant: Variant; children: ReactNo
             href={full ? RESUME_FULL_PDF : RESUME_PDF}
             download={full ? 'Lloyd-Dsouza-Resume-Detailed.pdf' : 'Lloyd-Dsouza-Resume.pdf'}
           >
-            <Download /> Download PDF
+            <span className="button__face">
+              <Download /> Download PDF
+            </span>
           </a>
           <a className="button" href={full ? RESUME_PAGE : RESUME_FULL_PAGE}>
             {full ? 'One-page version' : 'Detailed version'}
@@ -174,8 +176,8 @@ export function ResumePage({ variant = 'short' }: { variant?: Variant }) {
             <CertificationList items={certifications} />
           </Section>
 
-          <Section id="cv-leadership" title="Leadership">
-            <EntryList items={leadership} />
+          <Section id="cv-volunteering" title="Volunteering">
+            <EntryList items={volunteering} />
           </Section>
         </ResumeHead>
       </main>

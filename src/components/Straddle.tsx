@@ -3,7 +3,7 @@ import type { ArtId } from '../art/types';
 
 interface StraddleProps {
   /** The work whose ink the block is printed in. */
-  art: Exclude<ArtId, 'cover'>;
+  art: ArtId;
   /** Shared transition name (`title-<id>`) and the page it leads to: see titleMorph.ts. */
   morph?: string;
   morphHref?: string;

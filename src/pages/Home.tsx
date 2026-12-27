@@ -1,20 +1,23 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
-import { Artwork, CoverPoster } from '../components/Artwork';
+import { Artwork } from '../components/Artwork';
 import { Below } from '../components/Below';
 import { Whole } from '../components/Code';
 import { Footer } from '../components/Footer';
+import { Glow } from '../components/Glow';
 import { Header } from '../components/Header';
-import { ArrowLeft, ArrowRight } from '../components/Icons';
+import { ArrowDown, ArrowLeft, ArrowRight } from '../components/Icons';
 import { Straddle } from '../components/Straddle';
 import { ThemedShot } from '../components/ThemedShot';
 import { switchTheme } from '../components/themeSwitch';
 import { useCopy } from '../components/useCopy';
-import { certifications, education, leadership } from '../content/resume';
+import { certifications, education, volunteering } from '../content/resume';
 import { inkshiftRepo } from '../content/inkshift';
 import { projects, usedIn, type Project } from '../content/showcase';
 import {
   availability,
   catalogue,
+  heroProof,
+  portrait,
   profile,
   RESUME_FULL_PAGE,
   RESUME_PAGE,
@@ -28,38 +31,47 @@ const PORTFOLIO_REPO = 'https://github.com/lloydaq/lloyd-portfolio';
 
 /* ---------- Cover ---------- */
 
+const portraitSet = (format: string) => portrait.widths.map((w) => `/portrait/lloyd-${w}.${format} ${w}w`).join(', ');
+
 function Cover() {
   return (
-    <section id="top" className="cover" data-art-surface aria-labelledby="name">
-      <Artwork id="cover" />
-      {/* The cuts follow the letters in [data-letters] and turn over at [data-line]: art/coverStage.ts. */}
-      <div className="cover__sheet">
-        <h1 id="name" className="cover__name" aria-label={profile.name}>
-          {profile.name.split(' ').map((word) => (
-            <span key={word} className="cover__line" data-letters aria-hidden="true">
-              {word}
-            </span>
-          ))}
+    <section id="top" className="cover" aria-labelledby="name">
+      <Glow at="cover" />
+      <picture className="cover__portrait">
+        <source type="image/avif" srcSet={portraitSet('avif')} sizes={portrait.sizes} />
+        <img
+          src="/portrait/lloyd-960.webp"
+          srcSet={portraitSet('webp')}
+          sizes={portrait.sizes}
+          width={portrait.width}
+          height={portrait.height}
+          alt={portrait.alt}
+          fetchPriority="high"
+        />
+      </picture>
+      {/* His name again, passing by at the foot: decoration, drawn by the stylesheet, in two equal halves so it can loop. */}
+      <div className="cover__band" data-name={`${profile.name} `.repeat(3)} aria-hidden="true" />
+      <div className="cover__words">
+        <h1 id="name" className="cover__name">
+          {profile.name}
         </h1>
-        <CoverPoster />
-      </div>
-      <div className="cover__foot" data-line>
         <p className="cover__role title">{profile.role}, building intelligence that shows its work.</p>
-        <p className="cover__open">
-          {availability.detail}. {availability.where}. <span className="nowrap">Last confirmed {shortDate(availability.asOf)}.</span>
-        </p>
-        <div className="cover__actions">
+        <p className="cover__proof">{heroProof}</p>
+        <div className="actions">
           <a className="button button--primary" href="#projects">
-            See the work
+            <span className="button__face">View Projects</span>
           </a>
           <a className="button" href={RESUME_PAGE}>
             Résumé
           </a>
-          <a className="cover__email" href={`mailto:${profile.email}`}>
-            {profile.email}
-          </a>
         </div>
+        <p className="cover__open">
+          {availability.detail}. {availability.where}. <span className="nowrap">Last confirmed {shortDate(availability.asOf)}.</span>
+        </p>
       </div>
+      <a className="cover__scroll" href="#projects">
+        Scroll <ArrowDown />
+      </a>
     </section>
   );
 }
@@ -160,7 +172,7 @@ function Work({ work }: { work: Project }) {
           </button>
         )}
       </div>
-      <div className="work__label" data-art={work.id}>
+      <div className="work__label glass" data-art={work.id}>
         <p className="meta">No. {about.no}</p>
         <p className="work__subtitle title">
           <Whole text={work.subtitle ?? work.tagline} match={/(Los Angeles|\S+-\S+)/} as="span" />
@@ -226,7 +238,7 @@ interface Milestone {
 function milestones(): Milestone[] {
   const [be, pu, sslc] = education;
   const vr = certifications[0]!;
-  const aivibex = leadership[0]!;
+  const aivibex = volunteering[0]!;
   const start = (id: WorkId, title: string, detail: string): Milestone => ({
     when: shortDate(catalogue[id].first),
     title,
@@ -374,7 +386,7 @@ function Contact() {
       <div className="contact__block slab slab--red">
         <div className="actions">
           <button type="button" className="button button--primary" onClick={() => void copy(profile.email)}>
-            Copy email address
+            <span className="button__face">Copy email address</span>
           </button>
           <a className="button" href={profile.github} rel="me noopener">
             GitHub
@@ -412,7 +424,7 @@ function Contact() {
           <div>
             <h3>Colophon</h3>
             <p>
-              Set in Fraunces, Inter Tight and JetBrains Mono. The prints are cut live by a small canvas engine written for this
+              Set in Fraunces and Inter Tight. The prints are cut live by a small canvas engine written for this
               site; they are pictures, not data. No tracking, no cookies, no third-party requests.{' '}
               <a href={PORTFOLIO_REPO}>Read the source</a>.
             </p>
@@ -438,6 +450,10 @@ const EVIDENCE: Record<WorkId, string> = {
   inkshift: inkshiftRepo,
 };
 
+/** FlowCast's error leads the evidence: a measured result, with a public demo behind it. */
+const LEAD = 'flowcast';
+const evidenceOrder = [...projects].sort((a, b) => Number(b.id === LEAD) - Number(a.id === LEAD));
+
 export function Home() {
   return (
     <>
@@ -448,6 +464,7 @@ export function Home() {
           <section id="projects" className="works" aria-labelledby="works-h">
             {WALL.map((group, i) => (
               <div key={group[0]} className={`hang hang--${group.join('-')}`}>
+                {(group[0] === 'flowcast' || group[0] === 'inkshift') && <Glow at={group[0]} />}
                 {i === 0 && <h2 id="works-h">The works</h2>}
                 {group.map((id) => (
                   <Work key={id} work={projects.find((p) => p.id === id)!} />
@@ -462,7 +479,7 @@ export function Home() {
               <p>One figure for each work, linked to where it comes from.</p>
             </div>
             <ul className="evidence__list">
-              {projects.map((p) => (
+              {evidenceOrder.map((p) => (
                 <li key={p.id} data-art={p.id}>
                   <a href={EVIDENCE[p.id]}>
                     <span className="evidence__figure">{p.proof.figure}</span>

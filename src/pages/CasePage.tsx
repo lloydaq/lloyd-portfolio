@@ -110,7 +110,9 @@ export function CasePage({ meta, children }: { meta: CaseMeta; children: ReactNo
               {children}
               <div className="actions case__end">
                 <a className="button button--primary" href={meta.repo} rel="noopener">
-                  <GitHub /> Read the code on GitHub
+                  <span className="button__face">
+                    <GitHub /> Read the code on GitHub
+                  </span>
                 </a>
                 <a className="button" href="/#contact">
                   Get in touch

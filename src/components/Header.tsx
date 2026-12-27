@@ -89,66 +89,78 @@ export function Header({ base }: { base: '' | '/' }) {
   const toggleTheme = (event: MouseEvent<HTMLButtonElement>) =>
     switchTheme(event.currentTarget, event.detail === 0 ? undefined : { x: event.clientX, y: event.clientY });
 
+  // The hero is dark in both themes, and so is the bar for as long as it lies on it.
+  const [overCover, setOverCover] = useState(base === '');
+  useEffect(() => {
+    const cover = document.querySelector('.cover');
+    if (!cover || typeof IntersectionObserver === 'undefined') return;
+    const seen = new IntersectionObserver(([entry]) => setOverCover(entry!.isIntersecting), { rootMargin: '-64px 0px 0px' });
+    seen.observe(cover);
+    return () => seen.disconnect();
+  }, []);
+
   return (
-    <header className="site-header">
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
-      <a className="site-header__name" href={base === '' ? '#top' : '/'} aria-label="LD: Lloyd Dsouza, home">
-        LD
-      </a>
-      <nav className="site-nav" aria-label="Main">
-        <ul>
-          {inBar.map((s) => (
-            <li key={s.id}>
-              <a href={`${base}#${s.id}`}>{s.label}</a>
+    <>
+      <header className="site-header glass" data-over-cover={overCover || undefined}>
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
+        <a className="site-header__name" href={base === '' ? '#top' : '/'} aria-label="LD: Lloyd Dsouza, home">
+          LD
+        </a>
+        <nav className="site-nav" aria-label="Main">
+          <ul>
+            {inBar.map((s) => (
+              <li key={s.id}>
+                <a href={`${base}#${s.id}`}>{s.label}</a>
+              </li>
+            ))}
+            <li>
+              <a href={RESUME_PAGE}>Résumé</a>
             </li>
-          ))}
-          <li>
-            <a href={RESUME_PAGE}>Résumé</a>
-          </li>
-        </ul>
-      </nav>
-      <div className="site-tools">
-        <button
-          ref={opener}
-          type="button"
-          className="tool tool--palette"
-          aria-haspopup="dialog"
-          onClick={openPalette}
-          onPointerEnter={warm}
-          onFocus={warm}
-        >
-          <Search />
-          <span className="tool__wide">Find anything</span>
-          <span className="tool__narrow">Menu</span>
-          <kbd aria-hidden="true">/</kbd>
-        </button>
-        <button
-          type="button"
-          className="tool motion-toggle"
-          onClick={() => setSiteMotionReduced(!still)}
-          aria-pressed={allStill}
-          aria-label="Reduce motion"
-          title={allStill && !still ? 'Your system already asks for reduced motion' : still ? 'Motion reduced: press to allow it again' : 'Reduce motion'}
-        >
-          {allStill ? <Still /> : <Waves />}
-          <span className="motion-toggle__word">Motion</span>
-        </button>
-        <button
-          type="button"
-          className="tool theme-toggle"
-          onClick={toggleTheme}
-          aria-label={theme === 'dark' ? 'Switch to day theme' : 'Switch to night theme'}
-        >
-          <Disc />
-          {/* Both words are in the page's HTML, and the theme picks one, so neither shows wrong. */}
-          <span className="theme-toggle__word" aria-hidden="true">
-            <span className="by-day">Night</span>
-            <span className="by-night">Day</span>
-          </span>
-        </button>
-      </div>
+          </ul>
+        </nav>
+        <div className="site-tools">
+          <button
+            ref={opener}
+            type="button"
+            className="tool tool--palette"
+            aria-haspopup="dialog"
+            onClick={openPalette}
+            onPointerEnter={warm}
+            onFocus={warm}
+          >
+            <Search />
+            <span className="tool__wide">Find anything</span>
+            <span className="tool__narrow">Menu</span>
+            <kbd aria-hidden="true">/</kbd>
+          </button>
+          <button
+            type="button"
+            className="tool motion-toggle"
+            onClick={() => setSiteMotionReduced(!still)}
+            aria-pressed={allStill}
+            aria-label="Reduce motion"
+            title={allStill && !still ? 'Your system already asks for reduced motion' : still ? 'Motion reduced: press to allow it again' : 'Reduce motion'}
+          >
+            {allStill ? <Still /> : <Waves />}
+            <span className="motion-toggle__word">Motion</span>
+          </button>
+          <button
+            type="button"
+            className="tool theme-toggle"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to day theme' : 'Switch to night theme'}
+          >
+            <Disc />
+            {/* Both words are in the page's HTML, and the theme picks one, so neither shows wrong. */}
+            <span className="theme-toggle__word" aria-hidden="true">
+              <span className="by-day">Night</span>
+              <span className="by-night">Day</span>
+            </span>
+          </button>
+        </div>
+      </header>
       {Palette && open && (
         <Palette
           initial={typed.current ?? ''}
@@ -159,6 +171,6 @@ export function Header({ base }: { base: '' | '/' }) {
           }}
         />
       )}
-    </header>
+    </>
   );
 }

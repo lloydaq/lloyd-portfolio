@@ -20,8 +20,9 @@ colors:
 typography:
   display: { fontFamily: "'Fraunces', 'Display Stand-in', serif", fontWeight: 900, lineHeight: 0.92, letterSpacing: "-0.03em", fontVariation: "'opsz' 144, 'SOFT' 0, 'WONK' 0" }
   title: { fontFamily: "'Fraunces', 'Display Stand-in', serif", fontWeight: 600, lineHeight: 1.15, letterSpacing: "-0.01em", fontVariation: "'opsz' 30" }
-  text: { fontFamily: "'Inter Tight', system-ui, sans-serif", fontSize: "1.0625rem–1.125rem", fontWeight: 400, lineHeight: 1.6 }
-  label: { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: "0.8125rem", fontWeight: 400, lineHeight: 1.5 }
+  text: { fontFamily: "'Inter Tight', system-ui, sans-serif", fontSize: "1rem", fontWeight: 400, lineHeight: 1.6 }
+  label: { fontFamily: "'Inter Tight', system-ui, sans-serif", fontSize: "0.8rem", fontWeight: 400, lineHeight: 1.6 }
+  code: { fontFamily: "ui-monospace, Menlo, Consolas, monospace", fontSize: "0.8em", fontWeight: 400 }
 rounded: { none: "0" }
 ---
 
@@ -43,8 +44,7 @@ A relief printer inks a block and cuts away what should stay paper. That is the 
    on ink above the line, ink letters on paper below it. Night is not a second palette but the
    negative of the same print.
 
-Counterchange is the signature. It is on the cover (`Dsouza` stands half in the ink that holds
-the small print), under every plate on the wall, on every case study's cover, in
+Counterchange is the signature. It is under every plate on the wall, on every case study's cover, in
 the email address that closes the home page and in the name on the résumé. One device, only for
 names.
 
@@ -54,7 +54,7 @@ The first version of this gallery (22 December 2026) drew every work in thin pen
 light Fraunces beside it. It was correct and quiet: six delicate pictures that needed a second
 look. A recruiter on a phone does not give a second look. Prints are read at arm's length.
 
-### What was sketched
+### What was sketched (the covers were replaced by the portrait on 27 December 2026)
 
 Covers and walls were built with the real type, art and copy, and compared as screenshots.
 
@@ -110,30 +110,47 @@ into a block are always at least 8.9 to 1 against it.
 
 - **Display: Fraunces Black** (900, `opsz` 144, `WONK` 0). Wood type: the name, section heads,
   titles of works, large figures. Its `SOFT` axis is the hover: serifs swell like ink spreading
-  into paper. The name on the cover is the largest text on the site.
+  into paper. The name leads the cover.
 - **Titles: Fraunces SemiBold** (600, `opsz` 30) for subtitles, callouts and headings inside a
   section.
-- **Text: Inter Tight**, 17–18px at 1.6, never wider than 66 characters.
-- **Labels: JetBrains Mono**: catalogue numbers, dates, code, paths, commands. Small caps for
-  the terms on a wall label. Not for sentences.
+- **Text: Inter Tight**, 16px at 1.6, 60 to 75 characters to a line. Labels and dates are the
+  same face one step smaller.
+- **Code** is the system's own monospace: paths, commands, key caps. It is the one exception to
+  two families, and costs no download.
+- Three weights: 400, 600 and 900. `tokens.test.ts` fails on any other, and on any size or space
+  that is not a token.
 - Tabular lining figures in tables, real quotes, en dashes in ranges.
 - `npm run fonts` cuts the files in `src/fonts/` from `@fontsource` to the characters and axes
   the site uses. A new character in the content needs adding to that script. Stand-ins sized
   like the real faces show first, so nothing jumps.
 
-| Step | Size |
+Sizes are 16px times 1.25 for each step (`src/styles/tokens.css`). A fluid role runs from one step
+to another with `clamp()`.
+
+| Role | Runs between |
 |---|---|
-| Cover | both lines fill one measure: `measure / 2.254` and `measure / 3.042` |
-| Title of a work | 9–20vw, set per work so it fills its plate |
-| Section head | `clamp(3rem, 1.4rem + 6vw, 7.5rem)` |
-| Case study head | `clamp(2.125rem, 1.25rem + 2.9vw, 4rem)` |
-| Title | `clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem)` |
-| Text, small, tiny | 17–18px, 15px, 13px |
+| `--fs-xs` | 12.8px |
+| `--fs-0` | 16px |
+| `--fs-lead` | 16 to 20px |
+| `--fs-title` | 20 to 25px |
+| `--fs-statement` | 25 to 39px |
+| `--fs-section` | 31 to 61px |
+| `--fs-display` | 49 to 95px |
+
+Headings are set at 1.1 (display) and 1.2 (titles). Names set to fill a measure, the lead evidence
+figure and the pipeline diagram are sized from the width of their frame and are outside the scale.
+So is the printed résumé, which is set in points.
+
+## Space
+
+An 8-point grid: 8, 16, 24, 32, 48, 64, 96 and 128px, and 4 for the smallest details. Four roles
+change with the screen by stepping from one token to another: `--gutter` (page margin, 16 to 64),
+`--column` (32 to 64), `--pad` (48 to 96) and `--room` (between sections, 64 to 128).
 
 ## Layout
 
-Page margin `clamp(1.25rem, 3.4vw, 4rem)`; 24 columns on the wall, 12 in text; no maximum width
-for prints and 66ch for text. Six widths are composed: 360, 390, 768, 1024, 1440, 1920. Corners
+Page margin `--gutter`; 24 columns on the wall, 12 in text; no maximum width
+for prints and `--measure` for text. Six widths are composed: 360, 390, 768, 1024, 1440, 1920. Corners
 are square: blocks are cut, not moulded. Rules are thick (6px, ink) or not there; hairlines only
 inside tables.
 
@@ -141,13 +158,31 @@ inside tables.
 
 | Section | Composition |
 |---|---|
-| Cover | Name justified to the measure, field through it, small print in the ink at the foot |
+| Cover | Full-bleed and dark in both themes: portrait on the right, then name, role, one proof line and View Projects on the left. Phones: portrait above, text below |
 | The works | Interlocked pair, full-bleed FlowCast, interlocked pair mirrored, Inkshift wide |
-| The evidence | Ink slab. Six figures set as a broadside: three lines, each filling the measure |
+| The evidence | Ink slab. FlowCast's error leads at full size; the other five figures stand beside it as rows |
 | Practice | Three sentences at title size beside the head |
 | Chronology | A horizontal rule of ink notched once per milestone, scroll-snapped |
 | Materials | Six groups in three columns, each entry with the numbers of the works that use it |
 | Contact | Red slab. The email address straddles its edge, then résumé, availability, colophon |
+
+**The portrait** is the owner's own photo, never enlarged past its 1402px and never retouched. The
+cover's background repeats the photo's left edge, colour for colour from top to bottom, and a mask
+fades the photo into it. Nothing may lie on the face: the band with the name passes over the shirt
+only. The photo is the page's largest paint, so `index.html` preloads it.
+
+**Glass** is on two things only: the bar, which floats over everything, and the project labels, which
+lie over the edge of their prints. A thin light edge, a soft shadow, and a tint as thin as AA allows
+over pure black and pure white (`src/styles/glass.test.ts`). A pane never covers a title. It is solid
+where the browser cannot blur, and for visitors who ask for less transparency or more contrast. On
+phones and tablets nothing lies behind a label, so it is a solid card, and the bar blurs less. Over
+the hero the bar is dark in both themes.
+
+**The light** is three soft warm glows behind the home page: at the portrait's shoulder, under FlowCast
+and above Inkshift, where the paper is empty. They are gradients, not filters; they drift by transform
+and opacity over 36 to 52 seconds, and rest while off screen. By day the light is faint and amber, so
+the paper turns neither pink nor dirty (`src/styles/glow.test.ts`). Phones and tablets have two, and
+they do not move.
 
 **Case study**: the print edge to edge with the title straddling its block; standfirst; a narrow
 margin of wall-label facts and contents beside numbered sections. A section opens on a thick
@@ -183,7 +218,6 @@ Canvas 2D, no dependencies, no WebGL: every piece holds its frame rate without i
 
 | Work | Print | Why |
 |---|---|---|
-| Cover | A curl-noise field of cuts through the name. On load it draws in to the L and the D, holds, and floods back. It bends round the pointer, turns as the page scrolls, and a press recuts it in a ripple. | Working things, made of marks |
 | TND | A fingerprint. Ridges lock on to one point of evidence; the cuts that found nothing lie loose around it. | A claim is matched, or said not to be |
 | DataSentry | A grid of discs, each cut differently, on two sheets. Three pairs are identical, and ringed. | Rows copied from training into the holdout |
 | FlowCast | An interchange from the air, traffic bunching and stretching. | Traffic, forecast |
@@ -202,7 +236,7 @@ the prints run longer.
 - **Swell.** Links set in Fraunces Black go from `SOFT` 0 to 100.
 - **Wipe.** A pointer that comes to a plate, or keyboard focus, wipes in the real screenshot;
   touch gets a button. A pointer that only rests while the page scrolls under it changes nothing.
-- No scroll hijacking and no pinning. With reduced motion, from the system or the site's switch
+- The page never pins and never scrolls anywhere the visitor did not send it. With reduced motion, from the system or the site's switch
   (`m`), motion is removed, not shortened.
 
 The **ink theme switch** (`themeSwitch.ts`, published as Inkshift) bleeds from the exact point
@@ -218,7 +252,7 @@ the case study's cover.
 - **Plate**: a print, its block and its title, linked to the case study. Where one lies on
   another, a margin of its own paper keeps the two blocks of ink apart.
 - **Wall label**: thin rule in the work's colour, number, subtitle, pitch, then terms (Made,
-  Medium, Proof, Status) in small caps. Status always carries the project's caveat.
+  Medium, Proof, Status) one step smaller. Status always carries the project's caveat.
 - **Buttons**: square, 48px tall, solid ink or a 2px ink outline. Text links are underlined at
   1px and thicken on hover.
 - **Command palette** (`/`, Ctrl/Cmd+K, or the Menu button): an ARIA combobox over the site's
@@ -233,9 +267,21 @@ the case study's cover.
   drawn on top instead.
 - **Tables**: hairlines only; on narrow screens each row becomes a labelled block.
 
+### With a mouse on a wide screen
+
+- The wheel glides, and so does a click on a link to a section. Keys, focus, the palette and Back
+  scroll as the browser does and end a glide under way (`src/components/glide.ts`).
+- Main buttons lean up to 6px toward the pointer. Only the painted face moves; the button that takes
+  the click does not.
+- GSAP's core and Lenis are fetched at the first mouse movement. Phones, keyboard visitors and
+  anyone with reduced motion never download them, and the motion switch ends both at once.
+- There is no floating hover preview. A plate's hover already wipes the work's screenshot over its
+  artwork without touching the title; a second picture would repeat it or cover text.
+
 ## Budgets
 
-Per page, gzipped: JS 110 KB, CSS 16 KB, HTML 4 KB (`scripts/check-budget.mjs`). Lighthouse
+All the JavaScript the home page can ever load, GSAP and Lenis included: 150 KB. For a first visit,
+per page, gzipped: JS 110 KB, CSS 16 KB, HTML 4 KB (`scripts/check-budget.mjs`). Lighthouse
 mobile at least 95 in every category; LCP 2.0s, CLS 0.05, INP 200ms.
 
 What keeps the first paint fast: each page's header and first screen are in its HTML

@@ -18,7 +18,8 @@ function absoluteSeo(): Plugin {
       const tags = [
         `<link rel="canonical" href="${url}" />`,
         `<meta property="og:url" content="${url}" />`,
-        `<meta property="og:image" content="${site}/og.png" />`,
+        `<meta property="og:image" content="${site}/og.jpg" />`,
+        `<meta property="og:image:alt" content="Portrait of Lloyd Dsouza, AI/ML engineering student" />`,
         `<meta property="og:image:width" content="1200" />`,
         `<meta property="og:image:height" content="630" />`,
         `<meta name="twitter:card" content="summary_large_image" />`,
@@ -115,6 +116,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
+    css: true, // tokens.test.ts reads the stylesheets
     setupFiles: ['src/test-setup.ts'],
   },
 });
