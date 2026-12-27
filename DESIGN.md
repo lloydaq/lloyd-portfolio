@@ -20,8 +20,9 @@ colors:
 typography:
   display: { fontFamily: "'Fraunces', 'Display Stand-in', serif", fontWeight: 900, lineHeight: 0.92, letterSpacing: "-0.03em", fontVariation: "'opsz' 144, 'SOFT' 0, 'WONK' 0" }
   title: { fontFamily: "'Fraunces', 'Display Stand-in', serif", fontWeight: 600, lineHeight: 1.15, letterSpacing: "-0.01em", fontVariation: "'opsz' 30" }
-  text: { fontFamily: "'Inter Tight', system-ui, sans-serif", fontSize: "1.0625rem–1.125rem", fontWeight: 400, lineHeight: 1.6 }
-  label: { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: "0.8125rem", fontWeight: 400, lineHeight: 1.5 }
+  text: { fontFamily: "'Inter Tight', system-ui, sans-serif", fontSize: "1rem", fontWeight: 400, lineHeight: 1.6 }
+  label: { fontFamily: "'Inter Tight', system-ui, sans-serif", fontSize: "0.8rem", fontWeight: 400, lineHeight: 1.6 }
+  code: { fontFamily: "ui-monospace, Menlo, Consolas, monospace", fontSize: "0.8em", fontWeight: 400 }
 rounded: { none: "0" }
 ---
 
@@ -113,27 +114,44 @@ into a block are always at least 8.9 to 1 against it.
   into paper. The name on the cover is the largest text on the site.
 - **Titles: Fraunces SemiBold** (600, `opsz` 30) for subtitles, callouts and headings inside a
   section.
-- **Text: Inter Tight**, 17–18px at 1.6, never wider than 66 characters.
-- **Labels: JetBrains Mono**: catalogue numbers, dates, code, paths, commands. Small caps for
-  the terms on a wall label. Not for sentences.
+- **Text: Inter Tight**, 16px at 1.6, 60 to 75 characters to a line. Labels and dates are the
+  same face one step smaller.
+- **Code** is the system's own monospace: paths, commands, key caps. It is the one exception to
+  two families, and costs no download.
+- Three weights: 400, 600 and 900. `tokens.test.ts` fails on any other, and on any size or space
+  that is not a token.
 - Tabular lining figures in tables, real quotes, en dashes in ranges.
 - `npm run fonts` cuts the files in `src/fonts/` from `@fontsource` to the characters and axes
   the site uses. A new character in the content needs adding to that script. Stand-ins sized
   like the real faces show first, so nothing jumps.
 
-| Step | Size |
+Sizes are 16px times 1.25 for each step (`src/styles/tokens.css`). A fluid role runs from one step
+to another with `clamp()`.
+
+| Role | Runs between |
 |---|---|
-| Cover | both lines fill one measure: `measure / 2.254` and `measure / 3.042` |
-| Title of a work | 9–20vw, set per work so it fills its plate |
-| Section head | `clamp(3rem, 1.4rem + 6vw, 7.5rem)` |
-| Case study head | `clamp(2.125rem, 1.25rem + 2.9vw, 4rem)` |
-| Title | `clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem)` |
-| Text, small, tiny | 17–18px, 15px, 13px |
+| `--fs-xs` | 12.8px |
+| `--fs-0` | 16px |
+| `--fs-lead` | 16 to 20px |
+| `--fs-title` | 20 to 25px |
+| `--fs-statement` | 25 to 39px |
+| `--fs-section` | 31 to 61px |
+| `--fs-display` | 49 to 95px |
+
+Headings are set at 1.1 (display) and 1.2 (titles). Names set to fill a measure, the lead evidence
+figure and the pipeline diagram are sized from the width of their frame and are outside the scale.
+So is the printed résumé, which is set in points.
+
+## Space
+
+An 8-point grid: 8, 16, 24, 32, 48, 64, 96 and 128px, and 4 for the smallest details. Four roles
+change with the screen by stepping from one token to another: `--gutter` (page margin, 16 to 64),
+`--column` (32 to 64), `--pad` (48 to 96) and `--room` (between sections, 64 to 128).
 
 ## Layout
 
-Page margin `clamp(1.25rem, 3.4vw, 4rem)`; 24 columns on the wall, 12 in text; no maximum width
-for prints and 66ch for text. Six widths are composed: 360, 390, 768, 1024, 1440, 1920. Corners
+Page margin `--gutter`; 24 columns on the wall, 12 in text; no maximum width
+for prints and `--measure` for text. Six widths are composed: 360, 390, 768, 1024, 1440, 1920. Corners
 are square: blocks are cut, not moulded. Rules are thick (6px, ink) or not there; hairlines only
 inside tables.
 
@@ -143,7 +161,7 @@ inside tables.
 |---|---|
 | Cover | Name justified to the measure, field through it, small print in the ink at the foot |
 | The works | Interlocked pair, full-bleed FlowCast, interlocked pair mirrored, Inkshift wide |
-| The evidence | Ink slab. Six figures set as a broadside: three lines, each filling the measure |
+| The evidence | Ink slab. FlowCast's error leads at full size; the other five figures stand beside it as rows |
 | Practice | Three sentences at title size beside the head |
 | Chronology | A horizontal rule of ink notched once per milestone, scroll-snapped |
 | Materials | Six groups in three columns, each entry with the numbers of the works that use it |
@@ -218,7 +236,7 @@ the case study's cover.
 - **Plate**: a print, its block and its title, linked to the case study. Where one lies on
   another, a margin of its own paper keeps the two blocks of ink apart.
 - **Wall label**: thin rule in the work's colour, number, subtitle, pitch, then terms (Made,
-  Medium, Proof, Status) in small caps. Status always carries the project's caveat.
+  Medium, Proof, Status) one step smaller. Status always carries the project's caveat.
 - **Buttons**: square, 48px tall, solid ink or a 2px ink outline. Text links are underlined at
   1px and thicken on hover.
 - **Command palette** (`/`, Ctrl/Cmd+K, or the Menu button): an ARIA combobox over the site's

@@ -1,0 +1,85 @@
+/*
+ * The scales every stylesheet draws on (tokens.test.ts holds them to it).
+ *
+ * Exempt, because they are lettering or figures and not text: names set to fill a measure, whose
+ * size comes from the width of the page and whose padding is in ems; the pipeline diagram, which
+ * scales with its frame; and the printed résumé, which is set in points.
+ */
+:root {
+  /* Space: the 8-point grid. 4 is for the smallest details only. */
+  --s-4: 0.25rem;
+  --s-8: 0.5rem;
+  --s-16: 1rem;
+  --s-24: 1.5rem;
+  --s-32: 2rem;
+  --s-48: 3rem;
+  --s-64: 4rem;
+  --s-96: 6rem;
+  --s-128: 8rem;
+
+  /* Roles that change with the screen step from one token to another, never between two. */
+  --gutter: var(--s-16); /* page margin */
+  --column: var(--s-32); /* between columns */
+  --pad: var(--s-48); /* inside a slab, and under a cover */
+  --room: var(--s-64); /* between sections */
+
+  /* Type: 16px, times 1.25 for each step. */
+  --fs-xs: 0.8rem;
+  --fs-0: 1rem;
+  --fs-1: 1.25rem;
+  --fs-2: 1.5625rem;
+  --fs-3: 1.953rem;
+  --fs-4: 2.441rem;
+  --fs-5: 3.052rem;
+  --fs-6: 3.815rem;
+  --fs-7: 4.768rem;
+  --fs-8: 5.96rem;
+
+  /* Fluid roles: each runs from one step to another. */
+  --fs-lead: clamp(var(--fs-0), 0.9rem + 0.5vw, var(--fs-1));
+  --fs-title: clamp(var(--fs-1), 1.1rem + 0.6vw, var(--fs-2));
+  --fs-statement: clamp(var(--fs-2), 1.1rem + 1.4vw, var(--fs-4));
+  --fs-section: clamp(var(--fs-3), 1.25rem + 2.9vw, var(--fs-6));
+  --fs-display: clamp(var(--fs-5), 1.4rem + 6vw, var(--fs-8));
+
+  --lh-head: 1.1;
+  --lh-title: 1.2;
+  --lh-body: 1.6;
+  /* About 70 characters of Inter Tight. */
+  --measure: 30em;
+
+  /* Two families, three weights: 400, 600 and 900. The mono is the system's own, for code only. */
+  --display: 'Fraunces', 'Display Stand-in', serif;
+  --text: 'Inter Tight', 'Text Stand-in', system-ui, sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --gutter: var(--s-24);
+    --room: var(--s-96);
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --gutter: var(--s-32);
+    --column: var(--s-48);
+    --pad: var(--s-64);
+    --room: var(--s-128);
+  }
+}
+
+@media (min-width: 80rem) {
+  :root {
+    --gutter: var(--s-48);
+    --column: var(--s-64);
+    --pad: var(--s-96);
+  }
+}
+
+@media (min-width: 118rem) {
+  :root {
+    --gutter: var(--s-64);
+  }
+}

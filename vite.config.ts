@@ -115,6 +115,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
+    css: true, // tokens.test.ts reads the stylesheets
     setupFiles: ['src/test-setup.ts'],
   },
 });

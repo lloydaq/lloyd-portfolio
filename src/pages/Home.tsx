@@ -412,7 +412,7 @@ function Contact() {
           <div>
             <h3>Colophon</h3>
             <p>
-              Set in Fraunces, Inter Tight and JetBrains Mono. The prints are cut live by a small canvas engine written for this
+              Set in Fraunces and Inter Tight. The prints are cut live by a small canvas engine written for this
               site; they are pictures, not data. No tracking, no cookies, no third-party requests.{' '}
               <a href={PORTFOLIO_REPO}>Read the source</a>.
             </p>
@@ -438,6 +438,10 @@ const EVIDENCE: Record<WorkId, string> = {
   inkshift: inkshiftRepo,
 };
 
+/** FlowCast's error leads the evidence: a measured result, with a public demo behind it. */
+const LEAD = 'flowcast';
+const evidenceOrder = [...projects].sort((a, b) => Number(b.id === LEAD) - Number(a.id === LEAD));
+
 export function Home() {
   return (
     <>
@@ -462,7 +466,7 @@ export function Home() {
               <p>One figure for each work, linked to where it comes from.</p>
             </div>
             <ul className="evidence__list">
-              {projects.map((p) => (
+              {evidenceOrder.map((p) => (
                 <li key={p.id} data-art={p.id}>
                   <a href={EVIDENCE[p.id]}>
                     <span className="evidence__figure">{p.proof.figure}</span>

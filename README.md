@@ -171,7 +171,7 @@ src/
   art/                            the drawing engine, the cover and six prints
   content/                        every fact on the site (+ content tests)
   fonts/                          fonts cut by `npm run fonts`
-  styles/                         global (tokens), art (palettes), home, case, pipeline,
+  styles/                         tokens (space and type), global (colour, base), art (palettes), home, case, pipeline,
                                   palette, resume
 public/                           favicon, social image, posters, PDFs, project screenshots
                                   (PNG + AVIF/WebP copies)
@@ -213,6 +213,6 @@ Browsers without View Transitions get a colour cross-fade; with
 - **Keyboard shortcuts** (`keyShortcuts.ts`): `t` for the theme, `m` for motion, `g` then a
   letter to jump to a section, `g n` for the next work, and one hidden one.
 
-Design tokens (colour, type, spacing, motion) are CSS custom properties
-at the top of `src/styles/global.css`; the night theme overrides
+Design tokens are CSS custom properties
+in `src/styles/tokens.css` (space and type) and at the top of `global.css` (colour); the night theme overrides
 the colours under `:root[data-theme='dark']`.

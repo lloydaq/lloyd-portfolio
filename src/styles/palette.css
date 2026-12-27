@@ -52,7 +52,7 @@
   border: 0;
   border-radius: 0;
   background: none;
-  font: 600 clamp(1rem, 5.2vw, 1.5rem) / 1.3 var(--display);
+  font: 600 clamp(var(--fs-0), 5.2vw, var(--fs-2)) / var(--lh-title) var(--display);
   letter-spacing: -0.01em;
   text-overflow: ellipsis;
   caret-color: var(--accent);
@@ -74,7 +74,7 @@
   height: 4rem;
   border: 0;
   background: none;
-  font-size: 1.25rem;
+  font-size: var(--fs-1);
 }
 
 .palette__close:focus-visible {
@@ -86,7 +86,7 @@
 .palette__list {
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding-block: 1rem;
+  padding-block: var(--s-16);
   scroll-padding-block: 3rem 1rem;
   scrollbar-color: var(--faint) transparent;
 }
@@ -97,7 +97,7 @@
 }
 
 .palette__group + .palette__group {
-  margin-top: 1rem;
+  margin-top: var(--s-16);
 }
 
 .palette__group-name,
@@ -106,22 +106,21 @@
 }
 
 .palette__group-name {
-  padding-block: 0.25rem;
+  padding-block: var(--s-4);
   color: var(--faint);
-  font: 400 1.0625rem / 1.3 var(--mono);
-  font-variant-caps: all-small-caps;
+  font: 400 var(--fs-0) / var(--lh-title) var(--text);
 }
 
 .palette__item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: var(--s-16);
   min-height: 3rem;
-  padding-block: 0.25rem;
+  padding-block: var(--s-4);
   cursor: pointer;
   text-wrap: balance;
-  font: 600 clamp(1.125rem, 6vw, 1.375rem) / 1.1 var(--display);
+  font: 600 clamp(var(--fs-0), 6vw, var(--fs-1)) / var(--lh-head) var(--display);
   letter-spacing: -0.01em;
 }
 
@@ -135,7 +134,7 @@
   padding: 0;
   box-shadow: none;
   color: var(--faint);
-  font-size: var(--tiny);
+  font-size: var(--fs-xs);
 }
 
 .palette__item[aria-selected='true'] kbd {
@@ -147,7 +146,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-content: start;
-  row-gap: 1rem;
+  row-gap: var(--s-16);
 }
 
 .palette__list[data-index] .palette__group {
@@ -157,17 +156,17 @@
 /* The sections and the works come first and large, everything after them in the text face. */
 .palette__list[data-index] .palette__group:nth-child(n + 3) .palette__item {
   min-height: 2.75rem;
-  font: 540 1.0625rem / 1.2 var(--text);
+  font: 400 var(--fs-0) / var(--lh-title) var(--text);
   letter-spacing: 0;
 }
 
 /* ---------- What the active option is, or what it answered ---------- */
 
 .palette__say {
-  padding: 0.75rem var(--gutter);
+  padding: var(--s-16) var(--gutter);
   border-top: 6px solid var(--art-rule, var(--ink));
-  font-size: var(--small);
-  line-height: 1.4;
+  font-size: var(--fs-0);
+  line-height: var(--lh-body);
 }
 
 /* Nothing found: that is said where the results would be. */
@@ -177,9 +176,9 @@
 
 .palette__list:empty + .palette__say {
   grid-area: 2 / 1 / auto / -1;
-  padding: 1.5rem var(--gutter);
+  padding: var(--s-24) var(--gutter);
   border: 0;
-  font: 600 var(--title) / 1.3 var(--display);
+  font: 600 var(--fs-title) / var(--lh-title) var(--display);
 }
 
 @media (hover: none) {
@@ -216,7 +215,7 @@
   .palette__field input {
     height: 1.5em;
     font-weight: 900;
-    font-size: clamp(2.5rem, 5.4vw, 4rem);
+    font-size: clamp(var(--fs-4), 5.4vw, var(--fs-6));
     letter-spacing: -0.03em;
   }
 
@@ -224,12 +223,12 @@
     align-self: start;
     width: 5rem;
     height: 5rem;
-    font-size: 1.75rem;
+    font-size: var(--fs-2);
   }
 
   .palette__item {
     min-height: 1.35em;
-    font: 900 clamp(2.25rem, 1.25rem + 2.2vw, 4rem) / 1 var(--display);
+    font: 900 clamp(var(--fs-4), 1.25rem + 2.2vw, var(--fs-6)) / 1 var(--display);
     letter-spacing: -0.03em;
     transition: font-variation-settings 300ms var(--settle);
   }
@@ -263,7 +262,7 @@
   /* Room for the longest description, so the index holds still while it is read. */
   .palette__say {
     min-height: 6.75rem;
-    font: 600 1.125rem / 1.4 var(--display);
+    font: 600 var(--fs-0) / var(--lh-body) var(--display);
   }
 }
 
@@ -287,19 +286,19 @@
   }
 
   .palette__field input {
-    font-size: clamp(3rem, min(6.6vw, 12svh), 9rem);
+    font-size: clamp(var(--fs-5), min(6.6vw, 12svh), var(--fs-8));
   }
 
   .palette__list[data-index] .palette__group:nth-child(n + 3) .palette__item {
     min-height: 2.5rem;
-    font-size: clamp(1.0625rem, 0.75rem + 0.4vw, 1.375rem);
+    font-size: clamp(var(--fs-0), 0.75rem + 0.4vw, var(--fs-1));
   }
 
   .palette__say {
-    padding: 1.5rem var(--gutter) 1rem 1.5rem;
+    padding: var(--s-24) var(--gutter) var(--s-16) var(--s-24);
     border: 0;
-    font-size: clamp(1.25rem, 0.5rem + 1vw, 1.875rem);
-    line-height: 1.3;
+    font-size: clamp(var(--fs-0), 0.5rem + 1vw, var(--fs-3));
+    line-height: var(--lh-title);
   }
 
   .palette__say::before {
@@ -307,7 +306,7 @@
     display: block;
     width: 3.5rem;
     height: 6px;
-    margin-bottom: 1rem;
+    margin-bottom: var(--s-16);
     background: var(--art-rule, var(--ink));
   }
 }

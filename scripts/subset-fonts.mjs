@@ -14,8 +14,7 @@ const text = `${ascii}\u00a0éÉèüöñçōλ©·×–—‘’“”…•−�
 const fonts = [
   ['fraunces/files/fraunces-latin-full-normal.woff2', 'fraunces-black.woff2', { wght: 900, opsz: 144, SOFT: { min: 0, max: 100 }, WONK: 0 }],
   ['fraunces/files/fraunces-latin-full-normal.woff2', 'fraunces-title.woff2', { wght: 600, opsz: 30, SOFT: 0, WONK: 0 }],
-  ['inter-tight/files/inter-tight-latin-wght-normal.woff2', 'inter-tight.woff2', { wght: { min: 400, max: 700 } }],
-  ['jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2', 'jetbrains-mono.woff2', { wght: 400 }],
+  ['inter-tight/files/inter-tight-latin-wght-normal.woff2', 'inter-tight.woff2', { wght: { min: 400, max: 600 } }],
 ];
 
 await mkdir(TO, { recursive: true });
