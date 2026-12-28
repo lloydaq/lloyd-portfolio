@@ -369,11 +369,11 @@ test.describe('desktop motion', () => {
     await expect(page.locator('html')).toHaveClass(/lenis/);
   };
 
-  test('the wheel glides to the same place the browser would go', async ({ page }) => {
+  test('the wheel glides, at 0.7 of the pace of the browser', async ({ page }) => {
     await wake(page);
     await page.mouse.wheel(0, 600);
     await expect.poll(() => y(page)).toBeGreaterThan(0);
-    await expect.poll(() => y(page)).toBe(600);
+    await expect.poll(() => y(page)).toBe(420);
     // The keyboard scrolls as ever, and ends a glide under way.
     await page.mouse.wheel(0, 2000);
     await expect.poll(() => y(page)).toBeGreaterThan(700);
@@ -410,10 +410,11 @@ test.describe('desktop motion', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, '/');
     const link = page.locator('.site-nav').getByRole('link', { name: 'Contact' });
-    await link.click();
+    // With motion on, because the cover is longer then.
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.evaluate(() => document.querySelector('#contact')!.scrollIntoView({ behavior: 'instant' }));
     const jump = await lands();
 
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('about:blank');
     await wake(page);
     await link.click();

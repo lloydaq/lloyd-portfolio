@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { keepPlace } from './place';
 
 /**
  * Motion preference: the system's "reduce motion" setting, or the site's own switch in the
@@ -22,6 +23,7 @@ export const prefersReducedMotion = (): boolean => siteMotionReduced() || (syste
 /** Turns the site's own reduce-motion switch on or off, and remembers it. */
 export function setSiteMotionReduced(reduce: boolean): void {
   const root = document.documentElement;
+  const back = keepPlace();
   if (reduce) root.dataset.motion = 'reduce';
   else delete root.dataset.motion;
   try {
@@ -30,6 +32,7 @@ export function setSiteMotionReduced(reduce: boolean): void {
   } catch {
     // Storage unavailable (private mode): the choice lasts for this page only.
   }
+  back();
   window.dispatchEvent(new Event(EVENT));
 }
 

@@ -21,7 +21,7 @@ describe('PipelineDiagram', () => {
 
   it('shows the initial stage and switches the detail panel on click', async () => {
     const user = userEvent.setup();
-    render(<PipelineDiagram caption="Figure" initial="claims" animate={false} />);
+    render(<PipelineDiagram caption="Figure" initial="claims" />);
     expect(within(detail()).getByRole('heading', { name: 'Claim analysis' })).toBeTruthy();
 
     await user.click(within(graph()).getByRole('button', { name: /Risk scoring/ }));
@@ -32,7 +32,7 @@ describe('PipelineDiagram', () => {
 
   it('moves selection with the arrow keys and keeps one tab stop', async () => {
     const user = userEvent.setup();
-    render(<PipelineDiagram caption="Figure" initial="browser" animate={false} />);
+    render(<PipelineDiagram caption="Figure" initial="browser" />);
     const buttons = within(graph()).getAllByRole('button');
     expect(buttons.filter((b) => b.tabIndex === 0)).toHaveLength(1);
 

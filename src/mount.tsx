@@ -21,7 +21,11 @@ export function mount(page: ReactNode): void {
   // The browser looked for the address's #section before the script had built it.
   const type = (performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
   const id = decodeURIComponent(window.location.hash.slice(1));
-  if (id && (!type || type === 'navigate')) document.getElementById(id)?.scrollIntoView({ behavior: 'instant', block: 'start' });
+  if (id && (!type || type === 'navigate')) {
+    // Safari looks for the target once, before the app has added it, and `:target` would never match.
+    if (!document.querySelector(':target')) window.location.replace(window.location.hash);
+    document.getElementById(id)?.scrollIntoView({ behavior: 'instant', block: 'start' });
+  }
   watchDesktopMotion();
   // A button pressed before this script arrived does its work now.
   const early = window.__early;

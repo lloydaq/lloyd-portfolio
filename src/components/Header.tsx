@@ -89,15 +89,31 @@ export function Header({ base }: { base: '' | '/' }) {
   const toggleTheme = (event: MouseEvent<HTMLButtonElement>) =>
     switchTheme(event.currentTarget, event.detail === 0 ? undefined : { x: event.clientX, y: event.clientY });
 
-  // The hero is dark in both themes, and so is the bar for as long as it lies on it.
+  // The bar is dark for as long as it lies on the cover, or on a scene that is dark from edge to edge.
   const [overCover, setOverCover] = useState(base === '');
   useEffect(() => {
-    const cover = document.querySelector('.cover');
-    if (!cover || typeof IntersectionObserver === 'undefined') return;
-    const seen = new IntersectionObserver(([entry]) => setOverCover(entry!.isIntersecting), { rootMargin: '-64px 0px 0px' });
-    seen.observe(cover);
-    return () => seen.disconnect();
-  }, []);
+    if (typeof IntersectionObserver === 'undefined') return;
+    const under = new Set<Element>();
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (isIntersecting) under.add(target);
+          else under.delete(target);
+        }
+        setOverCover(under.size > 0);
+      },
+      { rootMargin: '-4% 0px -95% 0px' },
+    );
+    // The scenes come with the frame after this one. Practice and Chronology are dark only while they are held.
+    const frame = requestAnimationFrame(() => {
+      const held = [...document.querySelectorAll('.practice__stage, .chronology .section-head')].filter((e) => getComputedStyle(e.closest('section')!.firstElementChild!).position === 'sticky');
+      for (const e of [...document.querySelectorAll('.cover__extent, .evidence'), ...held]) seen.observe(e);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      seen.disconnect();
+    };
+  }, [allStill]);
 
   return (
     <>

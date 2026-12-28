@@ -55,7 +55,7 @@ export function CasePage({ meta, children }: { meta: CaseMeta; children: ReactNo
   return (
     <>
       <Header base="/" />
-      <main id="main" className="case">
+      <main id="main" className="case" data-art={meta.id}>
         <CaseCover meta={meta} />
         <Below>
           <div className="case__layout">

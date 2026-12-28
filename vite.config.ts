@@ -19,7 +19,7 @@ function absoluteSeo(): Plugin {
         `<link rel="canonical" href="${url}" />`,
         `<meta property="og:url" content="${url}" />`,
         `<meta property="og:image" content="${site}/og.jpg" />`,
-        `<meta property="og:image:alt" content="Portrait of Lloyd Dsouza, AI/ML engineering student" />`,
+        `<meta property="og:image:alt" content="A samurai in black armour on red, with the name Lloyd Dsouza and the words AI/ML engineering student" />`,
         `<meta property="og:image:width" content="1200" />`,
         `<meta property="og:image:height" content="630" />`,
         `<meta name="twitter:card" content="summary_large_image" />`,

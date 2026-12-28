@@ -1,0 +1,365 @@
+/* ---------- Materials ---------- */
+
+.materials {
+  padding: 0 var(--gutter) var(--s-48);
+}
+
+.materials__dragon {
+  width: min(74vw, 22rem);
+  margin: var(--s-48) auto 0;
+  pointer-events: none;
+}
+
+.materials__dragon img {
+  width: 100%;
+  height: auto;
+}
+
+/* Paint as dark as the wall behind it needs more light. */
+:root[data-theme='dark'] .materials__dragon img {
+  filter: brightness(1.35);
+}
+
+.materials__groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: var(--s-48) var(--column);
+  margin-top: var(--s-48);
+}
+
+.materials__group h3 {
+  position: relative;
+  padding-bottom: var(--s-16);
+}
+
+.materials__group h3::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  border-top: 6px solid var(--ink);
+}
+
+.materials__group li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--s-16);
+  border-bottom: 1px solid var(--hairline);
+  font-size: var(--fs-0);
+  line-height: var(--lh-title);
+}
+
+/* Where a row is too narrow for five numbers, they take the next line. */
+@media (max-width: 21.99rem) {
+  .materials__group li {
+    flex-wrap: wrap;
+  }
+
+  .materials__refs {
+    margin-left: auto;
+  }
+}
+
+/* On a phone two to a line, as in a printed index, where the numbers leave room. */
+@media (min-width: 22rem) and (max-width: 39.99rem) {
+  .materials__group ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--s-24);
+  }
+
+  .materials__group li {
+    flex: 1 0 calc(50% - var(--s-24) / 2);
+    gap: 0;
+    width: 0;
+  }
+
+  .materials__group li > :first-child {
+    padding-block: var(--s-4);
+  }
+
+  .materials__group li[data-wide] {
+    flex-basis: 100%;
+  }
+}
+
+.materials__refs {
+  display: flex;
+  justify-content: end;
+}
+
+.materials__refs a {
+  display: grid;
+  place-items: center;
+  min-width: 1.75rem;
+  min-height: 2.125rem;
+  padding-inline: var(--s-4);
+  color: var(--secondary);
+  font: 400 var(--fs-xs) / 1 var(--text);
+}
+
+@media (hover: hover) {
+  .materials__refs a:hover {
+    background: var(--ink);
+    color: var(--ground);
+    text-decoration: none;
+  }
+}
+
+@media (max-width: 63.99rem), (pointer: coarse) {
+  .materials__refs a {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .materials {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    /* A dragon longer than the list makes room under it, not under the title. */
+    grid-template-rows: auto 1fr;
+    column-gap: var(--column);
+  }
+
+  .materials > *,
+  .materials::after {
+    grid-column: 2;
+  }
+
+  .materials__dragon {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: min(100%, 28vw);
+    margin-block: 0;
+  }
+}
+
+@media (min-width: 80rem) {
+  .materials__groups {
+    grid-template-columns: 1fr 1fr;
+    row-gap: var(--s-96);
+  }
+}
+
+/*
+ * The dragon travels with the reader. He is pinned behind the index for as long as it lasts: on a
+ * phone he climbs away from the title, dives across the screen and climbs once more, to leave his
+ * tail and the artist's seal under the last line; beside a wide index he climbs along his own length.
+ */
+@supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion='reduce']) .materials h2 {
+      animation: title-inks linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 11%;
+    }
+
+    /* One stroke of the brush, with its tip in front. */
+    :root:not([data-motion='reduce']) .materials h3::after {
+      animation: rule-is-brushed linear both;
+      animation-timeline: view();
+      animation-range: entry 100% cover 34%;
+    }
+
+    /* Its numbers are stamped on each line as that wakes. */
+    :root:not([data-motion='reduce']) .materials li:not(:focus-within) .materials__refs {
+      transform-origin: 100% 50%;
+      animation: numbers-are-stamped cubic-bezier(0.5, 0, 0.9, 0.5) both;
+      animation-timeline: view();
+      animation-range: cover 9% cover 19%;
+    }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) and (min-width: 22rem) and (min-height: 34rem) {
+    :root:not([data-motion='reduce']) .materials {
+      position: relative;
+      isolation: isolate;
+      view-timeline: --flight block;
+      view-timeline-inset: 0;
+    }
+
+    /*
+     * The lines wake as they rise out of the dark at the foot of the screen. One veil there and not
+     * a fade on each of the 43, which cost a third of the frames. It lifts for the last of them.
+     */
+    :root:not([data-motion='reduce']) .materials:not(:has(a:focus-visible))::after {
+      content: '';
+      position: sticky;
+      bottom: 0;
+      z-index: 1;
+      display: block;
+      height: 20lvh;
+      margin: -20lvh calc(-1 * var(--gutter)) 0;
+      background: linear-gradient(transparent, color-mix(in srgb, var(--ground) 88%, transparent) 90%);
+      pointer-events: none;
+      animation: veil-lifts linear both;
+      animation-timeline: --flight;
+      animation-range: contain 78% contain 96%;
+    }
+
+    :root:not([data-motion='reduce']) .materials__dragon {
+      grid-area: auto;
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      width: auto;
+      margin: 0;
+      overflow: clip;
+    }
+
+    :root:not([data-motion='reduce']) .materials__dragon picture {
+      position: sticky;
+      top: 0;
+      display: block;
+      height: 100lvh;
+    }
+
+    /* His middle is the middle of the screen until he moves. */
+    :root:not([data-motion='reduce']) .materials__dragon img {
+      position: absolute;
+      inset: 0;
+      width: min(100vw, 40rem);
+      max-width: none;
+      margin: auto;
+      will-change: transform;
+      animation:
+        dragon-nears linear both,
+        dragon-flies linear both;
+      animation-timeline: --flight, --flight;
+      animation-range: entry 10% entry 85%, contain 0% contain 100%;
+    }
+
+    @media (max-width: 63.99rem) {
+      :root:not([data-motion='reduce']) .materials {
+        padding-bottom: 25lvh;
+      }
+
+      :root:not([data-motion='reduce']) .materials__groups {
+        row-gap: var(--s-96);
+        margin-top: 39lvh;
+      }
+
+      /* Room for his head on a low screen too. */
+      @media (max-height: 46rem) {
+        :root:not([data-motion='reduce']) .materials__groups {
+          margin-top: calc(3 * var(--s-96));
+        }
+      }
+
+      /* Mist between him and the words: over his brightest scale they keep 5 to 1. */
+      :root:not([data-motion='reduce']) .materials__group {
+        --mist: color-mix(in srgb, var(--ground) 82%, transparent);
+        position: relative;
+      }
+
+      :root:not([data-motion='reduce']) .materials__group::before {
+        content: '';
+        position: absolute;
+        inset: calc(-1 * var(--s-32)) calc(-1 * var(--gutter));
+        z-index: -1;
+        background: linear-gradient(transparent, var(--mist) var(--s-32) calc(100% - var(--s-32)), transparent);
+      }
+    }
+
+    /* In two columns the gaps between the groups are slits: there it is one sheet over all of them. */
+    @media (min-width: 41rem) and (max-width: 63.99rem) {
+      :root:not([data-motion='reduce']) .materials__group {
+        position: static;
+      }
+
+      :root:not([data-motion='reduce']) .materials__groups {
+        position: relative;
+      }
+
+      :root:not([data-motion='reduce']) .materials__group::before {
+        content: none;
+      }
+
+      :root:not([data-motion='reduce']) .materials__group:first-child::before {
+        content: '';
+      }
+    }
+
+    @media (min-width: 64rem) {
+      :root:not([data-motion='reduce']) .materials__dragon img {
+        right: auto;
+        width: 36vw;
+        animation:
+          dragon-nears linear both,
+          dragon-climbs linear both;
+        animation-timeline: --flight, --flight;
+        animation-range: entry 10% entry 85%, contain 0% contain 100%;
+      }
+    }
+  }
+}
+
+@keyframes rule-is-brushed {
+  from {
+    clip-path: polygon(0 0, -3rem 0, 0 60%, -3rem 100%, 0 100%);
+  }
+
+  to {
+    clip-path: polygon(0 0, 100% 0, calc(100% + 3rem) 60%, 100% 100%, 0 100%);
+  }
+}
+
+@keyframes veil-lifts {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes numbers-are-stamped {
+  from {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+@keyframes dragon-nears {
+  from {
+    translate: 0 20lvh;
+  }
+}
+
+/* Between two passes he is out of sight, and turns round. */
+@keyframes dragon-flies {
+  0% {
+    transform: translateY(calc(50% - 50lvh + 9rem));
+    animation-timing-function: cubic-bezier(0.6, 0.1, 0.9, 0.7);
+  }
+
+  38% {
+    transform: translate(12vw, calc(-50% - 50lvh)) rotate(8deg);
+  }
+
+  38.01% {
+    transform: translate(188vw, -45%) rotate(-125deg);
+    animation-timing-function: cubic-bezier(0.2, 0.5, 0.8, 0.5);
+  }
+
+  70% {
+    transform: translate(-190vw, 46%) rotate(-125deg);
+  }
+
+  70.01% {
+    transform: translate(-16vw, calc(50% + 44lvh)) rotate(10deg);
+    animation-timing-function: cubic-bezier(0.2, 0.5, 0.5, 1);
+  }
+
+  100% {
+    transform: translateY(calc(47lvh - 50%));
+  }
+}
+
+@keyframes dragon-climbs {
+  from {
+    transform: translateY(calc(50% - 50lvh + var(--header)));
+  }
+
+  to {
+    transform: translateY(calc(48lvh - 50%));
+  }
+}

@@ -17,8 +17,6 @@ interface PipelineDiagramProps {
   /** Level of the detail heading, so the diagram fits the outline it sits in. */
   headingLevel?: 2 | 3;
   initial?: StageId;
-  /** Play the one-time signal pass on load. */
-  animate?: boolean;
 }
 
 const pct = (value: number, total: number) => `${(value / total) * 100}%`;
@@ -61,7 +59,6 @@ export function PipelineDiagram({
   caption,
   headingLevel = 3,
   initial = 'claims',
-  animate = true,
 }: PipelineDiagramProps) {
   const DetailHeading = headingLevel === 2 ? 'h2' : 'h3';
   const [selected, setSelected] = useState<StageId>(initial);
@@ -122,7 +119,7 @@ export function PipelineDiagram({
   };
 
   return (
-    <figure className={`pipeline${animate ? ' pipeline--animate' : ''}`}>
+    <figure className="pipeline">
       <p id={hintId} className="visually-hidden">
         Select a stage to read its details. Arrow keys move between stages.
       </p>
@@ -140,6 +137,13 @@ export function PipelineDiagram({
             <marker id={`${uid}-arrow`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
               <path d="M0 0 8 4 0 8" fill="none" stroke="context-stroke" strokeWidth="1.5" />
             </marker>
+            {/* What each line is drawn through: it runs along the line as the page scrolls (pipeline.css).
+                Two branches of one stage start together, like the request does. */}
+            {edges.map((edge) => (
+              <mask key={edge.d} id={`${uid}-${edge.from}-${edge.to}`} maskUnits="userSpaceOnUse" width={DIAGRAM_W} height={DIAGRAM_H}>
+                <path d={edge.d} className="pipeline__run" pathLength={1} style={{ ['--i' as string]: order.indexOf(edge.from) }} />
+              </mask>
+            ))}
           </defs>
           <rect
             className="pipeline__loop"
@@ -156,22 +160,11 @@ export function PipelineDiagram({
                 d={edge.d}
                 className={`pipeline__edge${edge.conditional ? ' is-conditional' : ''}${active ? ' is-active' : ''}`}
                 markerEnd={`url(#${uid}-arrow)`}
+                mask={`url(#${uid}-${edge.from}-${edge.to})`}
                 vectorEffect="non-scaling-stroke"
               />
             );
           })}
-          {animate &&
-            // Branches leaving the same stage start together, like the request does.
-            edges.map((edge) => (
-              <path
-                key={`signal-${edge.from}-${edge.to}`}
-                d={edge.d}
-                className="pipeline__signal"
-                pathLength={1}
-                vectorEffect="non-scaling-stroke"
-                style={{ ['--i' as string]: order.indexOf(edge.from) }}
-              />
-            ))}
         </svg>
         {/* Labels as HTML so they stay crisp and readable at any scale. */}
         <span className="pipeline__tag" style={{ left: pct(loopFrame.x + 10, DIAGRAM_W), top: pct(loopFrame.y + 4, DIAGRAM_H) }}>

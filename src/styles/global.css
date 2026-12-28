@@ -127,9 +127,12 @@
       --glass-edge: rgb(255 255 255 / 0.16);
     }
 
+    /* No blur here: the cover moves behind it at every frame, and the darker tint is enough. */
     .glass[data-over-cover] {
-      --glass-bar: rgb(15 14 12 / 0.78);
+      --glass-bar: rgb(15 14 12 / 0.82);
       --glass-edge: rgb(255 255 255 / 0.12);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
     }
 
     /* A lighter blur on phones, where it costs more. */
@@ -199,6 +202,15 @@ html {
   scrollbar-color: var(--faint) var(--ground);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+/* Pulled past its end, the home page shows more of the ink it ends on. */
+html:has(.site-footer.slab) {
+  background: #15130f;
+}
+
+:root[data-theme='dark']:has(.site-footer.slab) {
+  background: #1a1815;
 }
 
 body {

@@ -1,61 +1,150 @@
 /* ---------- Cover ---------- */
 
 /*
- * Dark in both themes, because the photo is. The background repeats the photo's own left edge,
- * colour for colour from top to bottom, and the photo fades into it, so no frame shows.
+ * A poster in two inks: black on red, and the paper for the letters. The figure is a cut-out, so
+ * the light, the name and the figure lie at three depths and part as the page scrolls.
  */
 .cover {
-  --ground: #0f0c0c;
+  --ground: #c01102;
   --ink: #f3eee4;
-  --secondary: #c4bcaf;
-  --accent: #ff6a4d;
-  --glow: rgb(200 48 28 / 0.25);
-  --photo: min(100svh, 87.625rem); /* its height, at most its own 1402px */
+  --secondary: #f3eee4;
+  --accent: #f3eee4;
+  --glow: rgb(255 92 48 / 0.5);
+  --figure: min(124svh, 78vw);
+  --figure-left: calc(100vw - var(--figure) * 0.84);
+  --figure-top: calc(var(--header) + var(--s-8));
+  /* The eye the page scrolls into, as a share of the figure. */
+  --eye-x: 0.5002;
+  --eye-y: 0.2532;
+  --band: min(26svh, 18vw);
   position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 100svh;
   margin-top: calc(-1 * var(--header));
-  isolation: isolate;
-  overflow: clip;
-  background: linear-gradient(#141111, #1b1617 25%, #201919 50%, #241b1b 70%, #221a1a 75%, #161212 80%, #0f0c0c 85%, #0b090a);
   color: var(--ink);
   color-scheme: dark;
 }
 
-/* Beside the text: as tall as the screen, on its right edge. */
-.cover__portrait {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  height: var(--photo);
-  aspect-ratio: 1122 / 1402;
-  mask: linear-gradient(90deg, transparent, #000 26%), linear-gradient(transparent, #000 12%);
-  mask-composite: intersect;
+/* By night the red is an ember. */
+:root[data-theme='dark'] .cover {
+  --ground: #9a0f04;
+  --glow: rgb(255 72 32 / 0.4);
 }
 
-.cover__portrait img {
+.cover__extent {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cover__stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  isolation: isolate;
+  overflow: clip;
+  background: linear-gradient(var(--ground) 40%, color-mix(in srgb, var(--ground) 62%, #000));
+}
+
+.cover__back {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.cover__figure {
+  position: absolute;
+  top: var(--figure-top);
+  left: var(--figure-left);
+  width: var(--figure);
+  height: var(--figure);
+  transform-origin: calc(var(--eye-x) * 100%) calc(var(--eye-y) * 100%);
+  pointer-events: none;
+  animation: figure-arrives 1.4s var(--settle);
+}
+
+.cover__figure img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* What the eyes open on. Fetched and drawn only where the page can go in. */
+.cover__fire {
+  position: absolute;
+  inset: 0;
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cover__fire img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 100% 100%;
+  transform-origin: 100% 100%;
+}
+
+/* A narrow screen gets the middle of it, where the fire meets the dark. */
+@media (max-aspect-ratio: 1/1) {
+  .cover__fire img {
+    object-position: 44% 100%;
+    transform-origin: 50% 60%;
+  }
+}
+
+.cover__eyes,
+.cover__lids {
+  position: absolute;
+  top: 24%;
+  left: 41%;
+  width: 11.5%;
+  overflow: visible;
+}
+
+/*
+ * The edge of the eyes once more, as a shape and at 12.5 times its size, so that it is still an edge
+ * when one eye is as large as the page. It covers the picture's own, which is made of pixels.
+ */
+.cover__lids {
+  width: 143.75%;
+  opacity: 0;
+  transform: scale(0.08);
+  transform-origin: 0 0;
+}
+
+@keyframes figure-arrives {
+  from {
+    transform: translateY(4%) scale(1.05);
+  }
+}
+
+/* Ink pools at the foot, where the armour already is, and on a phone it carries the words. */
+.cover__shade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 36%;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.55));
+  pointer-events: none;
 }
 
 .cover__words {
   position: relative;
   z-index: 1;
   display: flex;
-  flex: 1;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  /* Clear of the face, which starts a quarter of the way into the photo. */
-  width: calc(100vw - var(--photo) * 0.6);
-  padding: calc(var(--header) + var(--s-16)) 0 calc(var(--band) * 0.9) var(--gutter);
+  min-height: 100svh;
+  /* Clear of the blade, which leans away from the words. */
+  width: calc(100vw - var(--figure) * 0.68);
+  padding: calc(var(--header) + var(--s-24)) 0 var(--s-48) var(--gutter);
 }
 
 /* 3.05 is the width of "Dsouza" in ems. */
 .cover__name {
-  font-size: min((100vw - var(--gutter) - var(--photo) * 0.62) / 3.05, 17.5svh);
+  font-size: min((100vw - var(--gutter) - var(--figure) * 0.83) / 3.05, 17.5svh);
   /* Room under a y when the name is on one line. */
   padding-bottom: 0.14em;
   line-height: 0.9;
@@ -63,7 +152,7 @@
 }
 
 .cover__role {
-  max-width: 24em;
+  max-width: 22em;
   margin-top: var(--s-24);
 }
 
@@ -80,28 +169,24 @@
 }
 
 .cover__open {
-  max-width: 30em;
+  max-width: 28em;
   margin-top: var(--s-24);
   color: var(--secondary);
 }
 
-/* The name passing by at the foot, over the shirt and never as high as the face. */
+/* The name passing by at the foot, printed under the figure. */
 .cover__band {
   position: absolute;
   bottom: 0;
   left: 0;
   display: flex;
   width: max-content;
-  color: rgb(243 238 228 / 0.09);
+  color: rgb(0 0 0 / 0.16);
   font: 900 var(--band) / 1 var(--display);
   letter-spacing: -0.03em;
   white-space: pre;
   user-select: none;
   animation: band-passes 60s linear infinite;
-}
-
-.cover {
-  --band: min(20svh, 16vw);
 }
 
 .cover__band::before,
@@ -139,31 +224,31 @@
 
 /* Above the text: phones, tablets and anything taller than it is wide. */
 @media (max-width: 63.99rem), (max-aspect-ratio: 999/1000) {
+  /* The picture ends in the armour: no edge where it does. */
+  .cover__figure img {
+    mask: linear-gradient(#000 60%, transparent 90%);
+  }
+
   .cover {
-    --photo: min(39svh, 100vw);
-    --band: min(9svh, 18vw);
+    --figure: min(66svh, 132vw);
+    --figure-left: calc(50vw - var(--figure) * 0.47);
+    --band: min(16svh, 30vw);
   }
 
-  .cover__portrait {
-    position: relative;
-    right: auto;
-    align-self: center;
-    margin-top: var(--s-16);
-    width: var(--photo);
-    height: var(--photo);
-    aspect-ratio: auto;
-    mask: linear-gradient(90deg, transparent, #000 30%, #000 68%, transparent), linear-gradient(transparent, #000 16%, #000 80%, transparent);
-    mask-composite: intersect;
+  .cover__shade {
+    height: 74%;
+    background: linear-gradient(transparent, rgb(12 4 2 / 0.86) 46%, #0c0402);
   }
 
-  .cover__portrait img {
-    object-position: top;
+  .cover__band {
+    bottom: auto;
+    top: 24svh;
   }
 
   .cover__words {
-    justify-content: flex-start;
+    justify-content: flex-end;
     width: auto;
-    padding: 0 var(--gutter) var(--s-48);
+    padding: calc(var(--figure-top) + var(--figure) * 0.4) var(--gutter) var(--s-64);
   }
 
   .cover__role,
@@ -182,17 +267,200 @@
   }
 }
 
-/* Taller phones and tablets have room for more of the photo. */
-@media (max-width: 63.99rem) and (min-height: 50rem), (max-aspect-ratio: 999/1000) and (min-height: 50rem) {
+/* A short phone: the words need the room, and the page plainly goes on. */
+@media (max-width: 63.99rem) and (max-height: 45rem) {
+  .cover__scroll {
+    display: none;
+  }
+
+  .cover__words {
+    padding-top: calc(var(--figure-top) + var(--figure) * 0.34);
+    padding-bottom: var(--s-24);
+  }
+}
+
+/* A phone on its side: beside each other again. */
+@media (max-width: 63.99rem) and (min-aspect-ratio: 5/4) {
   .cover {
-    --photo: min(48svh, 100vw);
+    --figure: min(130svh, 58vw);
+    --figure-left: calc(100vw - var(--figure) * 0.9);
+  }
+
+  .cover__words {
+    padding-top: calc(var(--header) + var(--s-24));
+  }
+
+  .cover__shade {
+    height: 45%;
+  }
+}
+
+/*
+ * The way in. The cover stays put while the figure comes closer, until one of its eyes is the whole
+ * page and the page is in the fire; then the works come up over it like a sheet of paper. It follows
+ * the scroll itself, both ways, without a script. Without scroll timelines, with less motion, or on a
+ * screen too low to hold all its words (a phone on its side, a page zoomed in), the cover is an
+ * ordinary first screen.
+ *
+ * lvh, not svh: a phone's address bar folds away on the first scroll, and the stage has to fill the
+ * screen that is left, or the works show under it.
+ */
+@supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
+  @media screen and (prefers-reduced-motion: no-preference) and (min-width: 22rem) and (min-height: 34rem) {
+    :root:not([data-motion='reduce']) .cover {
+      /* Going in takes the first 63% of the way, the works coming up the rest. */
+      --zoom: 170lvh;
+      height: calc(200lvh + var(--zoom));
+      margin-bottom: -100lvh;
+      view-timeline: --cover block;
+      /* From the very first pixel: the default leaves out the room kept for the bar. */
+      view-timeline-inset: 0;
+    }
+
+    :root:not([data-motion='reduce']) .cover__extent {
+      inset-block-end: 100lvh;
+    }
+
+    :root:not([data-motion='reduce']) .cover__stage {
+      position: sticky;
+      top: 0;
+      height: 100lvh;
+    }
+
+    :root:not([data-motion='reduce']) .cover__scroll {
+      bottom: calc(100lvh - 100svh + var(--s-16));
+    }
+
+    :root:not([data-motion='reduce']) .works {
+      z-index: 2;
+      background: var(--ground);
+    }
+
+    :root:not([data-motion='reduce']) .cover__figure {
+      will-change: scale, translate;
+      animation:
+        figure-arrives 1.4s var(--settle),
+        cover-nears linear both,
+        cover-centres cubic-bezier(0.45, 0, 0.55, 1) both,
+        cover-goes linear both;
+      animation-timeline: auto, --cover, --cover, --cover;
+      animation-range: normal, contain 0% contain 63%, contain 0% contain 36.5%, contain 60% contain 63.6%;
+    }
+
+    :root:not([data-motion='reduce']) .cover__lids {
+      will-change: transform, opacity;
+      animation: cover-lights linear both;
+      animation-timeline: --cover;
+      animation-range: contain 9.4% contain 15.3%;
+    }
+
+    :root:not([data-motion='reduce']) .cover__eyes {
+      animation: cover-goes linear both;
+      animation-timeline: --cover;
+      animation-range: contain 17.7% contain 31.8%;
+    }
+
+    /* It is there once the figure hides it, and it draws back as the page comes in. */
+    :root:not([data-motion='reduce']) .cover__fire {
+      display: block;
+      animation: cover-lights linear both;
+      animation-timeline: --cover;
+      animation-range: contain 15.3% contain 18.8%;
+    }
+
+    :root:not([data-motion='reduce']) .cover__fire img {
+      will-change: transform;
+      animation: fire-draws-back linear both;
+      animation-timeline: --cover;
+      animation-range: contain 16.5% contain 100%;
+    }
+
+    :root:not([data-motion='reduce']) :is(.cover__words, .cover__scroll) {
+      animation: cover-words linear both;
+      animation-timeline: --cover;
+      animation-range: contain 1.2% contain 16.5%;
+    }
+
+    /* Out of the way, and out of the drawing, once the figure is all there is to see. */
+    :root:not([data-motion='reduce']) .cover__back {
+      animation: cover-hides linear both;
+      animation-timeline: --cover;
+      animation-range: contain 9.4% contain 22.4%;
+    }
+
+    :root:not([data-motion='reduce']) .cover__shade {
+      animation: cover-goes linear both;
+      animation-timeline: --cover;
+      animation-range: contain 11.8% contain 28.2%;
+    }
+  }
+}
+
+/* Each step doubles the size, on the curve of 2 to the x, so the approach never changes pace. */
+@keyframes cover-nears {
+  0% { scale: 1; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
+  12.5% { scale: 2; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
+  25% { scale: 4; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
+  37.5% { scale: 8; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
+  50% { scale: 16; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
+  62.5% { scale: 32; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
+  75% { scale: 64; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
+  87.5% { scale: 128; animation-timing-function: cubic-bezier(0.333, 0.231, 0.667, 0.538); }
+  100% { scale: 256; }
+}
+
+@keyframes fire-draws-back {
+  from {
+    transform: scale(1.4);
+  }
+
+  56% {
+    transform: scale(1);
+  }
+
+  to {
+    transform: translateY(-8%) scale(1.06);
+  }
+}
+
+/* From where it stands to the middle of the screen. */
+@keyframes cover-centres {
+  to {
+    translate: calc(50vw - var(--figure-left) - var(--figure) * var(--eye-x)) calc(50lvh - var(--figure-top) - var(--figure) * var(--eye-y));
+  }
+}
+
+@keyframes cover-words {
+  to {
+    opacity: 0;
+    translate: 0 -14svh;
+    pointer-events: none;
+  }
+}
+
+@keyframes cover-hides {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes cover-goes {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes cover-lights {
+  to {
+    opacity: 1;
   }
 }
 
 /* ---------- The light ---------- */
 
 /*
- * Three soft lights behind the page: at the portrait's shoulder, under FlowCast and above Inkshift,
+ * Three soft lights behind the page: at the samurai's helmet, under FlowCast and above Inkshift,
  * where the paper is empty. Plain gradients, no filter; only transform and opacity move, and only
  * while the light is on screen (Glow.tsx). The falloff is stepped so that it ends without an edge.
  */
@@ -214,9 +482,9 @@
 }
 
 .glow--cover {
-  --glow-size: 92svh;
-  top: 62%;
-  left: calc(100% - var(--photo) * 0.68);
+  --glow-size: calc(var(--figure) * 1.1);
+  top: calc(var(--figure-top) + var(--figure) * 0.26);
+  left: calc(var(--figure-left) + var(--figure) * 0.47);
 }
 
 .glow--flowcast {
@@ -234,9 +502,7 @@
 /* On phones and tablets there are two, and they do not move. */
 @media (max-width: 63.99rem) {
   .glow--cover {
-    --glow-size: 64svh;
-    top: 30svh;
-    left: 50%;
+    --glow-size: calc(var(--figure) * 1.2);
   }
 
   .glow--flowcast {
@@ -286,326 +552,6 @@
   }
 }
 
-/* ---------- The works ---------- */
-
-.hang {
-  position: relative;
-}
-
-.works {
-  position: relative;
-  isolation: isolate;
-  overflow-x: clip;
-  padding-block: var(--pad) var(--room);
-}
-
-.hang + .hang {
-  margin-top: var(--room);
-}
-
-.works h2 {
-  padding-inline: var(--gutter);
-}
-
-.plate {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-}
-
-.plate__print {
-  position: relative;
-  flex: 1;
-  overflow: hidden;
-  min-height: 80vw;
-}
-
-.plate .straddle {
-  --size: min(calc((100vw - 2 * var(--gutter)) / var(--ems)), 38vw);
-}
-
-.plate__link {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  padding: 0;
-  border: 0;
-  background: none;
-}
-
-.plate__shot {
-  position: absolute;
-  inset: 0;
-  clip-path: inset(0 0 100% 0);
-  transition: clip-path 450ms var(--settle);
-}
-
-.plate__shot img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top left;
-}
-
-.plate__shot picture {
-  display: contents;
-}
-
-.plate__shot[data-shown='true'] {
-  clip-path: inset(0);
-}
-
-.plate__peek {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 2;
-  min-height: 2.75rem;
-  padding: 0 var(--s-16);
-  border: 0;
-  background: var(--ground);
-  color: var(--ink);
-  font-size: var(--fs-0);
-  font-weight: 600;
-}
-
-@media (hover: hover) {
-  /* The pointer reveals the screenshot by itself (data-pointed); the button is for touch. */
-  .plate__peek {
-    display: none;
-  }
-
-}
-
-.plate[data-pointed] .plate__shot,
-.plate:has(:focus-visible) .plate__shot {
-  clip-path: inset(0);
-}
-
-/* A pointer on its way somewhere else is gone before this starts. */
-.plate[data-pointed] .plate__shot {
-  transition-delay: 120ms;
-}
-
-.plate[data-pointed] .straddle,
-.plate:has(:focus-visible) .straddle {
-  --fill: 1;
-}
-
-/* The ring goes all the way round, over the plate next to it. */
-.work:has(.plate :focus-visible) {
-  z-index: 2;
-}
-
-/* On phones and tablets nothing lies behind the label, so it is a solid card and costs no blur. */
-.work__label {
-  position: relative;
-  z-index: 2;
-  margin: var(--s-24) var(--gutter) 0;
-  padding: var(--s-24);
-  border: 1px solid var(--hairline);
-  background: var(--raised);
-  box-shadow: var(--glass-label-shadow);
-}
-
-.work__label > .meta::before {
-  content: '';
-  display: block;
-  width: 3.5rem;
-  height: 6px;
-  margin-bottom: var(--s-16);
-  background: var(--art-rule);
-}
-
-.work__subtitle {
-  margin-top: var(--s-4);
-}
-
-.work__pitch {
-  max-width: 36em;
-  margin-top: var(--s-8);
-  color: var(--secondary);
-}
-
-.work__label .terms {
-  display: grid;
-  gap: var(--s-4);
-  margin-top: var(--s-16);
-}
-
-.work__label .terms div {
-  display: grid;
-  grid-template-columns: 4.75rem minmax(0, 1fr);
-  align-items: baseline;
-}
-
-.work__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--s-32);
-  margin-top: var(--s-8);
-}
-
-.work__links a {
-  display: inline-flex;
-  align-items: center;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  font-weight: 600;
-}
-
-@media (max-width: 63.99rem) {
-  .works h2 {
-    margin-bottom: var(--s-32);
-  }
-
-  .work + .work {
-    margin-top: var(--room);
-  }
-}
-
-/* Tablets: prints still bleed off one edge, then the other, with the label in two columns. */
-@media (min-width: 40rem) and (max-width: 63.99rem) {
-  .plate {
-    width: 86%;
-  }
-
-  .work--datasentry .plate,
-  .work--campussignal .plate,
-  .work--inkshift .plate {
-    margin-left: 14%;
-  }
-
-  .work--flowcast .plate {
-    width: 100%;
-  }
-
-  .plate .straddle {
-    --size: min(calc((86vw - 2 * var(--gutter)) / var(--ems)), 24vw);
-  }
-
-  .plate__print {
-    min-height: 58vw;
-  }
-
-  .work__label {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 var(--gutter);
-  }
-
-  .work__label .terms {
-    grid-column: 2;
-    grid-row: 1 / 6;
-    align-content: start;
-    margin-top: var(--s-24);
-  }
-}
-
-/*
- * The hang. Pairs share three rows: the first plate fills the top two and the second the
- * bottom two, so they overlap in the middle and each label sits in the corner its own plate
- * leaves free.
- */
-@media (min-width: 64rem) {
-  .hang {
-    --col: calc((100vw - 2 * var(--gutter)) / 24);
-    display: grid;
-    grid-template-columns: var(--gutter) repeat(24, minmax(0, 1fr)) var(--gutter);
-  }
-
-  .hang--flowcast {
-    grid-template-rows: auto auto;
-  }
-
-  .hang--tnd-datasentry {
-    grid-template-rows: minmax(33vw, auto) 28vw minmax(27vw, auto);
-  }
-
-  .hang--campussignal-scamuraii {
-    grid-template-rows: minmax(26vw, auto) 26vw minmax(28vw, auto);
-  }
-
-  /* Each work spans the hang, so only its plate and its label may catch the pointer. */
-  .work {
-    grid-area: 1 / 1 / -1 / -1;
-    display: grid;
-    grid-template: subgrid / subgrid;
-    pointer-events: none;
-  }
-
-  .plate,
-  .work__label {
-    pointer-events: auto;
-  }
-
-  /* A pane of glass over the edge of its print. Each title is set clear of the pane. */
-  .work__label {
-    margin: 0;
-    border-color: var(--glass-edge);
-    background: var(--glass-label);
-  }
-
-  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
-      .work__label {
-        -webkit-backdrop-filter: blur(16px) saturate(1.4);
-        backdrop-filter: blur(16px) saturate(1.4);
-      }
-    }
-  }
-
-  .plate__print {
-    min-height: 0;
-  }
-
-  .hang--tnd-datasentry h2 {
-    grid-area: 1 / 17 / 2 / 27;
-    padding: 0;
-  }
-
-  .work--tnd .plate { grid-area: 1 / 1 / 3 / 16; }
-  .work--tnd .straddle { --size: 20vw; }
-  .work--tnd .work__label {
-    grid-area: 1 / 14 / 2 / 26;
-    align-self: end;
-    margin: var(--s-128) 0 var(--s-32);
-  }
-
-  /* Where one proof lies on another, its own paper shows round the ink. */
-  .work--datasentry .plate,
-  .work--campussignal .plate {
-    background: var(--ground);
-    box-shadow: 0 0 0 6px var(--ground);
-  }
-
-  .work--datasentry .plate { grid-area: 2 / 13 / 4 / 27; }
-  .work--datasentry .straddle { --size: calc((11.5 * var(--col) - var(--s-24)) / 4.72); }
-  .work--datasentry .straddle__word { padding-left: calc(1.5 * var(--col) + var(--s-24)); }
-  .work--datasentry .work__label { grid-area: 3 / 2 / 4 / 14; align-self: end; margin: var(--s-48) calc(-0.5 * var(--col)) var(--col) 0; }
-
-  .work--flowcast .plate { grid-area: 1 / 1 / 2 / 27; }
-  .work--flowcast .plate__print { min-height: 37vw; }
-  .work--flowcast .straddle { --size: calc((15 * var(--col) - var(--s-24)) / 3.85); }
-  .work--flowcast .work__label { grid-area: 1 / 17 / 3 / 26; align-self: end; margin-bottom: calc(4 * var(--col) - var(--s-64)); }
-
-  .work--campussignal { z-index: 1; }
-  .work--campussignal .plate { grid-area: 1 / 11 / 3 / 27; }
-  .work--campussignal .straddle { --size: calc(12 / 24 * (100vw - 2 * var(--gutter)) / 5.95); }
-  .work--campussignal .straddle__word { padding-left: calc(3 / 24 * (100vw - 2 * var(--gutter))); }
-  .work--campussignal .work__label { grid-area: 1 / 2 / 2 / 13; align-self: start; margin-block: var(--s-32); }
-
-  .work--scamuraii .plate { grid-area: 2 / 1 / 4 / 13; }
-  .work--scamuraii .straddle { --size: calc((9.5 * var(--col) - var(--s-24)) / 4.42); }
-  .work--scamuraii .work__label { grid-area: 3 / 12 / 4 / 25; align-self: end; margin-block: var(--s-64) var(--col); }
-
-  .work--inkshift .plate { grid-area: 1 / 9 / 2 / 27; }
-  .work--inkshift .plate__print { min-height: 34vw; }
-  .work--inkshift .straddle { --size: 16vw; }
-  .work--inkshift .straddle__word { padding-left: calc(2 * var(--col) + var(--s-24)); }
-  .work--inkshift .work__label { grid-area: 1 / 2 / 2 / 11; align-self: end; margin-bottom: calc(3 * var(--col) - var(--s-64)); }
-}
-
 /* ---------- Section heads ---------- */
 
 .section-head {
@@ -621,379 +567,26 @@
   color: var(--secondary);
 }
 
-/* ---------- The evidence ---------- */
+/* ---------- Shared by the scenes ---------- */
 
-.evidence {
-  padding: var(--pad) var(--gutter);
+@property --drawn {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
 }
 
-/* One figure leads; the other five stand beside it as rows. */
-.evidence__list {
-  display: grid;
-  margin-top: var(--s-32);
-}
-
-.evidence__list a {
-  display: grid;
-  gap: 0 var(--s-24);
-  text-decoration: none;
-}
-
-.evidence__figure {
-  font: 900 var(--fs-3) / var(--lh-head) var(--display);
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  transition: font-variation-settings 450ms var(--settle);
-}
-
-.evidence__label {
-  color: var(--secondary);
-  text-wrap: pretty;
-}
-
-.evidence__label b {
-  color: var(--ink);
-}
-
-/* Set to fill its column: 4.2 is the width of the figure in ems. */
-.evidence__list li:first-child {
-  container-type: inline-size;
-  margin-bottom: var(--s-32);
-}
-
-.evidence__list li:first-child .evidence__figure {
-  font-size: calc(100cqi / 4.2);
-  text-indent: -0.03em;
-}
-
-.evidence__list li:first-child .evidence__label {
-  max-width: 24em;
-  font-size: var(--fs-lead);
-}
-
-.evidence__list li:first-child .evidence__label::before {
-  content: '';
-  display: block;
-  width: 3.5rem;
-  height: 6px;
-  margin-block: var(--s-16);
-  background: var(--art-rule);
-}
-
-.evidence__list li + li {
-  border-top: 1px solid var(--hairline);
-}
-
-.evidence__list li + li a {
-  grid-template-columns: minmax(8.5rem, 2fr) minmax(0, 3fr);
-  align-items: center;
-  padding-block: var(--s-16);
-}
-
-@media (min-width: 64rem) {
-  .evidence__list {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    column-gap: var(--column);
-  }
-
-  .evidence__list li:first-child {
-    grid-row: 1 / span 5;
-    align-self: center;
-    margin: 0;
-  }
-
-  .evidence__list li:nth-child(2) {
-    border-top: 0;
+@keyframes is-drawn {
+  from {
+    --drawn: 0;
   }
 }
 
-@media (hover: hover) {
-  .evidence__list a:hover .evidence__figure {
-    font-variation-settings: 'SOFT' 100;
+@keyframes title-inks {
+  from {
+    clip-path: inset(-0.2em 100% -0.3em -0.1em);
   }
 
-  .evidence__list a:hover .evidence__label {
-    text-decoration: underline;
-    text-underline-offset: 0.22em;
+  to {
+    clip-path: inset(-0.2em -0.1em -0.3em);
   }
-}
-
-/* ---------- Practice ---------- */
-
-.practice {
-  display: grid;
-  gap: var(--s-32);
-  padding: var(--room) var(--gutter);
-}
-
-.practice ol {
-  display: grid;
-  gap: var(--s-24);
-  max-width: 24em;
-  font-size: var(--fs-statement);
-}
-
-@media (min-width: 64rem) {
-  .practice {
-    grid-template-columns: 1fr 1fr;
-    gap: var(--gutter);
-  }
-}
-
-/* ---------- Chronology ---------- */
-
-.chronology {
-  padding-bottom: var(--room);
-}
-
-.chronology .section-head {
-  align-items: center;
-  padding-inline: var(--gutter);
-}
-
-.chronology__steps {
-  display: flex;
-  gap: var(--s-8);
-}
-
-.chronology__steps .tool {
-  width: 3rem;
-  height: 3rem;
-  padding: 0;
-  background: var(--ink);
-  color: var(--ground);
-}
-
-.chronology__steps .tool[aria-disabled='true'] {
-  background: none;
-  box-shadow: inset 0 0 0 2px var(--hairline);
-  color: var(--faint);
-}
-
-.track {
-  display: flex;
-  margin-top: var(--s-32);
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-behavior: smooth;
-  scroll-padding-inline: var(--gutter);
-  scroll-snap-type: x proximity;
-  scrollbar-width: thin;
-}
-
-.track:focus-visible {
-  outline-offset: -3px;
-}
-
-/* A bar of ink along the top, with one cut for each milestone. */
-.track__item {
-  position: relative;
-  flex: none;
-  width: min(19rem, 78vw);
-  padding: var(--s-32) var(--s-32) var(--s-24) 0;
-  scroll-snap-align: start;
-}
-
-.track__item::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1.25rem;
-  background: var(--ink);
-}
-
-.track__item::after {
-  content: '';
-  position: absolute;
-  top: 0.3rem;
-  left: 0;
-  width: 3.5rem;
-  height: 0.65rem;
-  background: var(--ground);
-  clip-path: polygon(0 50%, 12% 22%, 32% 4%, 54% 0, 74% 14%, 90% 34%, 100% 50%, 90% 66%, 74% 86%, 54% 100%, 32% 96%, 12% 78%);
-}
-
-.track__item:first-child,
-.track__item:last-child {
-  box-sizing: content-box;
-}
-
-.track__item:first-child {
-  padding-left: var(--gutter);
-}
-
-.track__item:first-child::after {
-  left: var(--gutter);
-}
-
-.track__item:last-child {
-  padding-right: var(--gutter);
-}
-
-.track__when {
-  font-size: var(--fs-2);
-}
-
-.track__item h3 {
-  margin-top: var(--s-8);
-  font: 600 var(--fs-0) / var(--lh-title) var(--text);
-  letter-spacing: 0;
-}
-
-.track__item h3 + p {
-  margin-top: var(--s-4);
-  color: var(--secondary);
-  font-size: var(--fs-0);
-  line-height: var(--lh-body);
-}
-
-/* ---------- Materials ---------- */
-
-.materials {
-  padding: 0 var(--gutter) var(--room);
-}
-
-.materials__groups {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(20rem, 26%)), 1fr));
-  gap: var(--s-48) var(--column);
-  margin-top: var(--s-48);
-}
-
-.materials__group h3 {
-  padding-bottom: var(--s-8);
-  border-bottom: 6px solid var(--ink);
-}
-
-.materials__group li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 var(--s-16);
-  border-bottom: 1px solid var(--hairline);
-  font-size: var(--fs-0);
-  line-height: var(--lh-title);
-}
-
-.materials__refs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: end;
-}
-
-.materials__refs a {
-  display: grid;
-  place-items: center;
-  min-width: 1.75rem;
-  min-height: 2.125rem;
-  padding-inline: var(--s-4);
-  color: var(--secondary);
-  font: 400 var(--fs-xs) / 1 var(--text);
-}
-
-@media (hover: hover) {
-  .materials__refs a:hover {
-    background: var(--ink);
-    color: var(--ground);
-    text-decoration: none;
-  }
-}
-
-@media (max-width: 63.99rem), (pointer: coarse) {
-  .materials__refs a {
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-  }
-}
-
-/* ---------- Contact ---------- */
-
-.contact h2 {
-  padding-inline: var(--gutter);
-}
-
-/* The address stands in the red, as the name on the cover stands in the ink. */
-.contact {
-  --size: calc((100vw - 2 * var(--gutter)) / 10.95);
-  --line: 0.68em;
-}
-
-.contact__email {
-  position: relative;
-  z-index: 1;
-  margin: var(--s-48) 0 calc(var(--size) * -0.56);
-  padding-inline: var(--gutter);
-}
-
-.contact__email a {
-  --paper: #f3eee4;
-  display: block;
-  width: fit-content;
-  padding: 0.12em 0.03em 0.12em 0;
-  background: linear-gradient(var(--ink) var(--line), var(--paper) 0);
-  background-clip: text;
-  color: transparent;
-  font: 900 var(--size) / 1 var(--display);
-  letter-spacing: -0.03em;
-  text-decoration: none;
-  transition: font-variation-settings 450ms var(--settle);
-}
-
-/* On a phone the address takes two lines, and the second one stands in the red. */
-@media (max-width: 47.99rem) {
-  .contact {
-    --size: calc((100vw - 2 * var(--gutter)) / 6.45);
-    --line: 1.68em;
-  }
-
-  .contact__email a span {
-    display: block;
-  }
-}
-
-/* On a phone the two other ways to reach him share the row under the first. */
-@media (max-width: 47.99rem) {
-  .contact .button--primary {
-    flex: 1 0 100%;
-  }
-}
-
-@media (hover: hover) {
-  .contact__email a:hover {
-    font-variation-settings: 'SOFT' 100;
-  }
-}
-
-@media (forced-colors: active) {
-  .contact__email a {
-    background: none;
-    color: CanvasText;
-  }
-}
-
-.contact__block {
-  padding: calc(var(--size) * 0.45 + var(--s-32)) var(--gutter) var(--s-32);
-}
-
-.contact__status {
-  font-size: var(--fs-0);
-}
-
-.contact__columns {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  gap: var(--s-32) var(--column);
-  margin-top: var(--s-48);
-}
-
-.contact__columns p {
-  max-width: 30em;
-  margin-top: var(--s-8);
-  font-size: var(--fs-0);
-}
-
-.links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
 }

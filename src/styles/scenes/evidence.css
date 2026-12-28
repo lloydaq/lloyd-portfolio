@@ -1,0 +1,419 @@
+/* ---------- The evidence ---------- */
+
+.evidence {
+  position: relative;
+  overflow: clip;
+  padding: 0 var(--gutter) var(--pad);
+}
+
+/* The section opens on a figure that comes out of the dark, with the title at its foot. */
+.evidence__opening {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 92svh;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: calc(var(--header) + var(--s-32)) var(--gutter) var(--s-48);
+}
+
+.evidence__opening .section-head {
+  position: relative;
+  z-index: 1;
+}
+
+.evidence__figurehead {
+  position: absolute;
+  inset: 0 0 -12svh;
+  overflow: clip;
+  mask: linear-gradient(#000 38%, transparent 78%);
+  pointer-events: none;
+}
+
+.evidence__figurehead img {
+  width: 100%;
+  height: 112%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+@media (min-width: 64rem) {
+  .evidence__opening {
+    min-height: 100svh;
+  }
+
+  .evidence__opening .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 46vw;
+  }
+
+  .evidence__opening h2 {
+    font-size: var(--fs-display);
+  }
+
+  .evidence__figurehead {
+    left: 44%;
+    mask: linear-gradient(90deg, transparent, #000 34%), linear-gradient(#000 60%, transparent 98%);
+    mask-composite: intersect;
+  }
+}
+
+/* One figure leads; the other five stand beside it as rows. */
+.evidence__list {
+  display: grid;
+  margin-top: var(--s-32);
+}
+
+.evidence__list a {
+  display: grid;
+  gap: 0 var(--s-24);
+  text-decoration: none;
+}
+
+.evidence__figure {
+  font: 900 var(--fs-3) / var(--lh-head) var(--display);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: font-variation-settings 450ms var(--settle);
+}
+
+.evidence__label {
+  color: var(--secondary);
+  text-wrap: pretty;
+}
+
+.evidence__label b {
+  color: var(--ink);
+}
+
+/* Set to fill its column: 4.2 is the width of the figure in ems. */
+.evidence__list li:first-child {
+  container-type: inline-size;
+  margin-bottom: var(--s-32);
+}
+
+.evidence__list li:first-child .evidence__figure {
+  font-size: calc(100cqi / 4.2);
+  text-indent: -0.03em;
+}
+
+.evidence__list li:first-child .evidence__label {
+  max-width: 24em;
+  font-size: var(--fs-lead);
+}
+
+.evidence__list li:first-child .evidence__label::before {
+  content: '';
+  display: block;
+  width: 3.5rem;
+  height: 6px;
+  margin-block: var(--s-16);
+  background: var(--art-rule);
+}
+
+.evidence__list li + li {
+  border-top: 1px solid var(--hairline);
+}
+
+.evidence__list li + li a {
+  grid-template-columns: minmax(8.5rem, 2fr) minmax(0, 3fr);
+  align-items: center;
+  padding-block: var(--s-16);
+}
+
+@media (min-width: 64rem) {
+  .evidence__list {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: var(--column);
+  }
+
+  .evidence__list li:first-child {
+    grid-row: 1 / span 5;
+    align-self: center;
+    margin: 0;
+  }
+
+  .evidence__list li:nth-child(2) {
+    border-top: 0;
+  }
+}
+
+@media (hover: hover) {
+  .evidence__list a:hover .evidence__figure {
+    font-variation-settings: 'SOFT' 100;
+  }
+
+  .evidence__list a:hover .evidence__label {
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+}
+
+@supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .evidence__figurehead img {
+      animation: figure-emerges linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+
+  /*
+   * The press. The figure stays while a light passes over it, then six sheets are printed one over
+   * the other on the same screen. On each, one line parts the ink from the paper and runs through the
+   * figure. The next sheet comes up to that line and rests: the two figures are cut there, the upper
+   * half of one on the lower half of the other, and slide apart. A screen too low for that keeps the list.
+   *
+   * The way is 90lvh for each sheet: it is read for 30 and gives way to the next in 60.
+   */
+  @media screen and (prefers-reduced-motion: no-preference) and (min-width: 22rem) and (min-height: 34rem) {
+    :root:not([data-motion='reduce']) .evidence {
+      --hold: 70lvh;
+      /* What a phone's address bar covers until it folds away. */
+      --bar: calc(100lvh - 100svh);
+      /* A link to the section lands where the light is full. */
+      scroll-margin-top: calc(-1 * (var(--hold) + var(--header) + var(--s-24)));
+      padding-bottom: 0;
+      view-timeline: --evidence block;
+      view-timeline-inset: 0;
+    }
+
+    :root:not([data-motion='reduce']) .evidence__opening {
+      position: sticky;
+      top: 0;
+      height: 100lvh;
+      margin-bottom: var(--hold);
+      padding-bottom: calc(var(--bar) + var(--s-48));
+    }
+
+    :root:not([data-motion='reduce']) .evidence__figurehead {
+      inset-block-end: 0;
+    }
+
+    :root:not([data-motion='reduce']) .evidence__figurehead img {
+      animation-timeline: --evidence;
+      animation-range: entry 0% contain 170lvh;
+    }
+
+    /* The dark, with a hole in it for the light. Drawn small and scaled, so it costs one screen. */
+    :root:not([data-motion='reduce']) .evidence__figurehead::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(closest-side, transparent 10%, var(--ground) 36%);
+      will-change: transform;
+      animation: light-passes linear both;
+      animation-timeline: --evidence;
+      animation-range: entry 40% contain var(--hold);
+    }
+
+    :root:not([data-motion='reduce']) .evidence__list {
+      display: grid;
+      grid-template: 100% / 100%;
+      height: 580lvh;
+      margin: 0 calc(-1 * var(--gutter));
+      view-timeline: --press block;
+      view-timeline-inset: 0;
+    }
+
+    :root:not([data-motion='reduce']) .evidence__list li {
+      /* The line, and the widest line of the figure in ems. */
+      --line: 43lvh;
+      --size: min((100vw - 2 * var(--gutter)) / var(--wide), 86lvh);
+      --at: calc(var(--i) * 90lvh);
+      grid-area: 1 / 1;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      align-self: start;
+      container-type: normal;
+      height: 100lvh;
+      margin: 0;
+      border: 0;
+      overflow: clip;
+      background: linear-gradient(var(--art-block) var(--line), var(--art-ground) var(--line));
+      color: var(--art-block);
+    }
+
+    :root:not([data-motion='reduce']) .evidence__list a {
+      display: block;
+      height: 100%;
+      padding: 0;
+      outline: 0;
+    }
+
+    :root:not([data-motion='reduce']) .evidence__list .evidence__figure {
+      position: absolute;
+      top: calc(var(--line) - var(--size) * 0.42);
+      left: var(--gutter);
+      /* Room for the foot of a p and for round sides, or the ink ends with the box. */
+      margin-left: -0.06em;
+      padding: 0 0.1em 0.2em 0.06em;
+      background: linear-gradient(var(--art-ground) 0.42em, var(--art-block) 0.42em);
+      background-clip: text;
+      color: transparent;
+      font-size: var(--size);
+      line-height: 0.84;
+      letter-spacing: -0.03em;
+      will-change: transform;
+      animation:
+        figure-comes linear both,
+        figure-goes linear forwards;
+      /* One for each: with a single name the minifier writes both out with a duration of 0s. */
+      animation-timeline: --press, --press;
+      animation-range:
+        contain calc(var(--at) - 60lvh) contain var(--at),
+        contain calc(var(--at) + 30lvh) contain calc(var(--at) + 90lvh);
+    }
+
+    /* The first comes with its sheet. */
+    :root:not([data-motion='reduce']) .evidence__list li:first-child .evidence__figure {
+      animation-name: none, figure-goes;
+    }
+
+    :root:not([data-motion='reduce']) .evidence__list .evidence__label {
+      position: absolute;
+      bottom: calc(var(--bar) + var(--s-24));
+      left: var(--gutter);
+      max-width: min(24em, 100vw - 2 * var(--gutter));
+      color: inherit;
+      font-size: var(--fs-lead);
+    }
+
+    /* Its caption is set once its figure stands over it, and never under the figure before. */
+    :root:not([data-motion='reduce']) .evidence__list li + li a:not(:focus-visible) .evidence__label {
+      animation: caption-is-set linear both;
+      animation-timeline: --press;
+      animation-range: contain calc(var(--at) - 24lvh) contain calc(var(--at) - 11lvh);
+    }
+
+    :root:not([data-motion='reduce']) .evidence__list .evidence__label::before {
+      content: none;
+    }
+
+    :root:not([data-motion='reduce']) .evidence__list b {
+      display: block;
+      color: inherit;
+      font: 600 var(--fs-statement) / var(--lh-title) var(--display);
+      text-decoration: underline 2px;
+      text-underline-offset: 0.16em;
+    }
+
+    :root:not([data-motion='reduce']) .evidence__list a:focus-visible .evidence__label {
+      outline: 3px solid;
+      outline-offset: 6px;
+    }
+
+    :root:not([data-motion='reduce']) .evidence__list li + li {
+      animation: sheet-prints linear both;
+      animation-timeline: --press;
+      animation-range: contain calc(var(--at) - 60lvh) contain var(--at);
+    }
+
+    .evidence__list [data-art='flowcast'] { --wide: 4; }
+    .evidence__list [data-art='tnd'] { --wide: 1.54; }
+    .evidence__list [data-art='datasentry'] { --wide: 3.32; }
+    .evidence__list [data-art='campussignal'] { --wide: 2.24; }
+    .evidence__list [data-art='scamuraii'] { --wide: 2.74; }
+    /* The section's own ink, so the last sheet ends in the page. */
+    .evidence__list [data-art='inkshift'] { --wide: 2.46; --art-ground: var(--ground); --art-block: var(--ink); }
+
+    /* Upright, a figure of two words stands on two lines, twice the size. */
+    @media (max-aspect-ratio: 1/1) {
+      :root:not([data-motion='reduce']) .evidence__list li {
+        --line: 34lvh;
+        --size: min((100vw - 2 * var(--gutter)) / var(--wide), 29lvh);
+      }
+
+      :root:not([data-motion='reduce']) .evidence__list .evidence__figure {
+        width: calc(var(--wide) * 1.03em + 0.16em);
+        white-space: normal;
+      }
+
+      /* A figure of one line stands lower, and the sheet after it rests where it is cut. */
+      :root:not([data-motion='reduce']) .evidence__list li:nth-child(2n):not(:last-child) {
+        --line: 50lvh;
+      }
+
+      .evidence__list [data-art='flowcast'] { --wide: 2; }
+      .evidence__list [data-art='datasentry'] { --wide: 1.64; --cut: 50lvh; }
+      .evidence__list [data-art='scamuraii'] { --wide: 1.61; --cut: 50lvh; }
+      .evidence__list [data-art='inkshift'] { --wide: 1.24; }
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  :root .evidence__list li .evidence__figure.evidence__figure.evidence__figure {
+    background: none;
+    color: LinkText;
+  }
+}
+
+@keyframes figure-emerges {
+  from {
+    transform: translateY(-10%) scale(1.16);
+  }
+
+  to {
+    transform: translateY(6%) scale(1);
+  }
+}
+
+/* Along the hood, over the face, across the shoulder, and then on all of him. */
+@keyframes light-passes {
+  from {
+    transform: translate(-50%, -46%) scale(2.2);
+  }
+
+  45% {
+    transform: translate(-12%, -22%) scale(2.2);
+  }
+
+  75% {
+    transform: translate(24%, -4%) scale(2.6);
+    animation-timing-function: ease-in;
+  }
+
+  to {
+    transform: scale(16);
+  }
+}
+
+@keyframes sheet-prints {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+
+  40%,
+  58% {
+    clip-path: inset(calc(var(--cut, var(--line)) + 1px) 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes caption-is-set {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes figure-comes {
+  from {
+    translate: 44vw;
+  }
+}
+
+@keyframes figure-goes {
+  from {
+    translate: 0;
+  }
+
+  to {
+    translate: -52vw;
+  }
+}
